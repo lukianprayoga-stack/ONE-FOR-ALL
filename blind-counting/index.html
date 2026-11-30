@@ -435,8 +435,10 @@ body.locked{overflow:hidden}
 .reg-card>p{margin:0 0 12px;font-size:14px;color:var(--mut)}
 .reg-card label{display:grid;gap:4px;margin-top:10px;font-size:13px;font-weight:700;color:var(--mut)}
 .reg-card .in{width:100%;font-size:16px;color:var(--fg)}
-.reg-card #regSite{text-transform:uppercase;letter-spacing:.06em;font-weight:700}
-.reg-card #regSite::placeholder{text-transform:none;letter-spacing:0;font-weight:500}
+.reg-card #regSite{text-transform:uppercase;letter-spacing:.35em;font-weight:800;font-size:22px;text-align:center;padding-left:.35em}
+.reg-card #regSite::placeholder{letter-spacing:.35em;font-weight:500}
+.reg-card label.reg-lihat{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:600;font-size:13px;cursor:pointer}
+.reg-card label.reg-lihat input{width:18px;height:18px;margin:0}
 .reg-card [hidden]{display:none!important}
 .reg-card .reg-hint{display:block;font-weight:500;font-size:12px;color:var(--mut);margin-top:1px}
 .reg-card fieldset{border:0;border-top:1px dashed var(--line);margin:14px 0 0;padding:4px 0 0;min-width:0}
@@ -627,19 +629,17 @@ body.locked{overflow:hidden}
 <div class="reg" id="reg" hidden>
   <form class="reg-card" id="regForm" novalidate autocomplete="on">
     <img src="icons/icon-192.png" alt="">
-    <h1 id="regH">Masuk / daftar</h1>
-    <p id="regP"></p>
-    <label><span>Kode site</span><input class="in" id="regSite" maxlength="8" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="mis. 7014"></label>
-    <label><span>Username <small class="reg-hint">Sama di HP &amp; laptop. Satu toko satu username.</small></span><input class="in" id="regUser" maxlength="40" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="mis. budi"></label>
-    <label id="regPinL"><span>PIN akun <small class="reg-hint" id="regPinH">Akun baru: buat PIN 4–6 angka. Sudah punya akun: isi PIN yang sama.</small></span><input class="in" id="regPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" placeholder="4–6 angka"></label>
-    <fieldset id="regBaru"><legend id="regLeg">Akun baru? Isi juga:</legend>
+    <h1 id="regH">Masuk</h1>
+    <p id="regP">Masukkan kode site toko Anda. Kode site adalah PIN akun toko, sama di semua HP &amp; laptop.</p>
+    <label><span>Kode site</span><input class="in" id="regSite" type="password" maxlength="8" inputmode="numeric" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="••••" aria-describedby="regP"></label>
+    <label class="reg-lihat"><input type="checkbox" id="regLihat"> Tampilkan kode site</label>
+    <fieldset id="regBaru" hidden><legend id="regLeg">Site ini belum terdaftar. Lengkapi sekali saja:</legend>
     <label><span>Nama toko</span><input class="in" id="regToko" maxlength="80" autocomplete="organization" placeholder="mis. Eiger Store Soekarno Solo Baru"></label>
-    <label><span>Nama Anda</span><input class="in" id="regNama" maxlength="60" autocomplete="name" placeholder="Nama lengkap"></label>
+    <label><span>Nama Store Head</span><input class="in" id="regNama" maxlength="60" autocomplete="name" placeholder="Nama lengkap"></label>
     <label><span>Jabatan</span><select class="in" id="regJab"><option>Store Head</option><option>Asst. Store Head</option><option>Admin Toko</option><option>Head of Branch</option><option>Area Manager</option><option>Lainnya</option></select></label>
     </fieldset>
     <div class="reg-err" id="regErr" role="alert"></div>
-    <button class="btn" type="submit" id="regGo">Masuk / daftar</button>
-    <button class="btn ghost" type="button" id="regBatal" hidden>Batal</button>
+    <button class="btn" type="submit" id="regGo">Masuk</button>
     <p class="reg-by">Dibuat oleh <b>Lukian Prayoga</b></p>
   </form>
 </div>
@@ -3176,25 +3176,21 @@ appStart();
   Object.keys(kb).forEach(k=>{if(!q[k]||q[k]===ko[k]||(k==='t1'&&q[k]==='Store Head')||(k==='file'&&q[k]==='REKAP PENGELUARAN KAS'))q[k]=kb[k]});ST.kasCfg=q}
  function kunci(id){['reg','blok'].forEach(x=>$(x).hidden=x!==id);document.body.classList.toggle('locked',!!id)}
  function regInfo(){fbBadge();if(window.shkHome)shkHome();const r=ST.reg,el=$('appReg');if(!r){el.innerHTML='';return}
-  el.innerHTML='Akun toko: site <b>'+esc(r.site)+'</b> '+esc(r.toko)+' · username <span class="reg-user">'+esc(r.user||r.nama)+'</span> · '+esc(r.nama)+' ('+esc(r.jabatan)+') <button type="button" id="regUbah">Ubah</button> · '+(typeof ST.pinAda==='boolean'?'<button type="button" id="regPinB">'+(ST.pinAda?'Ubah PIN':'Buat PIN')+'</button> · ':'')+'<button type="button" id="regKeluar">Keluar</button>'}
+  el.innerHTML='Akun toko: site <b>'+esc(r.site)+'</b> '+esc(r.toko)+' · '+esc(r.nama)+' ('+esc(r.jabatan)+') · <button type="button" id="regKeluar">Keluar / ganti toko</button>'}
  // data akun dari server (perangkat lain bisa mengubahnya) dipakai juga di perangkat ini
  function pakaiReg(g){if(!g||!g.site)return;const lama=ST.reg||null,v={site:String(g.site),toko:String(g.toko||''),nama:String(g.nama||''),jabatan:String(g.jabatan||'Store Head'),user:String(g.user||g.nama||'')};
   if(lama&&['site','toko','nama','jabatan','user'].every(k=>String(lama[k]||'')===v[k]))return;
   ST.reg=Object.assign({},lama||{},v,{at:g.at||lama&&lama.at||new Date().toISOString()});if(ST.regSync!==false)delete ST.reg.pin;isiCfg(v,lama);stSave();regInfo();if(window.bcRender)bcRender();if(window.kasRender)kasRender()}
- function bukaForm(edit){const r=edit&&ST.reg||{};$('regSite').value=r.site||'';$('regUser').value=r.user||r.nama||'';$('regToko').value=r.toko||'';$('regNama').value=r.nama||'';$('regJab').value=r.jabatan||'Store Head';
-  $('regH').textContent=edit?'Ubah data akun':'Masuk / daftar';$('regP').textContent=edit?'Perubahan berlaku di semua HP & laptop akun toko ini, juga di pengaturan berita acara.':'Satu toko satu akun. Sudah memakai di HP atau laptop lain? Cukup isi kode site & username yang sama, data toko terisi otomatis.';
-  $('regLeg').textContent=edit?'Data toko':'Akun baru? Isi juga:';
-  $('regGo').textContent=edit?'Simpan':'Masuk / daftar';$('regBatal').hidden=!edit;$('regErr').textContent='';
-  $('regPin').value='';$('regPinH').textContent=edit?'Wajib diisi bila mengganti kode site atau username.':'Akun baru: buat PIN 4–6 angka. Sudah punya akun: isi PIN yang sama.';pinTampil();kunci('reg');setTimeout(()=>$('regSite').focus(),50)}
- // saat mengubah data akun, PIN hanya diminta bila kode site / username diganti
- function pinGanti(){const r=ST.reg;return !r||$('regSite').value.trim().toUpperCase()!==String(r.site||'').toUpperCase()||$('regUser').value.trim().replace(/\s+/g,' ').toLowerCase()!==String(r.user||r.nama||'').toLowerCase()}
- function pinTampil(paksa){$('regPinL').hidden=!(paksa||!ST.reg||pinGanti())}
- ['regSite','regUser'].forEach(i=>$(i).addEventListener('input',()=>pinTampil()));
+ function bukaForm(baru){$('regSite').value='';$('regSite').type='password';$('regLihat').checked=false;$('regToko').value='';$('regNama').value='';$('regJab').value='Store Head';
+  regBaru(!!baru);$('regErr').textContent='';kunci('reg');setTimeout(()=>$('regSite').focus(),50)}
+ function regBaru(on){$('regBaru').hidden=!on;$('regGo').textContent=on?'Daftar & masuk':'Masuk';$('regH').textContent=on?'Daftarkan toko':'Masuk'}
+ $('regLihat').addEventListener('change',e=>{$('regSite').type=e.target.checked?'text':'password'});
+ $('regSite').addEventListener('input',()=>{if(!$('regBaru').hidden){regBaru(false);$('regErr').textContent=''}});
  let busy=false;
  async function flush(){if(busy||!ST.reg||ST.blokir&&!ST.cekBlok)return;busy=true;
   try{for(let n=0;n<6;n++){
-   if(!ST.regSync){let r;try{r=await api('bcAppDaftar',Object.assign({id:devId(),perangkat:alat(),v:VER},ST.reg))}catch(x){if(!x.net){bukaForm(true);$('regErr').textContent=x.message;if(/PIN/.test(x.message))pinTampil(true)}throw x}
-    if(r&&r.blokir){blokir();break}ST.regSync=true;delete ST.reg.pin;if(r&&typeof r.pin==='boolean')ST.pinAda=r.pin;stSave();if(r&&r.reg)pakaiReg(r.reg)}
+   if(!ST.regSync){let r;const g=ST.reg;try{r=await api('bcAppMasuk',{id:devId(),perangkat:alat(),v:VER,site:g.site,toko:g.toko,nama:g.nama,jabatan:g.jabatan})}catch(x){if(!x.net&&!/tidak dikenal/i.test(x.message||'')){bukaForm(false);$('regErr').textContent=x.message}throw x}
+    if(r&&r.blokir){blokir();break}if(r&&r.perluData){bukaForm(true);$('regSite').value=g.site;break}ST.regSync=true;delete ST.reg.pin;delete ST.pinAda;stSave();if(r&&r.reg)pakaiReg(r.reg)}
    const kirim=(ST.q||[]).slice(0,30);
    if(!kirim.length&&!ST.cekBlok)break;
    const r=await api('bcAppCatat',{id:devId(),ev:kirim,v:VER});
@@ -3202,7 +3198,6 @@ appStart();
    if(r&&r.daftar===false){ST.regSync=false;stSave();continue}
    if(r&&r.reg)pakaiReg(r.reg);
    if(r&&Array.isArray(r.masukan)){ST.ms=r.masukan;stSave();fbBadge()}
-   if(r&&typeof r.pin==='boolean'){const blm=ST.pinAda!==r.pin;ST.pinAda=r.pin;stSave();if(blm)regInfo();if(!r.pin)pinMinta()}
    if(ST.blokir){ST.blokir=false;kunci(null)}ST.cekBlok=false;
    ST.q=(ST.q||[]).slice(kirim.length);stSave();
   }}catch(e){if(!e.net&&ST.cekBlok){ST.cekBlok=false}}finally{busy=false;if((ST.fbq||[]).length&&ST.regSync&&!ST.blokir)fbFlush()}}
@@ -3247,46 +3242,25 @@ appStart();
   if(t.dataset.fbn){const n=+t.dataset.fbn,cur=document.querySelectorAll('#fbStar .on').length,m=cur===n?0:n;document.querySelectorAll('#fbStar button').forEach((b,i)=>b.classList.toggle('on',i<m));fbSimpanDraft()}});
  window.bcLog=(k,p,x)=>{if(!ST.reg)return;ST.q=(ST.q||[]).concat([{k,p:p||'',x:x||'',w:new Date().toISOString()}]).slice(-100);stSave();flush()};
  $('regForm').addEventListener('submit',async e=>{e.preventDefault();
-  let v={site:$('regSite').value.trim().toUpperCase(),user:$('regUser').value.trim().replace(/\s+/g,' '),toko:$('regToko').value.trim().replace(/\s+/g,' '),nama:$('regNama').value.trim().replace(/\s+/g,' '),jabatan:$('regJab').value};
-  const er=$('regErr'),b=$('regGo'),edit=!!ST.reg;er.textContent='';
-  const pin=$('regPin').value.trim();if(!$('regPinL').hidden){if(!/^\d{4,6}$/.test(pin)){er.textContent='PIN akun harus 4–6 angka.';return $('regPin').focus()}v.pin=pin}
-  if(!/^[A-Z0-9]{3,8}$/.test(v.site)){er.textContent='Kode site 3–8 huruf/angka, mis. 7014.';return $('regSite').focus()}
-  if(v.user.length<3){er.textContent='Username minimal 3 huruf.';return $('regUser').focus()}
-  const cekBaru=()=>{if(v.toko.length<3){er.textContent='Akun baru: nama toko wajib diisi.';$('regToko').focus();return false}if(v.nama.length<2){er.textContent='Akun baru: nama Anda wajib diisi.';$('regNama').focus();return false}return true};
-  if(edit&&!cekBaru())return;
-  b.disabled=true;b.textContent=edit?'Menyimpan…':'Memeriksa akun…';
-  let sync=true,res=null;const ulang=()=>{b.disabled=false;b.textContent=edit?'Simpan':'Masuk / daftar'};
-  try{res=await api('bcAppDaftar',Object.assign({id:devId(),perangkat:alat(),v:VER},v));if(res&&res.blokir){ulang();return blokir()}}
-  catch(x){if(!x.net){er.textContent=x.message;ulang();if(/PIN/.test(x.message)){pinTampil(true);$('regPin').value='';$('regPin').focus()}else if(/nama toko/i.test(x.message))$('regToko').focus();else if(/nama Anda/i.test(x.message))$('regNama').focus();else if(/username/i.test(x.message))$('regUser').focus();return}
-   // offline: hanya bisa membuat akun baru (akun yang sudah ada dicek saat online)
-   if(!cekBaru()){er.textContent='Tidak tersambung ke server. '+er.textContent;ulang();return}sync=false}
-  if(res&&res.reg)v=Object.assign(v,res.reg);if(sync)delete v.pin;if(res&&typeof res.pin==='boolean')ST.pinAda=res.pin;
-  const lama=ST.reg;ST.reg=Object.assign({},v,{at:res&&res.reg&&res.reg.at||lama&&lama.at||new Date().toISOString()});ST.regSync=sync;isiCfg(v,lama);stSave();
+  const site=$('regSite').value.trim().toUpperCase(),baru=!$('regBaru').hidden,er=$('regErr'),b=$('regGo');er.textContent='';
+  if(!/^[A-Z0-9]{3,8}$/.test(site)){er.textContent='Kode site 3–8 huruf/angka, mis. 7014.';return $('regSite').focus()}
+  const v={site,toko:$('regToko').value.trim().replace(/\s+/g,' '),nama:$('regNama').value.trim().replace(/\s+/g,' '),jabatan:$('regJab').value};
+  if(baru){if(v.toko.length<3){er.textContent='Isi nama toko.';return $('regToko').focus()}if(v.nama.length<2){er.textContent='Isi nama Store Head.';return $('regNama').focus()}}
+  const ulang=()=>{b.disabled=false;b.textContent=baru?'Daftar & masuk':'Masuk'};
+  b.disabled=true;b.textContent='Memeriksa…';let res;
+  try{res=await api('bcAppMasuk',Object.assign({id:devId(),perangkat:alat(),v:VER},baru?v:{site}))}
+  catch(x){er.textContent=x.net?'Tidak tersambung ke server. Masuk butuh koneksi internet.':/tidak dikenal/i.test(x.message||'')?'Server Store Head Kit sedang diperbarui. Coba lagi beberapa saat lagi.':x.message;ulang();return}
+  if(res&&res.blokir){ulang();return blokir()}
+  if(res&&res.perluData){ulang();regBaru(true);er.textContent='';setTimeout(()=>$('regToko').focus(),30);return}
+  const g=res.reg,lama=ST.reg;ST.reg={site:String(g.site),toko:String(g.toko||''),nama:String(g.nama||''),jabatan:String(g.jabatan||'Store Head'),user:String(g.user||g.nama||''),at:g.at||new Date().toISOString()};
+  ST.regSync=true;delete ST.pinAda;isiCfg(ST.reg,lama);stSave();
   b.disabled=false;kunci(null);regInfo();if(window.bcRender)bcRender();if(window.kasRender)kasRender();
-  if(!edit){ST.lastBuka=Date.now();window.bcLog('buka','','pertama')}
-  ofaToast(edit?'Data akun disimpan':res&&res.gabung?'Masuk ke akun toko '+v.site+'. File & rekap tetap tersimpan per perangkat.':sync?'Akun toko dibuat. Selamat memakai!':'Terdaftar di perangkat ini. Akan dikirim saat online.');flush()});
- $('regBatal').onclick=()=>kunci(null);
+  ST.lastBuka=Date.now();window.bcLog('buka','','pertama');
+  ofaToast(res.baru?'Toko '+g.site+' terdaftar. Berikutnya cukup masuk dengan kode site.':'Masuk ke akun toko '+g.site+' · '+g.toko);flush()});
  $('blokCek').onclick=()=>{ST.cekBlok=true;flush().then(()=>{if(ST.blokir)ofaToast('Akses masih dinonaktifkan')})};
- document.addEventListener('click',e=>{if(e.target.id==='regUbah')bukaForm(true);if(e.target.id==='regPinB')pinForm(false);if(e.target.id==='pinGo')pinSimpan(e.target);if(e.target.id==='pinNanti'){try{sessionStorage.setItem('shk_pinlater','1')}catch(x){}close()}if(e.target.id==='regKeluar')keluar();if(e.target.id==='klGo')keluarYa(e.target)});
- /* ---------- PIN akun ---------- */
- function pinMinta(){if(!ST.reg||ST.blokir)return;let s='';try{s=sessionStorage.getItem('shk_pinlater')||''}catch(e){}if(s||document.getElementById('ov').classList.contains('open')||!$('reg').hidden)return;pinForm(true)}
- function pinForm(minta){const ada=ST.pinAda!==false;
-  openModal(ada?'Ubah PIN akun':'Buat PIN akun',`${minta?'<p class="wk-p">Akun toko kini memakai PIN. PIN diminta saat akun ini dibuka di HP atau laptop baru, supaya orang lain tidak bisa masuk hanya dengan kode site &amp; username.</p>':`<p class="wk-p">PIN berlaku untuk akun toko site <b>${esc(ST.reg.site)}</b> di semua perangkat. Perangkat yang sudah masuk tidak ditanya PIN lagi.</p>`}
-  ${ada?'<label class="fb-l" for="pinLama">PIN sekarang</label><input class="in" id="pinLama" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password">':''}
-  <label class="fb-l" for="pinBaru">PIN baru (4–6 angka)</label><input class="in" id="pinBaru" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password">
-  <label class="fb-l" for="pinUlang">Ulangi PIN baru</label><input class="in" id="pinUlang" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password">
-  <div class="fb-err" id="pinErr" role="alert"></div>
-  <div class="row" style="margin-top:8px"><button class="btn" type="button" id="pinGo">Simpan PIN</button>${minta?'<button class="btn ghost" type="button" id="pinNanti">Nanti</button>':'<button class="btn ghost" type="button" onclick="close()">Batal</button>'}</div>
-  <p class="hint">Hindari angka sama atau berurutan (1111, 1234). Lupa PIN? Kirim masukan agar PIN direset pembuat aplikasi.</p>`);
-  setTimeout(()=>{const f=$(ada?'pinLama':'pinBaru');if(f)f.focus()},60)}
- async function pinSimpan(btn){const er=$('pinErr'),lama=$('pinLama')?$('pinLama').value.trim():'',baru=$('pinBaru').value.trim(),ul=$('pinUlang').value.trim();er.textContent='';
-  if(!/^\d{4,6}$/.test(baru)){er.textContent='PIN baru harus 4–6 angka.';return $('pinBaru').focus()}
-  if(baru!==ul){er.textContent='Ulangi PIN belum sama.';return $('pinUlang').focus()}
-  btn.disabled=true;btn.textContent='Menyimpan…';
-  try{const r=await api('bcAppPinAtur',{id:devId(),lama,baru});if(r&&r.blokir){close();return blokir()}ST.pinAda=true;stSave();close();regInfo();ofaToast('PIN akun disimpan')}
-  catch(x){btn.disabled=false;btn.textContent='Simpan PIN';er.textContent=x.net?'Tidak tersambung. Coba lagi saat online.':x.message}}
+ document.addEventListener('click',e=>{if(e.target.id==='regKeluar')keluar();if(e.target.id==='klGo')keluarYa(e.target)});
  function keluar(){openModal('Keluar dari Store Head Kit',`<p class="wk-p">Keluar dari perangkat ini sebagai <b>${esc(ST.reg.nama)}</b> (site ${esc(ST.reg.site)})?</p>
-  <p class="hint">Pendaftaran dan data yang tersimpan di perangkat ini (BA Blind Counting, Kepatuhan Display, Rekap Kas, pengaturan) akan dihapus, lalu layar daftar muncul lagi. File Excel yang sudah diunduh tidak terpengaruh.</p>
+  <p class="hint">Pendaftaran dan data yang tersimpan di perangkat ini (BA Blind Counting, Kepatuhan Display, Rekap Kas, pengaturan) akan dihapus, lalu layar masuk muncul lagi. Untuk masuk lagi cukup dengan kode site. File Excel yang sudah diunduh tidak terpengaruh.</p>
   <div class="row" style="margin-top:12px"><button class="btn" type="button" id="klGo">Keluar</button><button class="btn ghost" type="button" onclick="close()">Batal</button></div>`)}
  async function keluarYa(btn){btn.disabled=true;btn.textContent='Keluar…';
   const ev=(ST.q||[]).slice(0,29).concat([{k:'keluar',p:'',x:'',w:new Date().toISOString()}]);
