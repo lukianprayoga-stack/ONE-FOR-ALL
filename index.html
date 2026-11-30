@@ -9046,24 +9046,30 @@ thead{display:table-header-group}tr{page-break-inside:avoid}
   await loadX();
   const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false});
   const norm=v=>String(v==null?'':v).toLowerCase().replace(/[^a-z0-9]/g,''),sku=v=>typeof v==='number'?String(Math.round(v)):String(v==null?'':v).trim().replace(/\.0+$/,'');
-  for(const name of wb.SheetNames){
+  // file list promo pusat: hanya lembar SELECTED_EG yang dipakai bila ada
+  const pilih=wb.SheetNames.filter(n=>/^selected[\s_-]*eg$/i.test(String(n).trim()));
+  const KODE=['kode','sku','skucode','article','articlecode'],DISC=['disc','diskon','des','discount','disc%'];
+  for(const name of (pilih.length?pilih:wb.SheetNames)){
    const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:''});
    let hi=-1,h=null;
-   for(let i=0;i<Math.min(10,rows.length);i++){const n=(rows[i]||[]).map(norm);if((n.includes('kode')||n.includes('sku')||n.includes('skucode'))&&(n.includes('netto')||n.includes('disc')||n.includes('diskon'))){hi=i;h=n;break}}
+   for(let i=0;i<Math.min(10,rows.length);i++){const n=(rows[i]||[]).map(norm);if(KODE.some(k=>n.includes(k))&&(n.includes('netto')||DISC.some(k=>n.includes(norm(k))))){hi=i;h=n;break}}
    if(hi<0)continue;
    const ix=(...a)=>{for(const x of a){const i=h.indexOf(x);if(i>=0)return i}return -1};
-   const c=[ix('kode','sku','skucode'),ix('nama','skuname'),ix('crosssite'),ix('fashgrade'),ix('oldmc'),ix('disc','diskon'),ix('netto','hargapromo'),ix('remark','keterangan')];
+   const c=[ix(...KODE),ix('nama','skuname','articledescription','description'),ix('crosssite'),ix('fashgrade'),ix('oldmc','lv4description'),ix('disc','diskon','des','discount'),ix('netto','hargapromo','nettoprice'),ix('remark','keterangan')];
    const out=new Map();
    for(let r=hi+1;r<rows.length;r++){const row=rows[r]||[],k=sku(row[c[0]]);if(!/^\d{6,}$/.test(k)||out.has(k))continue;out.set(k,c.map((ci,j)=>j===0?k:ci<0?'':row[ci]))}
    return {sheet:name,rows:[...out.values()]};
   }
-  throw new Error('Kolom Kode dan Disc/Netto tidak ditemukan. Pakai template daftar artikel promo.');
+  throw new Error(pilih.length?'Lembar SELECTED_EG ditemukan, tapi kolom Article dan Des/Netto tidak ada di 10 baris pertama.':'Kolom Kode/Article dan Disc/Des/Netto tidak ditemukan. Pakai template daftar artikel promo atau file list promo dengan lembar SELECTED_EG.');
  }
+ const BLN_L=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
  function promoForm(file,P){
   const d=new Date(),y=d.getFullYear(),m=d.getMonth(),nx=d.getDate()>=25?new Date(y,m+1,1):new Date(y,m,1),last=new Date(nx.getFullYear(),nx.getMonth()+1,0);
   const ymd=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
   const D={};P.rows.forEach(r=>{let v=Number(String(r[5]).replace(',','.').replace('%',''))||0;if(v>1)v=v/100;const k=Math.round(v*100);D[k]=(D[k]||0)+1});
-  const nm=file.name.replace(/\.[^.]+$/,'').replace(/^[0-9a-f]{6,}-/i,'').replace(/_+/g,' ').replace(/^ARTIKEL\s+/i,'').trim(),um=nm.match(/UP ?TO\s*(\d+)/i),judul=um?'Promo Up To '+um[1]+'%':(nm||'Promo');
+  const nm=file.name.replace(/\.[^.]+$/,'').replace(/^[0-9a-f]{6,}-/i,'').replace(/_+/g,' ').replace(/^ARTIKEL\s+/i,'').trim(),um=nm.match(/UP ?TO\s*(\d+)/i),BL={JAN:0,FEB:1,MAR:2,APR:3,MEI:4,MAY:4,JUN:5,JUL:6,AGU:7,AGS:7,AUG:7,SEP:8,OKT:9,OCT:9,NOV:10,DES:11,DEC:11},
+   bm=nm.match(/PROMO\s+(JAN|FEB|MAR|APR|MEI|MAY|JUN|JUL|AGU|AGS|AUG|SEP|OKT|OCT|NOV|DES|DEC)[A-Z]*\b/i),ty=(nm.match(/\b(20\d\d)\b/)||[])[1]||String(nx.getFullYear()),
+   judul=um?'Promo Up To '+um[1]+'%':bm?'Promo '+BLN_L[BL[bm[1].toUpperCase()]]+' '+ty:(nm||'Promo');
   openModal('Upload database promo',`<p class="hint" style="margin:0 0 8px">${esc(file.name)} · lembar ${esc(P.sheet)} · <b>${nf(P.rows.length)} artikel</b></p>
    <div class="bcu-chips">${Object.keys(D).map(Number).sort((a,b)=>a-b).map(k=>`<span>${k?'Disc '+k+'%':'Tanpa disc'} · ${nf(D[k])}</span>`).join('')}</div>
    <label class="ks-f"><span>Judul promo (tampil di aplikasi toko)</span><input class="in" id="bcuPJ" value="${esc(judul)}"></label>
