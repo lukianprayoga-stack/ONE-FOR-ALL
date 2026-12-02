@@ -435,8 +435,8 @@ body.locked{overflow:hidden}
 .reg-card>p{margin:0 0 12px;font-size:14px;color:var(--mut)}
 .reg-card label{display:grid;gap:4px;margin-top:10px;font-size:13px;font-weight:700;color:var(--mut)}
 .reg-card .in{width:100%;font-size:16px;color:var(--fg)}
-.reg-card #regSite{text-transform:uppercase;letter-spacing:.35em;font-weight:800;font-size:22px;text-align:center;padding-left:.35em}
-.reg-card #regSite::placeholder{letter-spacing:.35em;font-weight:500}
+.reg-card #regSite,.reg-card #regSite2{text-transform:uppercase;letter-spacing:.35em;font-weight:800;font-size:22px;text-align:center;padding-left:.35em}
+.reg-card #regSite::placeholder,.reg-card #regSite2::placeholder{letter-spacing:.35em;font-weight:500}
 .reg-card label.reg-lihat{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:600;font-size:13px;cursor:pointer}
 .reg-card label.reg-lihat input{width:18px;height:18px;margin:0}
 .reg-card [hidden]{display:none!important}
@@ -448,6 +448,39 @@ body.locked{overflow:hidden}
 .reg-err{min-height:18px;margin:8px 0 4px;font-size:13px;font-weight:700;color:var(--bad-fg,#c62828)}
 .reg-card .btn{width:100%;justify-content:center;margin-top:6px;padding:12px;font-size:15px}
 .reg-by{margin:14px 0 0;text-align:center;font-size:12px;color:var(--mut)}.reg-by b{color:var(--title,var(--fg))}
+.sc{position:fixed;inset:0;z-index:70;background:#000c;display:flex;align-items:flex-end;justify-content:center}
+.sc[hidden]{display:none}
+.sc-box{background:var(--bg);color:var(--fg);width:100%;max-width:520px;max-height:100dvh;overflow-y:auto;border-radius:18px 18px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sc{align-items:center}.sc-box{border-radius:18px;max-height:94vh}}
+.sc-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sc-hd b{font-size:16px}
+.sc-x{border:0;background:var(--card);color:var(--fg);width:36px;height:36px;border-radius:50%;font-size:15px;cursor:pointer}
+.sc-cam{position:relative;background:#16161a;border-radius:14px;overflow:hidden;aspect-ratio:4/3;max-height:40vh;width:100%}
+.sc-cam video,#scLib{width:100%;height:100%;object-fit:cover;display:block}
+#scLib video{width:100%!important;height:100%!important;object-fit:cover}
+#scLib img,#scLib #qr-shaded-region{display:none!important}
+.sc-aim{position:absolute;left:9%;right:9%;top:30%;bottom:30%;border:2px solid #fff;border-radius:10px;box-shadow:0 0 0 999px #0005;pointer-events:none}
+.sc-aim::after{content:'';position:absolute;left:8px;right:8px;top:50%;height:2px;background:var(--acc);animation:scl 1.6s ease-in-out infinite}
+.sc.hit .sc-aim{border-color:#22c55e}
+@keyframes scl{0%,100%{transform:translateY(-16px)}50%{transform:translateY(16px)}}
+@media (prefers-reduced-motion:reduce){.sc-aim::after{animation:none}}
+.sc-msg{position:absolute;left:8px;right:8px;bottom:8px;margin:0;text-align:center;color:#fff;font-size:12.5px;line-height:1.35;text-shadow:0 1px 2px #000}
+.sc-row{display:flex;gap:8px;margin-top:10px}.sc-row .in{flex:1;min-width:0}.sc-row .btn{padding:10px 18px;cursor:pointer}
+.sc-row2{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.sc-row2 .btn{display:inline-flex;align-items:center;padding:8px 14px;font-size:13px;line-height:1.2;font-family:inherit;cursor:pointer}
+.sc-res{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel)}
+.sc-res h4{margin:0 0 2px;font-size:16px;line-height:1.3}
+.sc-sku{color:var(--mut);font-size:12.5px;margin:0 0 10px}
+.sc-bd{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.sc-b{font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;background:var(--card);color:var(--mut)}
+.sc-b.pr{background:var(--acc);color:#fff}.sc-b.na{background:#1d4ed8;color:#fff}.sc-b.art{background:var(--warn-bg);color:var(--warn-fg)}
+.sc-pr{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.sc-pr b{font-size:24px;letter-spacing:-.01em}.sc-pr s{color:var(--mut)}.sc-pr span{color:var(--mut);font-size:12.5px}
+.sc-rem{margin:6px 0 0;font-size:12.5px;color:var(--warn-fg)}
+.sc-st{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.sc-st div{background:var(--card);border-radius:10px;padding:8px 10px}.sc-st small{display:block;color:var(--mut);font-size:11.5px}.sc-st b{font-size:18px}.sc-st em{display:block;font-style:normal;font-size:11.5px;color:var(--mut);word-break:break-word}
+.sc-sz{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.sc-sz span{border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:12px}.sc-sz span.on{border-color:var(--fg);font-weight:700}.sc-sz span.nol{color:var(--mut);opacity:.55}
+.sc-info{font-size:12px;color:var(--mut);margin:10px 0 0;line-height:1.45}
+.sc-hist{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}.sc-hist button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}
+.sc [hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -545,9 +578,19 @@ body.locked{overflow:hidden}
     </ol>
   </section>
   </div>
+<div class="sc" id="sc" hidden role="dialog" aria-modal="true" aria-labelledby="scT">
+ <div class="sc-box">
+  <div class="sc-hd"><b id="scT">Scan barcode</b><button type="button" class="sc-x" id="scX" aria-label="Tutup">✕</button></div>
+  <div class="sc-cam"><video id="scVid" playsinline muted hidden></video><div id="scLib"></div><i class="sc-aim"></i><p class="sc-msg" id="scMsg" aria-live="polite">Membuka kamera…</p></div>
+  <form class="sc-row" id="scForm"><input class="in" id="scIn" inputmode="numeric" autocomplete="off" placeholder="Atau ketik kode SKU / barcode" aria-label="Kode SKU atau barcode"><button class="btn" type="submit">Cek</button></form>
+  <div class="sc-row2"><label class="btn ghost">Scan dari foto<input type="file" id="scFile" accept="image/*" hidden></label><button class="btn ghost" type="button" id="scTorch" hidden>Nyalakan senter</button><button class="btn ghost" type="button" id="scCamBtn" hidden>Buka kamera lagi</button></div>
+  <div id="scTmp" hidden></div>
+  <div id="scRes" aria-live="polite"></div>
+ </div>
+</div>
   <div class="pane" data-pane="p5" hidden>
   <section class="rs" id="p5" aria-label="Produk promo">
-    <div class="sh-head"><div><h3>Produk Promo</h3><p id="p5Sub">Produk promo yang ada di toko Anda</p></div><div class="ks-hbtn"><button class="btn ghost" type="button" id="p5Up">⇪ Upload</button></div></div>
+    <div class="sh-head"><div><h3>Produk Promo</h3><p id="p5Sub">Produk promo yang ada di toko Anda</p></div><div class="ks-hbtn"><button class="btn ghost" type="button" data-scan>▣ Scan</button><button class="btn ghost" type="button" id="p5Up">⇪ Upload</button></div></div>
     <input type="file" id="p5File" accept=".xlsx,.xls,.csv" hidden>
     <div id="p5Body"></div>
     <div class="iv-status" id="p5Status"></div>
@@ -564,7 +607,7 @@ body.locked{overflow:hidden}
   </div>
   <div class="pane" data-pane="na" hidden>
   <section class="rs" id="na" aria-label="New arrival">
-    <div class="sh-head"><div><h3>New Arrival</h3><p id="naSub">Produk new arrival yang ada di toko Anda</p></div><div class="ks-hbtn"><button class="btn ghost" type="button" id="naUp">⇪ Upload</button></div></div>
+    <div class="sh-head"><div><h3>New Arrival</h3><p id="naSub">Produk new arrival yang ada di toko Anda</p></div><div class="ks-hbtn"><button class="btn ghost" type="button" data-scan>▣ Scan</button><button class="btn ghost" type="button" id="naUp">⇪ Upload</button></div></div>
     <input type="file" id="naFile" accept=".xlsx,.xls,.csv" hidden>
     <div id="naBody"></div>
     <div class="iv-status" id="naStatus"></div>
@@ -634,6 +677,7 @@ body.locked{overflow:hidden}
     <label><span>Kode site</span><input class="in" id="regSite" type="password" maxlength="8" inputmode="numeric" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="••••" aria-describedby="regP"></label>
     <label class="reg-lihat"><input type="checkbox" id="regLihat"> Tampilkan kode site</label>
     <fieldset id="regBaru" hidden><legend id="regLeg">Site ini belum terdaftar. Lengkapi sekali saja:</legend>
+    <label><span>Ketik ulang kode site</span><input class="in" id="regSite2" type="password" maxlength="8" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="••••"></label>
     <label><span>Nama toko</span><input class="in" id="regToko" maxlength="80" autocomplete="organization" placeholder="mis. Eiger Store Soekarno Solo Baru"></label>
     <label><span>Nama Store Head</span><input class="in" id="regNama" maxlength="60" autocomplete="name" placeholder="Nama lengkap"></label>
     <label><span>Jabatan</span><select class="in" id="regJab"><option>Store Head</option><option>Asst. Store Head</option><option>Admin Toko</option><option>Head of Branch</option><option>Area Manager</option><option>Lainnya</option></select></label>
@@ -3155,6 +3199,166 @@ document.getElementById('appSet').onclick=()=>document.getElementById('bcCfg').c
  try{sessionStorage.setItem('shk_sess','1')}catch(e){}
  pilih(t||'home')})();
 appStart();
+/* ---------- scan barcode: cek promo, new arrival & stok ---------- */
+(function(){
+ const ov=document.getElementById('sc');if(!ov)return;
+ const $i=i=>document.getElementById(i);
+ const LIB='https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';
+ const nf=v=>Math.round(Number(v)||0).toLocaleString('id-ID'),rp=v=>'Rp'+nf(v);
+ const esc=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const cap=s=>String(s||'').toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase());
+ const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+ const tgl=k=>{const p=String(k||'').slice(0,10).split('-').map(Number);return p.length===3&&p[1]?p[2]+' '+BLN[p[1]-1]+' '+p[0]:''};
+ const IF=['k','n','g','c','z','l3','l4','s','w','bs','bw','o','bo','r'];
+ const io=a=>{const o={};IF.forEach((f,i)=>o[f]=a[i]);o.s=Number(o.s)||0;o.w=Number(o.w)||0;return o};
+ const J=k=>{try{return JSON.parse(BIG.getItem(k)||'null')}catch(e){return null}};
+ const warna=nm=>{const p=String(nm||'').split(',').map(x=>x.trim());return p.length>=3?p[p.length-2].toUpperCase():''};
+ const ukuran=nm=>{const p=String(nm||'').split(',').map(x=>x.trim());return p.length>=3?p[p.length-1]:''};
+ let stream=null,timer=null,det=null,h5=null,mode='',last='',lastAt=0,n=0,hist=[],cache=null,libP=null,torch=false;
+ const msg=t=>{$i('scMsg').textContent=t};
+ const lib=()=>window.Html5Qrcode?Promise.resolve():libP||(libP=new Promise((ok,no)=>{const s=document.createElement('script');s.src=LIB;s.onload=ok;s.onerror=()=>{libP=null;s.remove();no(new Error('lib'))};document.head.appendChild(s)}));
+ /* ---------- data lokal (sudah diunduh di menu Produk Promo / New Arrival / inventory) ---------- */
+ function data(){
+  const sP=BIG.getItem('bcapp_promo')||'',sN=BIG.getItem('bcapp_na')||'',sI=BIG.getItem('bcapp_inv')||'',sig=sP.length+'|'+sN.length+'|'+sI.length;
+  if(cache&&cache.sig===sig)return cache;
+  const P=J('bcapp_promo'),N=J('bcapp_na'),I=J('bcapp_inv');
+  const pm=new Map(),nm=new Map(),im=new Map(),pg=new Map(),ng=new Map();
+  ((P&&P.rows)||[]).forEach(r=>{const k=String(r[0]);pm.set(k,r);const g=k.slice(0,9)+'|'+warna(r[1]);if(!pg.has(g))pg.set(g,r)});
+  ((N&&N.rows)||[]).forEach(r=>{const k=String(r[0]);nm.set(k,r);const g=k.slice(0,9)+'|'+warna(r[1]);if(!ng.has(g))ng.set(g,r)});
+  const items=((I&&I.items)||[]).map(io);items.forEach(o=>{const k=String(o.k);if(!im.has(k))im.set(k,[]);im.get(k).push(o)});
+  return cache={sig,P,N,I,pm,nm,im,pg,ng,items};
+ }
+ function kandidat(raw){
+  const t=String(raw||'').trim().replace(/^'/,'').replace(/\s+/g,''),d=t.replace(/\D/g,''),c=[];const add=v=>{if(v&&!c.includes(v))c.push(v)};
+  add(t.toUpperCase());
+  if(d){add(d);if(d.length===13)add(d.slice(0,12));if(d.length===14)add(d.slice(1,13));if(d.length>=13&&d[0]==='0')add(d.slice(1,13));add(d.replace(/^0+/,''))}
+  return c;
+ }
+ function cari(raw){
+  const D=data(),C=kandidat(raw);
+  let sku=C.find(k=>D.pm.has(k)||D.nm.has(k)||D.im.has(k));
+  if(!sku){const g=C.find(k=>/^\d{9}$/.test(k));if(g){const it=D.items.find(o=>String(o.k).slice(0,9)===g);sku=it?String(it.k):''}}
+  if(!sku)return {raw,code:C[1]||C[0]||'',none:true};
+  const p=D.pm.get(sku),na=D.nm.get(sku),iv=D.im.get(sku)||[],i0=iv[0];
+  const nama=(p&&p[1])||(na&&na[1])||(i0&&i0.n)||'';
+  const c=(i0&&String(i0.c||'').toUpperCase())||warna(nama),gk=sku.slice(0,9)+'|'+c;
+  const pa=!p&&c?D.pg.get(gk):null,naa=!na&&c?D.ng.get(gk):null;
+  const sz=D.items.filter(o=>String(o.k).slice(0,9)===sku.slice(0,9)&&String(o.c||'').toUpperCase()===c).sort((a,b)=>String(a.k).localeCompare(String(b.k)));
+  return {raw,sku,nama,c,z:(i0&&i0.z)||ukuran(nama),p,pa,na,naa,iv,sz};
+ }
+ /* ---------- tampilan hasil ---------- */
+ function sumber(){
+  const D=data(),a=[];
+  a.push(D.P&&D.P.meta?'Promo: '+esc(D.P.meta.judul||'aktif')+' ('+nf((D.P.rows||[]).length)+' SKU)':'Promo: belum terunduh — buka menu Produk Promo sekali saat online');
+  a.push(D.N&&D.N.meta?'New arrival: '+esc(D.N.meta.judul||'aktif')+' ('+nf((D.N.rows||[]).length)+' SKU)':'New arrival: belum terunduh — buka menu New Arrival sekali saat online');
+  a.push(D.I&&D.I.items?'Stok: inventory '+esc(tgl(D.I.date)||'')+' ('+nf(D.I.items.length)+' SKU)':'Stok: belum ada — upload file inventory by bin di Produk Promo untuk melihat stok & bin');
+  return '<p class="sc-info">'+a.join('<br>')+'</p>';
+ }
+ function histHtml(){return hist.length>1?'<div class="sc-hist" aria-label="Riwayat scan">'+hist.slice(1,7).map(h=>'<button type="button" data-sch="'+esc(h.k)+'">'+esc(h.t)+'</button>').join('')+'</div>':''}
+ function show(R){
+  let h;
+  if(R.none){
+   h='<div class="sc-res"><h4>Kode tidak ditemukan</h4><p class="sc-sku">'+esc(R.code)+'</p><p class="sc-info" style="margin-top:0">Kode ini tidak ada di daftar promo, new arrival, maupun inventory toko. Cek lagi angkanya, atau perbarui data di menu Produk Promo / New Arrival.</p>'+sumber()+'</div>';
+  }else{
+   const p=R.p,d=p?Number(p[2])||0:R.pa?Number(R.pa[2])||0:0,net=p?Number(p[3])||0:0;
+   const hn=R.na?Number(R.na[2])||0:0,normal=hn||(d>0&&d<1&&net?Math.round(net/(1-d)/100)*100:0);
+   const b=[];
+   if(p)b.push('<span class="sc-b pr">PROMO −'+Math.round(d*100)+'%</span>');
+   else if(R.pa)b.push('<span class="sc-b art">Artikel promo −'+Math.round(d*100)+'% (cek ukuran lain)</span>');
+   else b.push('<span class="sc-b">Tidak promo</span>');
+   if(R.na)b.push('<span class="sc-b na">NEW ARRIVAL</span>');else if(R.naa)b.push('<span class="sc-b art">Artikel new arrival</span>');
+   let pr='';
+   if(p&&net)pr='<div class="sc-pr"><b>'+rp(net)+'</b>'+(normal&&normal>net?'<s>'+rp(normal)+'</s>':'')+'<span>harga promo</span></div>';
+   else if(normal)pr='<div class="sc-pr"><b>'+rp(normal)+'</b><span>harga normal</span></div>';
+   const rem=p&&p[4]?'<p class="sc-rem">'+esc(p[4])+'</p>':'';
+   let st='';
+   if(R.iv.length){const s=R.iv.reduce((a,o)=>a+o.s,0),w=R.iv.reduce((a,o)=>a+o.w,0),bs=[...new Set(R.iv.map(o=>o.bs).filter(Boolean))].join(', '),bw=[...new Set(R.iv.map(o=>o.bw).filter(Boolean))].join(', ');
+    st='<div class="sc-st"><div><small>Stok display</small><b>'+nf(s)+'</b>'+(bs?'<em>'+esc(bs)+'</em>':'')+'</div><div><small>Stok gudang</small><b>'+nf(w)+'</b>'+(bw?'<em>'+esc(bw)+'</em>':'')+'</div></div>';
+    if(w>0&&s<=0)st+='<p class="sc-rem">Ada di gudang tapi belum dipajang.</p>'}
+   else if(data().I)st='<p class="sc-info">Ukuran ini tidak ada stoknya di inventory toko.</p>';
+   const sz=R.sz.length>1?'<div class="sc-sz" aria-label="Stok per ukuran (display/gudang)">'+R.sz.map(o=>{const t=o.s+o.w;return '<span class="'+(String(o.k)===R.sku?'on':t?'':'nol')+'" title="Display '+o.s+' · Gudang '+o.w+'">'+esc(o.z||String(o.k).slice(-3))+' '+o.s+'/'+o.w+'</span>'}).join('')+'</div><p class="sc-info" style="margin-top:4px">Angka ukuran: display/gudang</p>':'';
+   h='<div class="sc-res"><h4>'+esc(cap(R.nama)||R.sku)+'</h4><p class="sc-sku">'+esc(R.sku)+(R.c?' · '+esc(R.c):'')+(R.z?' · '+esc(R.z):'')+'</p><div class="sc-bd">'+b.join('')+'</div>'+pr+rem+st+sz+'</div>';
+  }
+  $i('scRes').innerHTML=h+histHtml();
+ }
+ function cek(raw,dariKamera){
+  const t=String(raw||'').trim();if(!t)return;
+  const R=cari(t);show(R);n++;
+  const k=R.sku||R.code;hist=[{k,t:R.none?k:(cap(R.nama).split(',')[0]||k).slice(0,22)+(R.z?' '+R.z:'')}].concat(hist.filter(h=>h.k!==k)).slice(0,8);
+  if(dariKamera){$i('scIn').value=k;ov.classList.add('hit');setTimeout(()=>ov.classList.remove('hit'),500);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
+ }
+ function hit(txt){const t=String(txt||'').trim();if(!t)return;const now=Date.now();if(t===last&&now-lastAt<2500)return;last=t;lastAt=now;cek(t,true)}
+ /* ---------- kamera ---------- */
+ const FMT=['ean_13','ean_8','code_128','code_39','code_93','upc_a','upc_e','itf','codabar','qr_code'];
+ async function nativeDet(){if(!('BarcodeDetector' in window))return null;try{const s=await BarcodeDetector.getSupportedFormats();const f=FMT.filter(x=>s.includes(x));return f.length?new BarcodeDetector({formats:f}):null}catch(e){return null}}
+ async function tick(){if(mode!=='native'||!det)return;const v=$i('scVid');try{if(v.readyState>=2){const r=await det.detect(v);if(r&&r.length)hit(r[0].rawValue)}}catch(e){}if(mode==='native')timer=setTimeout(tick,180)}
+ function gagal(e){
+  const nm=e&&(e.name||String(e));
+  if(/NotAllowed|Permission/i.test(nm))msg('Izin kamera ditolak. Izinkan kamera di pengaturan browser, atau ketik kode / scan dari foto.');
+  else if(/NotFound|Overconstrained|DevicesNotFound/i.test(nm))msg('Kamera tidak ditemukan. Ketik kode atau scan dari foto.');
+  else if(e&&e.message==='lib')msg('Pemindai tidak bisa dimuat (offline?). Ketik kode atau coba lagi saat online.');
+  else msg('Kamera tidak bisa dibuka. Ketik kode atau scan dari foto.');
+  $i('scCamBtn').hidden=false;
+ }
+ async function start(){
+  await stop();$i('scCamBtn').hidden=true;msg('Membuka kamera…');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg('Browser ini tidak bisa membuka kamera. Ketik kode atau scan dari foto.');return}
+  det=await nativeDet();
+  if(det){
+   try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+    if(ov.hidden){await stop();return}
+    const v=$i('scVid');v.srcObject=stream;v.hidden=false;await v.play().catch(()=>{});
+    mode='native';msg('Arahkan kotak ke barcode label harga');
+    try{const tr=stream.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};$i('scTorch').hidden=!cp.torch}catch(e){}
+    tick();return;
+   }catch(e){await stop();if(/NotAllowed|Permission/i.test(e&&e.name||''))return gagal(e)}
+  }
+  try{
+   await lib();if(ov.hidden)return;
+   const F=window.Html5QrcodeSupportedFormats||{},fm=['EAN_13','EAN_8','CODE_128','CODE_39','CODE_93','UPC_A','UPC_E','ITF','CODABAR','QR_CODE'].map(k=>F[k]).filter(x=>x!=null);
+   h5=new Html5Qrcode('scLib',Object.assign({verbose:false},fm.length?{formatsToSupport:fm}:{}));
+   await h5.start({facingMode:'environment'},{fps:12,qrbox:(w,h)=>({width:Math.max(150,Math.floor(w*.82)),height:Math.max(80,Math.floor(h*.4))}),aspectRatio:4/3},t=>hit(t),()=>{});
+   if(ov.hidden){await stop();return}
+   mode='lib';msg('Arahkan kotak ke barcode label harga');
+  }catch(e){await stop();gagal(e)}
+ }
+ async function stop(){
+  clearTimeout(timer);timer=null;const m=mode;mode='';
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  const v=$i('scVid');v.srcObject=null;v.hidden=true;$i('scTorch').hidden=true;torch=false;$i('scTorch').textContent='Nyalakan senter';
+  if(h5){const x=h5;h5=null;try{if(m==='lib'||x.isScanning)await x.stop()}catch(e){}try{x.clear()}catch(e){}}
+ }
+ async function foto(f){
+  if(!f)return;msg('Membaca foto…');let t='';
+  try{const d=det||await nativeDet();if(d){const b=await createImageBitmap(f);const r=await d.detect(b);if(r&&r.length)t=r[0].rawValue}}catch(e){}
+  if(!t){try{await lib();const x=new Html5Qrcode('scTmp',{verbose:false});try{t=await x.scanFile(f,false)}finally{try{x.clear()}catch(e){}}}catch(e){t=''}}
+  if(t){cek(t,true);msg(mode?'Arahkan kotak ke barcode label harga':'Barcode terbaca dari foto')}
+  else msg('Barcode tidak terbaca di foto. Foto lebih dekat & terang, atau ketik kodenya.');
+ }
+ /* ---------- buka / tutup ---------- */
+ let back=null;
+ function buka(){
+  back=document.activeElement;ov.hidden=false;document.body.style.overflow='hidden';cache=null;
+  $i('scRes').innerHTML='<div class="sc-res"><h4>Siap scan</h4><p class="sc-info" style="margin-top:4px">Scan barcode di label harga untuk melihat status promo, new arrival, harga dan stok toko.</p>'+sumber()+'</div>'+histHtml();
+  start();
+ }
+ async function tutup(){
+  ov.hidden=true;document.body.style.overflow='';await stop();
+  if(n&&window.bcLog)bcLog('scan','',n+' barcode dicek');n=0;
+  if(back&&back.focus)try{back.focus()}catch(e){}
+ }
+ window.shkScan=buka;
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-scan]');if(b){e.preventDefault();buka()}});
+ $i('scX').onclick=tutup;
+ ov.addEventListener('click',e=>{if(e.target===ov)tutup();const h=e.target.closest&&e.target.closest('[data-sch]');if(h)cek(h.dataset.sch)});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)tutup()});
+ $i('scForm').onsubmit=e=>{e.preventDefault();cek($i('scIn').value)};
+ $i('scFile').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';foto(f)};
+ $i('scCamBtn').onclick=()=>start();
+ $i('scTorch').onclick=async()=>{try{const tr=stream&&stream.getVideoTracks()[0];if(!tr)return;torch=!torch;await tr.applyConstraints({advanced:[{torch}]});$i('scTorch').textContent=torch?'Matikan senter':'Nyalakan senter'}catch(e){torch=false}};
+ document.addEventListener('visibilitychange',()=>{if(ov.hidden)return;if(document.hidden)stop();else if(!mode)start()});
+})();
 /* ---------- pendaftaran & catatan pemakaian ---------- */
 (function(){
  const API='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iWJ__7MoJRCP7y7jrtOfGMerTFef5hY2zZZfSCZ27dugMZ1C/exec',VER='1';
@@ -3181,16 +3385,19 @@ appStart();
  function pakaiReg(g){if(!g||!g.site)return;const lama=ST.reg||null,v={site:String(g.site),toko:String(g.toko||''),nama:String(g.nama||''),jabatan:String(g.jabatan||'Store Head'),user:String(g.user||g.nama||'')};
   if(lama&&['site','toko','nama','jabatan','user'].every(k=>String(lama[k]||'')===v[k]))return;
   ST.reg=Object.assign({},lama||{},v,{at:g.at||lama&&lama.at||new Date().toISOString()});if(ST.regSync!==false)delete ST.reg.pin;isiCfg(v,lama);stSave();regInfo();if(window.bcRender)bcRender();if(window.kasRender)kasRender()}
- function bukaForm(baru){$('regSite').value='';$('regSite').type='password';$('regLihat').checked=false;$('regToko').value='';$('regNama').value='';$('regJab').value='Store Head';
+ function bukaForm(baru){$('regSite').value='';$('regSite').type='password';$('regSite2').value='';$('regSite2').type='password';$('regLihat').checked=false;$('regToko').value='';$('regNama').value='';$('regJab').value='Store Head';
   regBaru(!!baru);$('regErr').textContent='';kunci('reg');setTimeout(()=>$('regSite').focus(),50)}
  function regBaru(on){$('regBaru').hidden=!on;$('regGo').textContent=on?'Daftar & masuk':'Masuk';$('regH').textContent=on?'Daftarkan toko':'Masuk'}
- $('regLihat').addEventListener('change',e=>{$('regSite').type=e.target.checked?'text':'password'});
+ $('regLihat').addEventListener('change',e=>{$('regSite').type=$('regSite2').type=e.target.checked?'text':'password'});
+ function isiBaru(r,site){regBaru(true);const m=r&&r.master;$('regSite2').value='';
+  $('regLeg').textContent=m&&m.nama?'Site '+site+' tercatat di Master Site sebagai '+m.nama+'. Ketik ulang kode site, periksa nama toko, lalu lengkapi:':'Site '+site+' belum pernah dipakai di Store Head Kit. Pastikan kodenya benar, ketik ulang, lalu lengkapi sekali saja:';
+  if(m&&m.nama&&!$('regToko').value.trim())$('regToko').value=m.nama}
  $('regSite').addEventListener('input',()=>{if(!$('regBaru').hidden){regBaru(false);$('regErr').textContent=''}});
  let busy=false;
  async function flush(){if(busy||!ST.reg||ST.blokir&&!ST.cekBlok)return;busy=true;
   try{for(let n=0;n<6;n++){
    if(!ST.regSync){let r;const g=ST.reg;try{r=await api('bcAppMasuk',{id:devId(),perangkat:alat(),v:VER,site:g.site,toko:g.toko,nama:g.nama,jabatan:g.jabatan})}catch(x){if(!x.net&&!/tidak dikenal/i.test(x.message||'')){bukaForm(false);$('regErr').textContent=x.message}throw x}
-    if(r&&r.blokir){blokir();break}if(r&&r.perluData){bukaForm(true);$('regSite').value=g.site;break}ST.regSync=true;delete ST.reg.pin;delete ST.pinAda;stSave();if(r&&r.reg)pakaiReg(r.reg)}
+    if(r&&r.blokir){blokir();break}if(r&&r.perluData){bukaForm(true);$('regSite').value=g.site;isiBaru(r,g.site);break}ST.regSync=true;delete ST.reg.pin;delete ST.pinAda;stSave();if(r&&r.reg)pakaiReg(r.reg)}
    const kirim=(ST.q||[]).slice(0,30);
    if(!kirim.length&&!ST.cekBlok)break;
    const r=await api('bcAppCatat',{id:devId(),ev:kirim,v:VER});
@@ -3245,13 +3452,15 @@ appStart();
   const site=$('regSite').value.trim().toUpperCase(),baru=!$('regBaru').hidden,er=$('regErr'),b=$('regGo');er.textContent='';
   if(!/^[A-Z0-9]{3,8}$/.test(site)){er.textContent='Kode site 3–8 huruf/angka, mis. 7014.';return $('regSite').focus()}
   const v={site,toko:$('regToko').value.trim().replace(/\s+/g,' '),nama:$('regNama').value.trim().replace(/\s+/g,' '),jabatan:$('regJab').value};
-  if(baru){if(v.toko.length<3){er.textContent='Isi nama toko.';return $('regToko').focus()}if(v.nama.length<2){er.textContent='Isi nama Store Head.';return $('regNama').focus()}}
+  if(baru){if(!/^\d{4}$/.test(site)){er.textContent='Kode site toko baru harus 4 angka, mis. 7014.';return $('regSite').focus()}
+   v.ulang=$('regSite2').value.trim().toUpperCase();if(v.ulang!==site){er.textContent=v.ulang?'Kode site yang diketik ulang tidak sama.':'Ketik ulang kode site untuk memastikan.';return $('regSite2').focus()}
+   if(v.toko.length<3){er.textContent='Isi nama toko.';return $('regToko').focus()}if(v.nama.length<2){er.textContent='Isi nama Store Head.';return $('regNama').focus()}}
   const ulang=()=>{b.disabled=false;b.textContent=baru?'Daftar & masuk':'Masuk'};
   b.disabled=true;b.textContent='Memeriksa…';let res;
   try{res=await api('bcAppMasuk',Object.assign({id:devId(),perangkat:alat(),v:VER},baru?v:{site}))}
   catch(x){er.textContent=x.net?'Tidak tersambung ke server. Masuk butuh koneksi internet.':/tidak dikenal/i.test(x.message||'')?'Server Store Head Kit sedang diperbarui. Coba lagi beberapa saat lagi.':x.message;ulang();return}
   if(res&&res.blokir){ulang();return blokir()}
-  if(res&&res.perluData){ulang();regBaru(true);er.textContent='';setTimeout(()=>$('regToko').focus(),30);return}
+  if(res&&res.perluData){ulang();isiBaru(res,site);er.textContent='';setTimeout(()=>$('regSite2').focus(),30);return}
   const g=res.reg,lama=ST.reg;ST.reg={site:String(g.site),toko:String(g.toko||''),nama:String(g.nama||''),jabatan:String(g.jabatan||'Store Head'),user:String(g.user||g.nama||''),at:g.at||new Date().toISOString()};
   ST.regSync=true;delete ST.pinAda;isiCfg(ST.reg,lama);stSave();
   b.disabled=false;kunci(null);regInfo();if(window.bcRender)bcRender();if(window.kasRender)kasRender();

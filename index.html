@@ -1503,6 +1503,26 @@ i.ab-in,i.ab-out{display:inline-block;width:10px;height:10px;border-radius:3px;f
 .bcu-ttl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:12px 0 6px!important}.bcu-ttl span{font-size:12px;color:var(--mut)}
 .bcu-sec{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--card-bd,var(--line))}
 .bcu-sh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}.bcu-sh h4{margin:0!important;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--orange,#f26a1b)}
+.rp-f{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+.rp-f button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer}
+.rp-f button b{margin-left:4px}
+.rp-f button.on{background:var(--title,#10275e);border-color:var(--title,#10275e);color:#fff}
+.rp-tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.rp-tb{width:100%;border-collapse:collapse;font-size:12.5px;min-width:860px}
+.rp-tb th{position:sticky;top:0;background:var(--card);text-align:left;font-weight:700;color:var(--mut);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.rp-tb td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.rp-tb tr:last-child td{border-bottom:0}
+.rp-tb td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rp-tb small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px}
+.rp-st{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.rp-st.aktif{background:var(--ok-bg);color:var(--ok-fg)}.rp-st.jarang{background:var(--warn-bg);color:var(--warn-fg)}.rp-st.berhenti{background:var(--bad-bg);color:var(--bad-fg)}
+.rp-st.belum{background:#f1ecff;color:#5b3aa8}.rp-st.daftar{background:var(--blue-bg,#eaf1ff);color:var(--blue,#1d4ed8)}.rp-st.nonaktif{background:var(--card);color:var(--mut)}
+.rp-sp{display:inline-flex;align-items:flex-end;gap:2px;height:22px}
+.rp-sp i{display:block;width:6px;min-height:2px;border-radius:2px 2px 0 0;background:var(--blue,#1d4ed8)}
+.rp-sp i.z{background:var(--line)}
+.rp-cat{color:var(--bad-fg);font-weight:600}
+.rp-sar{color:var(--mut)}
+.rp-tb td:first-child{white-space:nowrap}.rp-tb td:nth-child(2){min-width:180px}.rp-tb td:nth-child(8),.rp-tb td:nth-child(9){min-width:170px}
 .bcu-lnk2{border:0;background:none;font:inherit;font-size:12.5px;font-weight:700;color:var(--blue,#1d4ed8);cursor:pointer}.bcu-urut{width:auto;padding:6px 10px;font-size:12.5px}
 .bcu-rank{display:grid;gap:6px}.bcu-r{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .bcu-r>em{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px;background:var(--line);color:var(--fg)}.bcu-r>em.top{background:var(--orange,#f26a1b);color:#fff}
@@ -8919,7 +8939,7 @@ thead{display:table-header-group}tr{page-break-inside:avoid}
   return{toko:sites.size,orang:akun.size,alat:aktif.length,a7:a7.size,dl,up,blok:blokAk.size};
  }
  /* ---------- peringkat pemakaian: per pengguna & per toko ---------- */
- const FITUR={ba:'BA Blind Counting',kd:'Kepatuhan Display',kas:'Rekap Kas',bg:'Rekap Budget',promo:'Produk Promo',na:'New Arrival',lembur:'Lembur',ra:'Performa RA'};
+ const FITUR={ba:'BA Blind Counting',kd:'Kepatuhan Display',kas:'Rekap Kas',bg:'Rekap Budget',promo:'Produk Promo',na:'New Arrival',lembur:'Lembur',ra:'Performa RA',scan:'Scan barcode'};
  function pakai(){
   const U=data.users||[],S=data.stat||null;
   const us=U.map(u=>{const st=S&&S[u.id],f=st?st.f||{}:{};return Object.assign({},u,{n:st?st.n:(u.buka+u.upload+u.unduh),n30:st?st.n30:null,hari:st?st.hari:null,f,
@@ -8950,6 +8970,54 @@ thead{display:table-header-group}tr{page-break-inside:avoid}
   P.ak.forEach((u,i)=>rows.push([i+1,u.site,u.toko,[...u.un.values()].join(' / '),u.nama,u.jabatan,u.alat.join(' | '),u.n,u.n30==null?'':u.n30,u.hari==null?'':u.hari,u.buka].concat(Object.keys(FITUR).map(k=>u.f[k]||0)).concat([tgl(u.daftar),tgl(u.aktif)+' '+jam(u.aktif),u.status])));
   const txt=rows.map(r=>r.map(v=>{v=String(v==null?'':v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+txt],{type:'text/csv'}));a.download='Pengguna Store Head Kit '+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);toast('CSV pengguna diunduh');
+ }
+ /* ---------- rapor pemakaian per toko (v10.2) ---------- */
+ const RP_ST={aktif:'Aktif',jarang:'Jarang',berhenti:'Berhenti',belum:'Belum pakai fitur',daftar:'Belum daftar',nonaktif:'Dinonaktifkan'};
+ const RP_URUT=['aktif','jarang','berhenti','belum','daftar','nonaktif'];
+ const RP_SARAN={jarang:'Ingatkan jadwal BA & cek display mingguan',berhenti:'Hubungi Store Head, tanyakan kendalanya',belum:'Kenalkan BA Blind Counting & Kepatuhan Display',daftar:'Bagikan link aplikasi ke toko ini'};
+ let rpf='';
+ function rapor(){
+  const R=data&&data.rapor;if(!R)return null;
+  const M=R.master||{},S=R.sites||{},hasM=Object.keys(M).length>0,now=Date.now(),G={};
+  (data.users||[]).forEach(u=>{const k=akKey(u),g=G[k]||(G[k]={site:k,toko:u.toko,nama:u.nama,alat:0,aktif:u.aktif,daftar:u.daftar,blok:true});
+   g.alat++;if(u.status!=='blokir')g.blok=false;if(new Date(u.aktif)>new Date(g.aktif)){g.aktif=u.aktif;g.toko=u.toko;g.nama=u.nama}if(new Date(u.daftar)<new Date(g.daftar))g.daftar=u.daftar});
+  const rows=Object.values(G).map(g=>{const s=S[g.site]||{},f=s.f||{},fk=Object.keys(FITUR).filter(k=>f[k]).sort((a,b)=>f[b]-f[a]),t=new Date(g.aktif),hr=isNaN(t)?999:Math.max(0,Math.floor((now-t)/864e5)),m=M[g.site];
+   const st=g.blok?'nonaktif':!fk.length?'belum':hr<=7?'aktif':hr<=30?'jarang':'berhenti',cat=[];
+   if(!/^\d{4}$/.test(g.site))cat.push('Format kode site tidak biasa');else if(hasM&&!m)cat.push('Tidak ada di Master Site');
+   return Object.assign({},g,{st,hr,hari:s.hari||0,h30:s.h30||0,b30:s.b30||0,n30:s.n30||0,mg:s.mg||[0,0,0,0,0,0,0,0],f,fl:s.fl||{},fk,cat,master:m?m.nama:'',branch:m?m.branch:'',regional:m?m.regional:'',saran:RP_SARAN[st]||''})});
+  Object.keys(M).forEach(k=>{if(!G[k])rows.push({site:k,toko:M[k].nama,nama:'',alat:0,aktif:'',daftar:'',st:'daftar',hr:null,hari:0,h30:0,b30:0,n30:0,mg:[0,0,0,0,0,0,0,0],f:{},fl:{},fk:[],cat:[],master:M[k].nama,branch:M[k].branch,regional:M[k].regional,saran:RP_SARAN.daftar})});
+  rows.sort((a,b)=>RP_URUT.indexOf(a.st)-RP_URUT.indexOf(b.st)||b.h30-a.h30||b.n30-a.n30||String(a.site).localeCompare(String(b.site)));
+  const n={};rows.forEach(r=>{n[r.st]=(n[r.st]||0)+1});n.cek=rows.filter(r=>r.cat.length).length;
+  return {rows,n,minggu:R.minggu||[],hasM};
+ }
+ function raporHtml(){
+  if(!data||!data.users)return '';
+  const P=rapor();
+  if(!P)return '<section class="bcu-sec"><div class="bcu-sh"><h4>Rapor pemakaian per toko</h4></div><p class="hint" style="margin:0">Tempel <b>BcApp.gs v10.2</b> lalu Deploy → Versi baru agar rapor per toko (status aktif/berhenti, tren 8 minggu, toko yang belum daftar) tampil.</p></section>';
+  const f=rpf==='cek'?P.rows.filter(r=>r.cat.length):rpf?P.rows.filter(r=>r.st===rpf):P.rows;
+  const L=f.filter(r=>!q||(r.site+' '+r.toko+' '+(r.nama||'')+' '+r.branch).toLowerCase().includes(q.toLowerCase()));
+  const chip=(k,t,c)=>c||k===''||rpf===k?`<button type="button" data-bcu="rpf" data-v="${k}" class="${rpf===k?'on':''}" aria-pressed="${rpf===k}">${t}<b>${nf(c)}</b></button>`:'';
+  const mx=Math.max(1,...L.map(r=>Math.max(...r.mg)));
+  const sp=r=>`<span class="rp-sp" title="${esc(P.minggu.map((w,i)=>'Minggu '+tgl(w)+': '+(r.mg[i]||0)+' aktivitas').join('\n'))}" aria-label="Tren 8 minggu: ${r.mg.join(', ')}">${r.mg.map(v=>`<i class="${v?'':'z'}" style="height:${v?Math.max(12,v/mx*100):8}%"></i>`).join('')}</span>`;
+  const tr=L.map(r=>`<tr><td><b>${esc(r.site)}</b></td><td>${esc(r.toko)}${r.nama?`<small>${esc(r.nama)}${r.alat>1?' · '+r.alat+' perangkat':''}</small>`:r.branch?`<small>${esc(r.branch)}</small>`:''}</td>
+   <td><span class="rp-st ${r.st}">${RP_ST[r.st]}</span></td><td>${r.aktif?esc(lalu(r.aktif)):'–'}${r.daftar?`<small>daftar ${esc(tgl(r.daftar))}</small>`:''}</td>
+   <td class="n">${r.st==='daftar'?'–':nf(r.h30)}</td><td class="n">${r.st==='daftar'?'–':nf(r.b30)}</td><td>${r.st==='daftar'?'':sp(r)}</td>
+   <td>${r.fk.length?`<b>${r.fk.length} fitur</b><small>${r.fk.slice(0,4).map(k=>esc(FITUR[k])).join(', ')}${r.fk.length>4?', …':''}</small>`:'<span class="rp-sar">–</span>'}</td>
+   <td>${r.cat.map(c=>`<div class="rp-cat">${esc(c)}</div>`).join('')}${r.saran?`<div class="rp-sar">${esc(r.saran)}</div>`:''}</td></tr>`).join('');
+  return `<section class="bcu-sec" id="bcuRapor"><div class="bcu-sh"><h4>Rapor pemakaian per toko</h4><button type="button" class="bcu-lnk2" data-bcu="rpx">Unduh Excel rapor</button></div>
+   <p class="hint" style="margin:0">Status dari kunjungan terakhir: aktif ≤ 7 hari, jarang 8–30 hari, berhenti &gt; 30 hari. Belum pakai fitur = baru membuka aplikasi saja.${P.hasM?' Toko di Master Site yang belum memakai aplikasi ikut tampil sebagai belum daftar.':''}</p>
+   <div class="rp-f" role="group" aria-label="Saring status">${chip('','Semua',P.rows.length)}${RP_URUT.map(k=>chip(k,RP_ST[k],P.n[k]||0)).join('')}${chip('cek','Perlu dicek',P.n.cek)}</div>
+   ${L.length?`<div class="rp-tw"><table class="rp-tb"><thead><tr><th>Site</th><th>Toko</th><th>Status</th><th>Terakhir aktif</th><th>Hari aktif 30 hr</th><th>Buka 30 hr</th><th>Tren 8 minggu</th><th>Fitur dipakai</th><th>Catatan &amp; saran</th></tr></thead><tbody>${tr}</tbody></table></div>`:'<p class="dp-empty">Tidak ada toko di filter ini.</p>'}</section>`;
+ }
+ function raporXlsx(){
+  const P=rapor();if(!P||!window.xlsxSimple)return toast('Rapor belum tersedia');
+  const FK=Object.keys(FITUR),H=['Kode site','Nama toko','Store Head','Status','Terakhir aktif','Hari sejak aktif','Terdaftar','Perangkat','Hari aktif (total)','Hari aktif 30 hari','Buka 30 hari','Aktivitas 30 hari']
+   .concat(P.minggu.map(w=>'Mg '+tgl(w))).concat(FK.map(k=>FITUR[k])).concat(['Jumlah fitur','Catatan','Saran','Nama di Master Site','Branch','Regional']);
+  const R1=[H].concat(P.rows.map(r=>[r.site,r.toko,r.nama||'',RP_ST[r.st],r.aktif?tgl(r.aktif):'',r.hr==null?'':r.hr,r.daftar?tgl(r.daftar):'',r.alat,r.hari,r.h30,r.b30,r.n30]
+   .concat(r.mg.map(v=>v||0)).concat(FK.map(k=>r.f[k]||0)).concat([r.fk.length,r.cat.join('; '),r.saran,r.master,r.branch,r.regional])));
+  const R2=[['Rapor pemakaian Store Head Kit'],['Dibuat',tgl(new Date().toISOString())+' '+jam(new Date().toISOString())],[]].concat(RP_URUT.map(k=>[RP_ST[k],P.n[k]||0])).concat([['Perlu dicek (kode site)',P.n.cek],['Total',P.rows.length]]);
+  const blob=xlsxSimple([{name:'Rapor per toko',rows:R1,widths:[9,30,20,16,14,9,14,9,9,9,9,9].concat(P.minggu.map(()=>9)).concat(FK.map(()=>11)).concat([8,30,36,30,14,14]),head:1},{name:'Ringkasan',rows:R2,widths:[30,18],title:1}],'Rapor SH Kit');
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Rapor Pemakaian SH Kit '+new Date().toISOString().slice(0,10)+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);toast('Rapor Excel diunduh');
  }
  const pesanMissing='<p class="dp-empty">Tempel <b>BcApp.gs</b> di Apps Script <b>paling bawah (di bawah Akun)</b>, jalankan <b>bcAppSetup</b>, lalu Deploy → Versi baru.</p>';
  /* ---------- kartu di halaman Admin ---------- */
@@ -8997,6 +9065,7 @@ thead{display:table-header-group}tr{page-break-inside:avoid}
    <div class="bcu-share"><code>${esc(APP)}</code><button type="button" class="btn ghost" data-bcu="copy">Salin link aplikasi</button></div>
    <section class="bcu-sec"><div class="bcu-sh"><h4>Peringkat toko · paling sering memakai</h4><button type="button" class="bcu-lnk2" data-bcu="csv">Unduh CSV akun</button></div>${P.ada?'':'<p class="hint" style="margin:0 0 8px">Tempel BcApp.gs terbaru agar rincian per fitur, aktivitas 30 hari &amp; hari aktif ikut tampil. Sementara peringkat memakai jumlah buka + upload + unduh.</p>'}${tokoHtml(P)}
     ${P.ada&&Object.keys(P.tf).length?`<p class="wk-p" style="margin:12px 0 6px"><b>Fitur paling sering dipakai</b></p><div class="bcu-ft">${(()=>{const K=Object.keys(P.tf).sort((a,b)=>P.tf[b]-P.tf[a]),mx=P.tf[K[0]]||1;return K.map(k=>`<div><span>${esc(FITUR[k])}</span><i><i style="width:${(P.tf[k]/mx*100).toFixed(1)}%"></i></i><b>${nf(P.tf[k])}</b></div>`).join('')})()}</div>`:''}</section>
+   ${raporHtml()}
    ${promoHtml()}
    ${naHtml()}
    <div class="bcu-bar"><input class="in" id="bcuQ" type="search" placeholder="Cari site, toko, nama…" value="${esc(q)}"><div class="bcu-tabs" role="tablist"><button type="button" role="tab" data-bct="u" class="${tab==='u'?'on':''}">Akun toko (${U.length})</button><button type="button" role="tab" data-bct="l" class="${tab==='l'?'on':''}">Aktivitas</button></div></div>
@@ -9174,6 +9243,8 @@ thead{display:table-header-group}tr{page-break-inside:avoid}
   if(t.dataset.bcu==='msf'){msf=t.dataset.v;return renderPage()}
   if(t.dataset.bcu==='mss')return msSimpan(t);
   if(t.dataset.bcu==='csv')return csvPengguna();
+  if(t.dataset.bcu==='rpf'){rpf=t.dataset.v||'';return renderPage()}
+  if(t.dataset.bcu==='rpx')return raporXlsx();
   if(t.dataset.bcu==='pup'){const f=$id('bcuPF');if(f)f.click();return}
   if(t.dataset.bcu==='pdel')return promoHapus(t);
   if(t.dataset.bcu==='nup'){const f=$id('bcuNF');if(f)f.click();return}
