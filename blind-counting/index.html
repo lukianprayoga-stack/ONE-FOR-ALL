@@ -570,6 +570,15 @@ body.locked{overflow:hidden}
 .ra-kpi{grid-template-columns:repeat(6,minmax(0,1fr))}.ra-kv{grid-template-columns:repeat(7,minmax(0,1fr))}
 @media(max-width:720px){.ra-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.ra-kpi>div:last-child{grid-column:auto}.ra-kv{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){.rt-r{grid-template-columns:minmax(0,1fr) 150px 24px}.rt-r .in{font-size:15px;padding-left:10px;padding-right:10px}.ra-caps{padding-left:14px}.ra-cap{grid-template-columns:118px 1fr 46px}}
+.cd-lead{margin:0 0 12px;font-size:14px;line-height:1.5}
+.cd-h{margin:16px 0 6px;font-size:14px}
+.cd-l{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cd-l li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:baseline;padding:8px 12px;border-top:1px solid var(--line);font-size:13.5px}.cd-l li:first-child{border-top:0}
+.cd-l small{color:var(--mut);font-size:12px}.cd-l em{font-style:normal;color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+.cd-ck{display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:13.5px}.cd-ck input{width:18px;height:18px}
+.cd-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.cd-b .btn{cursor:pointer}
+.cd-at{margin:8px 0 0;font-size:12.5px;color:var(--mut)}
+.cd-warn{margin:14px 0 0;padding:9px 12px;border-radius:12px;background:var(--warn-bg);color:var(--warn-fg);font-size:12.5px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -774,7 +783,7 @@ body.locked{overflow:hidden}
  <button type="button" data-more><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>Lainnya<i id="bnDot" hidden></i></button>
 </nav>
 <div class="msheet" id="msheet" hidden><div class="msheet-bg" data-mclose></div><div class="msheet-c" role="dialog" aria-modal="true" aria-label="Fitur lainnya"><div class="msheet-grab"></div><h2>Fitur lainnya</h2><div class="hm-grid" id="msGrid"></div></div></div>
-<footer class="app-foot"><button type="button" class="fb-link" id="fbFoot">💬 Kirim masukan / laporkan masalah</button><p class="app-reg" id="appReg"></p>Dibuat oleh <b>Lukian Prayoga</b> · Store Head EIGER Store Soekarno Solo Baru<br><small class="app-copy">Store Head Kit © 2026 Lukian Prayoga. Hak cipta dilindungi; dilarang menyalin atau mengklaim aplikasi ini tanpa izin.</small></footer>
+<footer class="app-foot"><button type="button" class="fb-link" id="fbFoot">💬 Kirim masukan / laporkan masalah</button> <button type="button" class="fb-link" data-cad>💾 Cadangkan / pulihkan data</button><p class="app-reg" id="appReg"></p>Dibuat oleh <b>Lukian Prayoga</b> · Store Head EIGER Store Soekarno Solo Baru<br><small class="app-copy">Store Head Kit © 2026 Lukian Prayoga. Hak cipta dilindungi; dilarang menyalin atau mengklaim aplikasi ini tanpa izin.</small></footer>
 <div class="reg" id="reg" hidden>
   <form class="reg-card" id="regForm" novalidate autocomplete="on">
     <img src="icons/icon-192.png" alt="">
@@ -3338,7 +3347,7 @@ document.getElementById('appSet').onclick=()=>document.getElementById('bcCfg').c
   if(scroll)scrollTo({top:0})}
  function tile(t,i){const o=(ST.open||{})[t.k];
   return '<button type="button" class="hm-t" data-go="'+t.k+'" style="--i:'+i+'"><span class="hm-ic">'+svg(t.k)+'</span><b>'+esc(t.n)+'</b><small>'+esc(t.d)+'</small><em class="'+(o?'on':'')+'">'+(o?'Dibuka '+lalu(o):'Belum pernah dibuka')+'</em></button>'}
- const WN='2026-12-06';
+ const WN='2026-12-06b';
  function home(){const el=$('homeBody');if(!el)return;const r=ST.reg||{},now=new Date(),h=now.getHours();
   const sapa=h<11?'Selamat pagi':h<15?'Selamat siang':h<18?'Selamat sore':'Selamat malam';
   const nm=String(r.nama||'').trim().split(/\s+/)[0]||'';const nmT=nm?nm.charAt(0).toUpperCase()+nm.slice(1).toLowerCase():'';
@@ -3352,7 +3361,7 @@ document.getElementById('appSet').onclick=()=>document.getElementById('bcCfg').c
    (lt?'<button type="button" class="hm-cont" data-go="'+lt+'"><span class="hm-ic">'+svg(lt)+'</span><span><small>Terakhir dibuka '+lalu((ST.open||{})[lt])+'</small><b>'+esc(NAMA[lt])+'</b></span><i>Lanjutkan</i></button>':
     '<button type="button" class="hm-cont" data-go="bc"><span class="hm-ic">'+svg('bc')+'</span><span><small>Mulai dari sini</small><b>BA Blind Counting</b></span><i>Buka</i></button>')+
    '</section>'+
-   (seen!==WN?'<div class="hm-new"><div><b>Yang baru di Store Head Kit</b><ul><li><b>Target RA</b> di Performa RA: atur target bulanan Sales RA, Endless Aisle, dan Voucher untuk toko dan tiap RA, lalu pantau capaian dan kebutuhan per hari.</li><li><b>Bukti Iklan &amp; Paid Promote</b> (menu Lainnya): catat pembayaran iklan Meta/TikTok dan paid promote lokal, lampirkan bukti, lalu cetak bukti A4, BAST GPU-FRM-12 dan rekap realisasi budget atau Excel.</li><li><b>Scan barcode</b> di Produk Promo &amp; New Arrival: cek status promo, harga dan stok langsung dari label harga.</li></ul></div><button type="button" data-wn aria-label="Tutup info">×</button></div>':'')+
+   (seen!==WN?'<div class="hm-new"><div><b>Yang baru di Store Head Kit</b><ul><li><b>Cadangkan &amp; pulihkan data</b> (menu Lainnya atau bawah halaman): simpan semua data ke satu file di HP atau Google Drive sendiri, lalu pulihkan di HP baru.</li><li><b>Target RA</b> di Performa RA: atur target bulanan Sales RA, Endless Aisle, dan Voucher untuk toko dan tiap RA, lalu pantau capaian dan kebutuhan per hari.</li><li><b>Bukti Iklan &amp; Paid Promote</b> (menu Lainnya): catat pembayaran iklan Meta/TikTok dan paid promote lokal, lampirkan bukti, lalu cetak bukti A4, BAST GPU-FRM-12 dan rekap realisasi budget atau Excel.</li><li><b>Scan barcode</b> di Produk Promo &amp; New Arrival: cek status promo, harga dan stok langsung dari label harga.</li></ul></div><button type="button" data-wn aria-label="Tutup info">×</button></div>':'')+
    '<h2 class="hm-h">Alat kerja</h2><div class="hm-grid'+(first?' hm-in':'')+'">'+TOOLS.map((t,i)=>tile(t,i)).join('').replace(neverUsed?'class="hm-t" data-go="bc"':'\u0000','class="hm-t first" data-go="bc"')+'</div>'+
    '<button type="button" class="hm-fb" id="fbHome"><span class="hm-ic">'+svg('fb')+'</span><span><b>Ada saran atau kendala?</b>Kirim masukan, dibaca langsung oleh pembuat aplikasi.</span></button>';
   const sub=$('appSub');if(sub)sub.textContent=r.toko?r.toko+' · '+r.site:'Alat kerja harian Store Head'}
@@ -3362,7 +3371,7 @@ document.getElementById('appSet').onclick=()=>document.getElementById('bcCfg').c
   for(let i=0;i<11;i++){const R=22+i*19;let pts=[];for(let a=0;a<=64;a++){const t=a/64*Math.PI*2;const k=1+.16*Math.sin(3*t+i*.45)+.07*Math.sin(5*t+1.3+i*.2)+.04*Math.cos(7*t);pts.push([(cx+Math.cos(t)*R*k*1.35).toFixed(1),(cy+Math.sin(t)*R*k*.82).toFixed(1)])}
    d+='<path'+(i===1?' class="pk"':'')+' d="M'+pts.map(p=>p.join(' ')).join('L')+'Z"/>'}
   TOPO='<svg class="hm-topo" viewBox="0 0 520 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+d+'</svg>';return TOPO}
- function sheet(on){const m=$('msheet');if(!m)return;if(on){$('msGrid').innerHTML=TOOLS.filter(t=>MORE.includes(t.k)).map((t,i)=>tile(t,i)).join('')+'<button type="button" class="hm-t" data-kom="open" style="--i:5"><span class="hm-ic" style="color:var(--kbf)"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></span><b>Komunitas</b><small>Pengguna online &amp; chat antar toko</small></button><button type="button" class="hm-t" id="fbSheet" style="--i:6"><span class="hm-ic" style="color:var(--so)">'+svg('fb')+'</span><b>Kirim masukan</b><small>Saran fitur atau laporkan kendala</small></button>';m.hidden=false}else m.hidden=true}
+ function sheet(on){const m=$('msheet');if(!m)return;if(on){$('msGrid').innerHTML=TOOLS.filter(t=>MORE.includes(t.k)).map((t,i)=>tile(t,i)).join('')+'<button type="button" class="hm-t" data-kom="open" style="--i:5"><span class="hm-ic" style="color:var(--kbf)"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></span><b>Komunitas</b><small>Pengguna online &amp; chat antar toko</small></button><button type="button" class="hm-t" id="fbSheet" style="--i:6"><span class="hm-ic" style="color:var(--so)">'+svg('fb')+'</span><b>Kirim masukan</b><small>Saran fitur atau laporkan kendala</small></button><button type="button" class="hm-t" data-cad style="--i:7"><span class="hm-ic" style="color:var(--kbf)"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4"/><rect x="8" y="13" width="8" height="5" rx="1"/></svg></span><b>Cadangkan data</b><small>Simpan &amp; pulihkan data ke HP baru</small></button>';m.hidden=false}else m.hidden=true}
  window.shkHome=()=>{if(cur==='home')home()};window.shkTab=t=>pilih(t,true);
  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-tab],[data-go],[data-more],[data-mclose],[data-wn],#fbHome,#fbSheet');if(!t)return;
   if(t.dataset.wn!=null){try{localStorage.setItem('shk_wn',WN)}catch(x){}const n=t.closest('.hm-new');if(n)n.remove();return}
@@ -4045,6 +4054,123 @@ ${denganRekap?rekap(items):''}${items.map(x=>halaman(x,U)).join('')}
  });
  window.shkIklan={db:()=>db,render,cetak:id=>cetak(id?db.items.filter(x=>x.id===id):bulanIni(),!id)};
  render();
+})();
+
+</script>
+<script>
+/* ====== CADANGKAN & PULIHKAN DATA (file disimpan sendiri oleh toko, tidak dikirim ke server) ====== */
+(function(){
+ const $id=i=>document.getElementById(i);
+ const VER=1,AT='shk_cad_at';
+ const LABEL={bcapp_rep:'BA Blind Counting',bcapp_names:'Daftar nama',bcapp_kd:'Kepatuhan display',bcapp_kd_done:'Checklist display',bcapp_kas:'Rekap kas & petty cash',bcapp_budget:'Rekap budget',bcapp_inv:'Inventory toko',bcapp_lembur:'Kalkulator lembur',bcapp_ra:'Performa RA (riwayat DSR)',bcapp_ra_tgt:'Target RA',bcapp_iklan:'Bukti iklan & paid promote',bcapp_theme:'Tema tampilan'};
+ const BIGK=['bcapp_rep','bcapp_names','bcapp_kd','bcapp_kas','bcapp_budget','bcapp_inv','bcapp_lembur','bcapp_ra'];
+ const SKIP=['bcapp_promo','bcapp_na','bcapp_kom','bcapp_tab','bcapp_state'];       // promo/new arrival diunduh ulang dari server
+ const ST_SKIP=['reg','dev','regSync','q','blok','cekBlok'];                                     // akun & antrean tetap milik HP ini
+ const esc=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const uk=n=>n>=1048576?(n/1048576).toLocaleString('id-ID',{maximumFractionDigits:1})+' MB':Math.max(1,Math.round(n/1024))+' KB';
+ const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+ const tglJ=iso=>{const d=new Date(iso);return isNaN(d)?'-':d.getDate()+' '+BLN[d.getMonth()]+' '+d.getFullYear()+', '+('0'+d.getHours()).slice(-2)+'.'+('0'+d.getMinutes()).slice(-2)};
+ const toast=t=>window.ofaToast&&ofaToast(t);
+ const lsKeys=()=>{const a=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^bcapp_/.test(k)&&!SKIP.includes(k)&&!BIGK.includes(k))a.push(k)}}catch(e){}return a};
+ const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+ function idb(name,store){return new Promise((ok,no)=>{try{const r=indexedDB.open(name,1);r.onupgradeneeded=()=>r.result.createObjectStore(store);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})}
+ async function fotoSemua(){const out=[];try{const db=await idb('bcapp_iklan','img');await new Promise(res=>{const q=db.transaction('img').objectStore('img').openCursor();q.onsuccess=e=>{const c=e.target.result;if(c){if(c.value instanceof Blob)out.push([c.key,c.value]);c.continue()}else res()};q.onerror=()=>res()});db.close()}catch(e){}return out}
+ const b64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=()=>no(r.error);r.readAsDataURL(blob)});
+ const dariB64=u=>{const m=String(u).match(/^data:([^;,]*)(;base64)?,(.*)$/);if(!m)return null;const bin=atob(m[3]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:m[1]||'application/octet-stream'})};
+ function isiData(){
+  const big={},ls={},list=[];
+  BIGK.forEach(k=>{const v=BIG.getItem(k);if(v!=null&&v!=='null'&&v!==''){big[k]=v;list.push([k,v.length])}});
+  lsKeys().forEach(k=>{const v=lsGet(k);if(v!=null&&v!=='null'&&v!==''){ls[k]=v;list.push([k,v.length])}});
+  const st={};Object.keys(ST||{}).forEach(k=>{if(!ST_SKIP.includes(k))st[k]=ST[k]});
+  return {big,ls,st,list};
+ }
+ function rinci(k,v){try{const o=JSON.parse(v);
+  if(k==='bcapp_ra'&&o&&o.days)return Object.keys(o.days).length+' hari';
+  if(k==='bcapp_ra_tgt')return Object.keys(o||{}).length+' bulan';
+  if(k==='bcapp_iklan'&&o&&o.items)return o.items.length+' bukti';
+  if(k==='bcapp_inv'&&o&&o.items)return o.items.length+' SKU';
+ }catch(e){}return ''}
+ /* ---------- jendela utama ---------- */
+ async function buka(){
+  const D=isiData(),F=await fotoSemua(),fs=F.reduce((a,x)=>a+x[1].size,0),last=lsGet(AT);
+  const share=!!(navigator.canShare&&navigator.share&&(()=>{try{return navigator.canShare({files:[new File(['x'],'a.txt',{type:'text/plain'})]})}catch(e){return false}})());
+  const r=ST.reg||{};
+  openModal('Cadangkan & pulihkan data',
+   '<p class="cd-lead">Simpan semua data Store Head Kit di HP ini ke satu file, lalu pulihkan di HP baru atau setelah browser dibersihkan. File hanya tersimpan di tempat yang Anda pilih; tidak dikirim ke server.</p>'+
+   '<h4 class="cd-h">Data di HP ini</h4>'+
+   (D.list.length||F.length?'<ul class="cd-l">'+D.list.map(([k,n])=>'<li><span>'+esc(LABEL[k]||k)+'</span><small>'+esc(rinci(k,D.big[k]||D.ls[k]))+'</small><em>'+uk(n)+'</em></li>').join('')+(F.length?'<li><span>Foto bukti iklan</span><small>'+F.length+' foto</small><em>'+uk(fs)+'</em></li>':'')+'</ul>':'<p class="hint">Belum ada data yang perlu dicadangkan di HP ini.</p>')+
+   (F.length?'<label class="cd-ck"><input type="checkbox" id="cdFoto" checked> Sertakan foto bukti iklan ('+uk(fs*1.37)+')</label>':'')+
+   '<div class="cd-b"><button type="button" class="btn" id="cdSimpan"'+(D.list.length||F.length?'':' disabled')+'>Simpan file cadangan</button>'+(share?'<button type="button" class="btn ghost" id="cdKirim"'+(D.list.length||F.length?'':' disabled')+'>Kirim ke Google Drive…</button>':'')+'</div>'+
+   '<p class="cd-at">'+(last?'Terakhir dicadangkan '+esc(tglJ(last)):'Belum pernah dicadangkan di HP ini')+'</p>'+
+   '<h4 class="cd-h">Pulihkan dari file</h4>'+
+   '<p class="hint" style="margin-top:0">Pilih file cadangan (.json atau .txt). Data Store Head Kit di HP ini akan diganti dengan isi file. Akun toko yang sedang masuk ('+esc(r.site||'')+') tidak berubah.</p>'+
+   '<div class="cd-b"><button type="button" class="btn ghost" id="cdPilih">Pilih file cadangan</button><input type="file" id="cdFile" accept=".json,.txt,application/json,text/plain" hidden></div>'+
+   '<p class="cd-warn">File cadangan berisi data internal toko, termasuk nama dan upah karyawan serta foto KTP vendor bila disertakan. Simpan di Drive atau folder pribadi; jangan dikirim ke grup.</p>');
+  const pn=document.querySelector('#ov .panel');if(pn){pn.classList.add('wide');cleanup=()=>pn.classList.remove('wide')}
+  $id('cdSimpan').onclick=()=>buat(false);
+  if($id('cdKirim'))$id('cdKirim').onclick=()=>buat(true);
+  $id('cdPilih').onclick=()=>$id('cdFile').click();
+  $id('cdFile').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)baca(f)};
+ }
+ /* ---------- buat file ---------- */
+ async function buat(kirim){
+  const btn=$id(kirim?'cdKirim':'cdSimpan');if(btn){btn.disabled=true;btn.textContent='Menyiapkan…'}
+  try{
+   const D=isiData(),r=ST.reg||{},img={};
+   if($id('cdFoto')?$id('cdFoto').checked:false){for(const [k,b] of await fotoSemua()){try{img[k]=await b64(b)}catch(e){}}}
+   const now=new Date(),iso=now.toISOString(),tg=now.getFullYear()+'-'+('0'+(now.getMonth()+1)).slice(-2)+'-'+('0'+now.getDate()).slice(-2);
+   const isi={app:'store-head-kit',jenis:'cadangan',v:VER,at:iso,site:r.site||'',toko:r.toko||'',big:D.big,ls:D.ls,st:D.st,img};
+   const txt=JSON.stringify(isi),nama='Cadangan SH Kit '+(r.site||'toko')+' '+tg;
+   if(kirim){
+    const f=new File([txt],nama+'.txt',{type:'text/plain'});
+    try{await navigator.share({files:[f],title:nama});}catch(e){if(e&&e.name==='AbortError'){return}throw e}
+   }else{
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=nama+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+   }
+   try{localStorage.setItem(AT,iso)}catch(e){}
+   const at=$id('ov')&&document.querySelector('#ov .cd-at');if(at)at.textContent='Terakhir dicadangkan '+tglJ(iso);
+   toast(kirim?'File cadangan siap dikirim ('+uk(txt.length)+')':'File cadangan disimpan: '+nama+'.json ('+uk(txt.length)+')');
+   if(window.bcLog)bcLog('cadang','',(kirim?'Kirim':'Simpan')+' · '+uk(txt.length));
+  }catch(e){toast('Gagal membuat cadangan: '+(e.message||e))}
+  finally{if(btn){btn.disabled=false;btn.textContent=kirim?'Kirim ke Google Drive…':'Simpan file cadangan'}}
+ }
+ /* ---------- pulihkan ---------- */
+ async function baca(f){
+  let o=null;try{o=JSON.parse(await f.text())}catch(e){}
+  if(!o||o.app!=='store-head-kit'||o.jenis!=='cadangan'||typeof o.big!=='object')return toast('File ini bukan cadangan Store Head Kit');
+  if(Number(o.v)>VER)return toast('File cadangan dari versi aplikasi lebih baru. Perbarui aplikasi dulu.');
+  const r=ST.reg||{},beda=o.site&&r.site&&String(o.site)!==String(r.site);
+  const ks=Object.keys(o.big||{}).concat(Object.keys(o.ls||{})),nf=Object.keys(o.img||{}).length;
+  openModal('Pulihkan data?',
+   '<p class="cd-lead">Cadangan <b>'+esc(o.toko||'-')+' ('+esc(o.site||'-')+')</b> · dibuat '+esc(tglJ(o.at))+'</p>'+
+   '<ul class="cd-l">'+ks.map(k=>'<li><span>'+esc(LABEL[k]||k)+'</span><small>'+esc(rinci(k,(o.big||{})[k]||(o.ls||{})[k]))+'</small><em></em></li>').join('')+(nf?'<li><span>Foto bukti iklan</span><small>'+nf+' foto</small><em></em></li>':'')+'</ul>'+
+   (beda?'<p class="cd-warn">Cadangan ini dari site <b>'+esc(o.site)+'</b>, sedangkan HP ini masuk sebagai site <b>'+esc(r.site)+'</b>. Pastikan file yang dipilih benar.</p>':'')+
+   '<p class="hint">Semua data Store Head Kit di HP ini diganti dengan isi cadangan. Bila data di HP ini masih diperlukan, cadangkan dulu sebelum memulihkan. Daftar promo &amp; new arrival diunduh ulang otomatis.</p>'+
+   '<div class="ik-fbtn"><button type="button" class="btn ghost" id="cdBatal">Batal</button><button type="button" class="btn" id="cdYa">Pulihkan sekarang</button></div>');
+  $id('cdBatal').onclick=()=>close();
+  $id('cdYa').onclick=async()=>{const b=$id('cdYa');b.disabled=true;b.textContent='Memulihkan…';try{await pulih(o);}catch(e){b.disabled=false;b.textContent='Pulihkan sekarang';toast('Gagal memulihkan: '+(e.message||e))}};
+ }
+ async function pulih(o){
+  // 1) data besar: tulis langsung ke IndexedDB & tunggu selesai
+  const big=o.big||{};
+  BIGK.forEach(k=>{if(big[k]!=null)BIG.setItem(k,big[k]);else BIG.removeItem(k)});
+  try{const db=await idb('store-head-kit','kv');await new Promise((ok,no)=>{const t=db.transaction('kv','readwrite'),s=t.objectStore('kv');BIGK.forEach(k=>{big[k]!=null?s.put(String(big[k]),k):s.delete(k)});t.oncomplete=ok;t.onerror=()=>no(t.error)});db.close()}catch(e){}
+  // 2) localStorage
+  lsKeys().forEach(k=>{if(!(o.ls||{}).hasOwnProperty(k))try{localStorage.removeItem(k)}catch(e){}});
+  Object.keys(o.ls||{}).forEach(k=>{if(/^bcapp_/.test(k)&&!SKIP.includes(k)&&!BIGK.includes(k))try{localStorage.setItem(k,String(o.ls[k]))}catch(e){}});
+  // 3) foto bukti iklan (hanya bila file berisi foto)
+  const img=o.img||{};
+  if(Object.keys(img).length){const db=await idb('bcapp_iklan','img');await new Promise((ok,no)=>{const t=db.transaction('img','readwrite'),s=t.objectStore('img');s.clear();Object.keys(img).forEach(k=>{const bl=dariB64(img[k]);if(bl)s.put(bl,k)});t.oncomplete=ok;t.onerror=()=>no(t.error)});db.close()}
+  // 4) pengaturan, akun HP ini tetap
+  const keep={};ST_SKIP.forEach(k=>{if(ST[k]!==undefined)keep[k]=ST[k]});
+  ST=Object.assign({},o.st||{},keep);stSave();
+  try{localStorage.setItem(AT,o.at||new Date().toISOString())}catch(e){}
+  if(window.bcLog)bcLog('pulih','','Cadangan '+String(o.at||'').slice(0,10)+(o.site&&ST.reg&&String(o.site)!==String(ST.reg.site)?' dari site '+o.site:''));
+  close();toast('Data dipulihkan. Memuat ulang…');
+  setTimeout(()=>location.reload(),900);
+ }
+ window.shkCadang=buka;
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cad]');if(b){e.preventDefault();const m=$id('msheet');if(m)m.hidden=true;buka()}});
 })();
 
 </script>
