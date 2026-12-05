@@ -558,6 +558,15 @@ body.locked{overflow:hidden}
 
 
 #ov .ik-seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}#ov .ik-seg button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:700;color:var(--fg);cursor:pointer}#ov .ik-seg button.on{background:var(--ink);border-color:var(--ink);color:var(--inkfg)}
+.ra-tg{margin-top:10px;background:rgba(255,255,255,.12);border-radius:10px;padding:8px 10px}.ra-tg .ra-tgh{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:rgba(255,255,255,.85)}.ra-tg .ra-tgh b{font-size:13px;color:#fff;display:inline}
+.ra-tgb{height:7px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin:6px 0 5px}.ra-tgb i{display:block;height:100%;border-radius:99px;background:#fff}.ra-tg p{margin:0;font-size:12px;color:rgba(255,255,255,.8)}
+.ra-tgset{background:none;border:0;padding:0;color:#fff;text-decoration:underline;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;margin-top:8px}
+.ra-cap{display:flex;align-items:center;gap:8px;padding:0 14px 10px 56px;font-size:12px;color:var(--mut)}.ra-cap .ra-capb{flex:1;height:6px;border-radius:99px;background:var(--mist);overflow:hidden}.ra-cap .ra-capb i{display:block;height:100%;border-radius:99px;background:var(--kb)}
+.ra-cap b{color:var(--fg);font-variant-numeric:tabular-nums}.ra-cap.ok b{color:var(--ok-fg)}.ra-cap.ok .ra-capb i{background:var(--ok-fg)}
+.rt-l{display:grid;gap:8px;margin:10px 0}.rt-r{display:grid;grid-template-columns:1fr 150px 30px;gap:8px;align-items:center}.rt-r span{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis}.rt-r small{display:block;font-weight:400;color:var(--mut);font-size:11.5px}
+.rt-r .in{text-align:right;font-variant-numeric:tabular-nums}.rt-x{border:0;background:none;color:var(--mut);font-size:16px;cursor:pointer}.rt-tools{display:flex;gap:8px;flex-wrap:wrap}.rt-tools .btn{padding:8px 12px;font-size:13px}
+.rt-add{display:flex;gap:8px;margin-top:4px}.rt-add .in{flex:1;min-width:0}.rt-sum{font-size:12.5px;color:var(--mut);margin:6px 0 0}.rt-sum.bad{color:var(--warn-fg)}
+@media(max-width:520px){.rt-r{grid-template-columns:minmax(0,1fr) 150px 24px}.rt-r .in{font-size:15px;padding-left:10px;padding-right:10px}.ra-cap{padding-left:14px}}
 </style>
 </head>
 <body>
@@ -745,7 +754,8 @@ body.locked{overflow:hidden}
       <li>Ketuk <b>⇪ Upload DSR</b> dan pilih filenya. Upload berikutnya digabung otomatis; tanggal yang sama diganti dengan data terbaru.</li>
       <li>Pilih periode (per bulan atau 7 hari terakhir), lalu urutkan peringkat RA berdasarkan Sales, Transaksi, UPT, ATV, Member EAC, atau Endless Aisle.</li>
       <li>Ketuk nama RA untuk melihat sales hariannya dan perbandingan UPT, ATV &amp; EAC dengan rata-rata semua RA. Bahan briefing atau coaching.</li>
-      <li>Unduh <b>Excel</b> berisi peringkat RA dan sales harian per RA.</li>
+      <li>Ketuk <b>🎯 Atur target</b> untuk mengisi target sales toko dan target tiap RA per bulan (bisa bagi rata atau salin dari bulan lalu). Capaian, kekurangan dan kebutuhan sales per hari tampil di setiap RA; urutkan dengan <b>Capaian target</b>.</li>
+      <li>Unduh <b>Excel</b> berisi peringkat RA, target &amp; capaian, dan sales harian per RA.</li>
     </ol>
   </section>
   </div>
@@ -3039,6 +3049,14 @@ thead{display:table-header-group}tr{page-break-inside:avoid}.foot{margin-top:8px
  let D=null,busy=false,err='',view={per:'',sort:'g',open:''};
  try{D=JSON.parse(BIG.getItem(RK)||'null')}catch(e){D=null}
  function simpan(){try{BIG.setItem(RK,JSON.stringify(D))}catch(e){}}
+ /* ---------- target per bulan (toko & per RA), disimpan terpisah dari data DSR ---------- */
+ const TK='bcapp_ra_tgt';let TG={};try{TG=JSON.parse(localStorage.getItem(TK)||'{}')||{}}catch(e){TG={}}
+ const tgSave=()=>{try{localStorage.setItem(TK,JSON.stringify(TG))}catch(e){}};
+ const tgM=m=>TG[m]&&(TG[m].toko||Object.keys(TG[m].ra||{}).length)?TG[m]:null;
+ const nRp=v=>Math.round(Number(String(v==null?'':v).replace(/[^\d]/g,''))||0);
+ const dim=m=>{const p=m.split('-').map(Number);return new Date(p[0],p[1],0).getDate()};
+ function sisaHari(m){const keys=Object.keys(D.days).filter(k=>k.slice(0,7)===m).sort(),last=keys[keys.length-1];if(!last)return dim(m);return Math.max(0,dim(m)-Number(last.slice(8,10)))}
+ const bulanLalu=m=>{const p=m.split('-').map(Number),d=new Date(p[0],p[1]-2,1);return d.getFullYear()+'-'+p2(d.getMonth()+1)};
 
  /* ---------- baca file DSR ---------- */
  function loadXlsx(){
@@ -3126,9 +3144,41 @@ thead{display:table-header-group}tr{page-break-inside:avoid}.foot{margin-top:8px
    })});
   const kpi=o=>Object.assign(o,{upt:o.t?o.q/o.t:0,atv:o.t?o.n/o.t:0,eac:o.t?o.et/o.t:0,kon:T.g?o.g/T.g:0,aktif:o.hari?Object.keys(o.hari).length:0});
   kpi(T);const L=Object.values(M).map(kpi);
-  return {R,T,L,daily};
+  const tg=R.m&&view.per!=='d7'?tgM(R.m):null;
+  if(tg){T.tg=tg.toko||0;T.cap=T.tg?T.g/T.tg:0;L.forEach(x=>{x.tg=(tg.ra||{})[x.ra]||0;x.cap=x.tg?x.g/x.tg:0});
+   Object.keys(tg.ra||{}).forEach(n=>{if(!M[n]&&tg.ra[n])L.push(kpi({ra:n,t:0,q:0,g:0,n:0,et:0,en:0,at:0,an:0,ag:0,hari:{},tg:tg.ra[n],cap:0}))})}
+  return {R,T,L,daily,tg};
  }
- const SORT=[['g','Sales'],['t','Transaksi'],['upt','UPT'],['atv','ATV'],['eac','Member EAC'],['an','Endless Aisle']];
+ function aturTarget(m,raData){
+  const t=TG[m]||{toko:0,ra:{}},names=[...new Set(raData.map(x=>x.ra).concat(Object.keys(t.ra||{})))].sort((a,b)=>a.localeCompare(b));
+  let rows=names.map(n=>({n,v:(t.ra||{})[n]||0,g:(raData.find(x=>x.ra===n)||{}).g||0}));
+  const draw=()=>{
+   $id('rtL').innerHTML=rows.length?rows.map((r,i)=>'<div class="rt-r"><span>'+esc(r.n)+(r.g?'<small>sales '+esc(rpS(r.g))+'</small>':'<small>belum ada sales</small>')+'</span><input class="in" inputmode="numeric" data-rti="'+i+'" value="'+(r.v?nf(r.v):'')+'" placeholder="Rp" aria-label="Target '+esc(r.n)+'"><button type="button" class="rt-x" data-rtx="'+i+'" aria-label="Hapus '+esc(r.n)+'">✕</button></div>').join(''):'<p class="hint">Belum ada nama RA. Upload DSR bulan ini atau tambahkan nama RA di bawah.</p>';
+   sum()};
+  const sum=()=>{const tot=rows.reduce((a,r)=>a+r.v,0),tk=nRp($id('rtToko').value),el=$id('rtSum');
+   el.className='rt-sum'+(tk&&tot&&Math.abs(tot-tk)>1000?' bad':'');
+   el.textContent='Jumlah target RA: '+rp(tot)+(tk?(Math.abs(tot-tk)<=1000?' · sama dengan target toko':tot>tk?' · lebih '+rp(tot-tk)+' dari target toko':' · kurang '+rp(tk-tot)+' dari target toko'):'')};
+  openModal('Target '+blnL(m),'<div class="ks-form"><label class="ks-f"><span>Target sales toko</span><input class="in" id="rtToko" inputmode="numeric" value="'+(t.toko?nf(t.toko):'')+'" placeholder="mis. 450.000.000"></label></div>'+
+   '<div class="rt-tools"><button type="button" class="btn ghost" id="rtRata">Bagi rata target toko</button>'+(TG[bulanLalu(m)]?'<button type="button" class="btn ghost" id="rtSalin">Salin dari '+esc(blnL(bulanLalu(m)))+'</button>':'')+'</div>'+
+   '<div class="rt-l" id="rtL"></div><div class="rt-add"><input class="in" id="rtNama" placeholder="Tambah nama RA (sama seperti di DSR)" maxlength="40"><button type="button" class="btn ghost" id="rtTambah">Tambah</button></div>'+
+   '<p class="rt-sum" id="rtSum"></p><p class="hint">Target sales kotor (gross), sama seperti angka sales di Performa RA. Tersimpan di perangkat ini dan tidak ikut terhapus saat data DSR dihapus.</p>'+
+   '<div class="ik-fbtn">'+(TG[m]?'<button type="button" class="btn ghost" id="rtHapus">Hapus target</button>':'')+'<button type="button" class="btn" id="rtOk">Simpan target</button></div>');
+  draw();
+  const ov=$id('ov');
+  const onIn=e=>{const i=e.target.dataset.rti;if(e.target.id==='rtToko'){const n=nRp(e.target.value);e.target.value=n?nf(n):'';return sum()}if(i==null)return;const n=nRp(e.target.value);rows[i].v=n;e.target.value=n?nf(n):'';sum()};
+  const onCl=e=>{const x=e.target.closest('[data-rtx]');if(x){rows.splice(Number(x.dataset.rtx),1);draw()}};
+  ov.addEventListener('input',onIn);ov.addEventListener('click',onCl);
+  const prev=cleanup;cleanup=()=>{ov.removeEventListener('input',onIn);ov.removeEventListener('click',onCl);if(typeof prev==='function')prev()};
+  $id('rtRata').onclick=()=>{const tk=nRp($id('rtToko').value);if(!tk)return ofaToast('Isi target toko dulu');if(!rows.length)return ofaToast('Belum ada nama RA');const per=Math.round(tk/rows.length/1000)*1000;rows.forEach(r=>r.v=per);draw()};
+  if($id('rtSalin'))$id('rtSalin').onclick=()=>{const L=TG[bulanLalu(m)];if(!$id('rtToko').value&&L.toko)$id('rtToko').value=nf(L.toko);Object.keys(L.ra||{}).forEach(n=>{const r=rows.find(x=>x.n===n);if(r){if(!r.v)r.v=L.ra[n]}else rows.push({n,v:L.ra[n],g:0})});draw()};
+  const tambah=()=>{const n=cap(clean($id('rtNama').value));if(!n)return;if(rows.some(r=>r.n.toLowerCase()===n.toLowerCase()))return ofaToast(n+' sudah ada');rows.push({n,v:0,g:0});$id('rtNama').value='';draw()};
+  $id('rtTambah').onclick=tambah;$id('rtNama').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();tambah()}};
+  if($id('rtHapus'))$id('rtHapus').onclick=()=>{delete TG[m];tgSave();close();ofaToast('Target '+blnL(m)+' dihapus');render()};
+  $id('rtOk').onclick=()=>{const ra={};rows.forEach(r=>{if(r.v)ra[r.n]=r.v});const tk=nRp($id('rtToko').value);
+   if(!tk&&!Object.keys(ra).length){delete TG[m]}else TG[m]={toko:tk,ra,at:Date.now()};tgSave();close();ofaToast('Target '+blnL(m)+' disimpan');
+   if(window.bcLog)bcLog('ratgt',blnL(m),Object.keys(ra).length+' RA');render()};
+ }
+ const SORT=[['g','Sales'],['cap','Capaian target'],['t','Transaksi'],['upt','UPT'],['atv','ATV'],['eac','Member EAC'],['an','Endless Aisle']];
  const val=(o,k)=>o[k]||0;
 
  /* ---------- tampilan ---------- */
@@ -3160,23 +3210,29 @@ thead{display:table-header-group}tr{page-break-inside:avoid}.foot{margin-top:8px
   }
   const H=hitung(),R=H.R,T=H.T,f=(D.files||[])[0];
   const A=H.L.reduce((o,x)=>{o.q+=x.q;o.t+=x.t;o.n+=x.n;o.et+=x.et;return o},{q:0,t:0,n:0,et:0});A.upt=A.t?A.q/A.t:0;A.atv=A.t?A.n/A.t:0;A.eac=A.t?A.et/A.t:0;
+  if(view.sort==='cap'&&!H.tg)view.sort='g';
+  const SR=SORT.filter(s=>s[0]!=='cap'||H.tg);
   const L=H.L.slice().sort((a,b)=>val(b,view.sort)-val(a,view.sort)||b.g-a.g),mx=Math.max(...L.map(x=>val(x,view.sort)),0)||1;
+  const sisa=R.m?sisaHari(R.m):0,perHari=(tg,g)=>tg>g&&sisa?' · perlu '+rpS((tg-g)/sisa)+'/hari ('+sisa+' hari lagi)':'';
+  const tgBox=view.per==='d7'?'':H.tg&&T.tg?'<div class="ra-tg"><div class="ra-tgh"><span>Target '+esc(R.label)+' <b>'+rp(T.tg)+'</b></span><b>'+pc(T.cap)+'</b></div><div class="ra-tgb"><i style="width:'+Math.min(100,T.cap*100).toFixed(1)+'%"></i></div><p>'+(T.g>=T.tg?'Target tercapai, lebih '+rp(T.g-T.tg):'Kurang '+rp(T.tg-T.g)+perHari(T.tg,T.g))+'</p><button type="button" class="ra-tgset" data-ra="tgt">Ubah target</button></div>'
+   :'<button type="button" class="ra-tgset" data-ra="tgt">'+(H.tg?'Ubah target':'🎯 Atur target '+esc(R.label))+'</button>';
   sub.textContent='Data '+tglP(Object.keys(D.days).sort()[0])+' – '+tgl(Object.keys(D.days).sort().slice(-1)[0])+(f?' · upload '+new Date(f.at).toLocaleDateString('id-ID',{day:'numeric',month:'short'}):'');
   const opts=bulanList().map(m=>'<option value="m:'+m+'"'+(R.m===m&&view.per!=='d7'?' selected':'')+'>'+esc(blnL(m))+'</option>').join('')+'<option value="d7"'+(view.per==='d7'?' selected':'')+'>7 hari terakhir</option>';
-  const fmt={g:x=>rp(x.g),t:x=>nf(x.t)+' trx',upt:x=>d2(x.upt),atv:x=>rp(x.atv),eac:x=>pc(x.eac),an:x=>rp(x.an)};
+  const fmt={cap:x=>x.tg?pc(x.cap):'–',g:x=>rp(x.g),t:x=>nf(x.t)+' trx',upt:x=>d2(x.upt),atv:x=>rp(x.atv),eac:x=>pc(x.eac),an:x=>rp(x.an)};
   const card=(x,i)=>{const on=view.open===x.ra;
    return '<div class="ra-c'+(i===0?' top':'')+(on?' on':'')+'"><button type="button" class="ra-ch1" data-ro="'+esc(x.ra)+'" aria-expanded="'+on+'">'+
-    '<em class="ra-no">'+(i+1)+'</em><span class="ra-nm"><b>'+esc(x.ra)+'</b><small>'+nf(x.aktif)+' hari aktif · kontribusi '+pc(x.kon)+'</small></span><strong>'+fmt[view.sort](x)+'</strong>'+
+    '<em class="ra-no">'+(i+1)+'</em><span class="ra-nm"><b>'+esc(x.ra)+'</b><small>'+(x.aktif?nf(x.aktif)+' hari aktif · kontribusi '+pc(x.kon):'belum ada sales')+'</small></span><strong>'+fmt[view.sort](x)+'</strong>'+
     '<span class="ra-bar"><i style="width:'+(val(x,view.sort)/mx*100).toFixed(1)+'%"></i></span></button>'+
+    (x.tg?'<div class="ra-cap'+(x.cap>=1?' ok':'')+'"><span>Target '+rpS(x.tg)+'</span><span class="ra-capb"><i style="width:'+Math.min(100,x.cap*100).toFixed(1)+'%"></i></span><b>'+pc(x.cap)+'</b></div>':'')+
     '<dl class="ra-kv"><div><dt>Sales</dt><dd>'+rpS(x.g)+'</dd></div><div><dt>Transaksi</dt><dd>'+nf(x.t)+'</dd></div><div><dt>UPT</dt><dd>'+d2(x.upt)+'</dd></div><div><dt>ATV</dt><dd>'+rpS(x.atv)+'</dd></div><div><dt>Member EAC</dt><dd>'+pc(x.eac)+'</dd></div><div><dt>Endless Aisle</dt><dd>'+(x.at?rpS(x.an)+' <small>('+nf(x.at)+')</small>':'–')+'</dd></div></dl>'+
     (on?'<div class="ra-more">'+spark(x,R.keys)+'<div class="ra-vs"><em>Dibanding rata-rata semua RA:</em><span>UPT '+beda(x.upt,A.upt)+'</span><span>ATV '+beda(x.atv,A.atv)+'</span><span>EAC '+beda(x.eac,A.eac)+'</span></div>'+
-     '<p>Sales bersih '+rp(x.n)+' · '+nf(x.q)+' pcs · rata-rata '+rp(x.aktif?x.g/x.aktif:0)+' per hari aktif</p></div>':'')+'</div>'};
+     '<p>Sales bersih '+rp(x.n)+' · '+nf(x.q)+' pcs · rata-rata '+rp(x.aktif?x.g/x.aktif:0)+' per hari aktif'+(x.tg?(x.g>=x.tg?' · target tercapai':' · kurang '+rp(x.tg-x.g)+perHari(x.tg,x.g)):'')+'</p></div>':'')+'</div>'};
   el.innerHTML='<div class="ra-bar1"><label class="sr" for="raPer">Periode</label><select class="in" id="raPer">'+opts+'</select><button class="btn ghost" type="button" data-ra="xl">⬇ Excel</button></div>'+
-   '<div class="ra-kpi"><div class="ra-big"><small>Sales toko · '+esc(R.label)+'</small><b>'+rp(T.g)+'</b><span>bersih '+rp(T.n)+'</span></div>'+
+   '<div class="ra-kpi"><div class="ra-big"><small>Sales toko · '+esc(R.label)+'</small><b>'+rp(T.g)+'</b><span>bersih '+rp(T.n)+'</span>'+tgBox+'</div>'+
     '<div><small>Transaksi</small><b>'+nf(T.t)+'</b></div><div><small>UPT</small><b>'+d2(T.upt)+'</b></div><div><small>ATV</small><b>'+rpS(T.atv)+'</b></div>'+
     '<div><small>Member EAC</small><b>'+pc(T.eac)+'</b><span>'+nf(T.et)+' trx</span></div><div><small>Endless Aisle</small><b>'+rpS(T.an)+'</b><span>'+nf(T.at)+' trx</span></div></div>'+
    chart(H.daily)+
-   '<div class="ra-sh"><h4>Peringkat RA</h4><div class="ra-sort" role="tablist" aria-label="Urutkan">'+SORT.map(s=>'<button type="button" role="tab" data-rs="'+s[0]+'" aria-selected="'+(view.sort===s[0])+'" class="'+(view.sort===s[0]?'on':'')+'">'+s[1]+'</button>').join('')+'</div></div>'+
+   '<div class="ra-sh"><h4>Peringkat RA</h4><div class="ra-sort" role="tablist" aria-label="Urutkan">'+SR.map(s=>'<button type="button" role="tab" data-rs="'+s[0]+'" aria-selected="'+(view.sort===s[0])+'" class="'+(view.sort===s[0]?'on':'')+'">'+s[1]+'</button>').join('')+'</div></div>'+
    (L.length?'<div class="ra-list">'+L.map(card).join('')+'</div>':'<p class="dp-empty">Tidak ada transaksi dengan nama RA di periode ini.</p>')+
    (T.u?'<p class="hint">'+rp(T.u)+' sales bersih tanpa nama RA tidak masuk peringkat.</p>':'')+
    '<p class="hint">UPT dihitung tanpa paper bag. Member EAC = transaksi yang mencantumkan no HP customer. Upload file DSR terbaru kapan saja; hari yang sama otomatis diganti.</p>'+
@@ -3184,14 +3240,15 @@ thead{display:table-header-group}tr{page-break-inside:avoid}.foot{margin-top:8px
  }
  function excel(){
   if(!D)return;const H=hitung(),R=H.R,T=H.T,L=H.L.slice().sort((a,b)=>b.g-a.g);
-  const R1=[['Peringkat','Nama RA','Hari aktif','Sales kotor','Sales bersih','Kontribusi','Transaksi','Qty (tanpa paper bag)','UPT','ATV (bersih)','Trx member EAC','% member EAC','Sales EAC (bersih)','Trx Endless Aisle','Sales EA (bersih)']];
-  L.forEach((x,i)=>R1.push([i+1,x.ra,x.aktif,Math.round(x.g),Math.round(x.n),Math.round(x.kon*10000)/10000,x.t,x.q,Math.round(x.upt*100)/100,Math.round(x.atv),x.et,Math.round(x.eac*10000)/10000,Math.round(x.en),x.at,Math.round(x.an)]));
-  R1.push(['','Total toko','',Math.round(T.g),Math.round(T.n),1,T.t,T.q,Math.round(T.upt*100)/100,Math.round(T.atv),T.et,Math.round(T.eac*10000)/10000,Math.round(T.en),T.at,Math.round(T.an)]);
-  const pct=[];for(let i=2;i<=R1.length;i++){pct.push([i,6]);pct.push([i,12])}
+  const TGX=!!H.tg,tx=(tg,g)=>TGX?[tg||'',tg?Math.round(g/tg*10000)/10000:'',tg?Math.max(0,Math.round(tg-g)):'']:[];
+  const R1=[['Peringkat','Nama RA','Hari aktif','Sales kotor','Sales bersih','Kontribusi','Transaksi','Qty (tanpa paper bag)','UPT','ATV (bersih)','Trx member EAC','% member EAC','Sales EAC (bersih)','Trx Endless Aisle','Sales EA (bersih)'].concat(TGX?['Target sales','Capaian','Kurang dari target']:[])];
+  L.forEach((x,i)=>R1.push([i+1,x.ra,x.aktif,Math.round(x.g),Math.round(x.n),Math.round(x.kon*10000)/10000,x.t,x.q,Math.round(x.upt*100)/100,Math.round(x.atv),x.et,Math.round(x.eac*10000)/10000,Math.round(x.en),x.at,Math.round(x.an)].concat(tx(x.tg,x.g))));
+  R1.push(['','Total toko','',Math.round(T.g),Math.round(T.n),1,T.t,T.q,Math.round(T.upt*100)/100,Math.round(T.atv),T.et,Math.round(T.eac*10000)/10000,Math.round(T.en),T.at,Math.round(T.an)].concat(tx(T.tg,T.g)));
+  const pct=[];for(let i=2;i<=R1.length;i++){pct.push([i,6]);pct.push([i,12]);if(TGX)pct.push([i,17])}
   const R2=[['Tanggal','Total toko'].concat(L.map(x=>x.ra))];
   R.keys.forEach(k=>R2.push([k,Math.round(D.days[k]._.g)].concat(L.map(x=>Math.round(x.hari[k]||0)))));
   const r=ST.reg||{};
-  const blob=xlsxSimple([{name:'Performa RA',rows:[['Performa RA · '+(r.toko||'')+(r.site?' ('+r.site+')':'')+' · '+R.label]].concat([[]]).concat(R1),widths:[10,28,10,15,15,11,11,12,8,13,12,11,15,12,15],head:3,title:1,pct:pct.map(a=>[a[0]+2,a[1]])},{name:'Sales harian per RA',rows:R2,widths:[12,15].concat(L.map(()=>18)),head:1}],'Performa RA');
+  const blob=xlsxSimple([{name:'Performa RA',rows:[['Performa RA · '+(r.toko||'')+(r.site?' ('+r.site+')':'')+' · '+R.label]].concat([[]]).concat(R1),widths:[10,28,10,15,15,11,11,12,8,13,12,11,15,12,15].concat(TGX?[15,10,16]:[]),head:3,title:1,pct:pct.map(a=>[a[0]+2,a[1]])},{name:'Sales harian per RA',rows:R2,widths:[12,15].concat(L.map(()=>18)),head:1}],'Performa RA');
   const nm='Performa_RA_'+(r.site||'toko')+'_'+(R.m||'7hari')+'.xlsx';
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);ofaToast('Diunduh: '+nm);
   if(window.bcLog)bcLog('raxl',R.m?blnL(R.m):'7 hari',L.length+' RA');
@@ -3199,6 +3256,7 @@ thead{display:table-header-group}tr{page-break-inside:avoid}.foot{margin-top:8px
  box.addEventListener('click',e=>{const t=e.target.closest('[data-ra],[data-rs],[data-ro],[data-rk]');if(!t)return;
   if(t.dataset.ra==='up')return $id('raFile').click();
   if(t.dataset.ra==='xl')return excel();
+  if(t.dataset.ra==='tgt'){const H=hitung();if(!H.R.m)return;return aturTarget(H.R.m,H.L.filter(x=>x.aktif))}
   if(t.dataset.ra==='del'){if(t.dataset.ok!=='1'){t.dataset.ok='1';t.textContent='Yakin hapus? Ketuk lagi';return}D=null;BIG.removeItem(RK);view={per:'',sort:'g',open:''};ofaToast('Data performa RA dihapus dari perangkat ini');return render()}
   if(t.dataset.rs){view.sort=t.dataset.rs;return render()}
   if(t.dataset.ro!=null){view.open=view.open===t.dataset.ro?'':t.dataset.ro;return render()}
@@ -3255,7 +3313,7 @@ document.getElementById('appSet').onclick=()=>document.getElementById('bcCfg').c
   if(scroll)scrollTo({top:0})}
  function tile(t,i){const o=(ST.open||{})[t.k];
   return '<button type="button" class="hm-t" data-go="'+t.k+'" style="--i:'+i+'"><span class="hm-ic">'+svg(t.k)+'</span><b>'+esc(t.n)+'</b><small>'+esc(t.d)+'</small><em class="'+(o?'on':'')+'">'+(o?'Dibuka '+lalu(o):'Belum pernah dibuka')+'</em></button>'}
- const WN='2026-12-05';
+ const WN='2026-12-06';
  function home(){const el=$('homeBody');if(!el)return;const r=ST.reg||{},now=new Date(),h=now.getHours();
   const sapa=h<11?'Selamat pagi':h<15?'Selamat siang':h<18?'Selamat sore':'Selamat malam';
   const nm=String(r.nama||'').trim().split(/\s+/)[0]||'';const nmT=nm?nm.charAt(0).toUpperCase()+nm.slice(1).toLowerCase():'';
@@ -3269,7 +3327,7 @@ document.getElementById('appSet').onclick=()=>document.getElementById('bcCfg').c
    (lt?'<button type="button" class="hm-cont" data-go="'+lt+'"><span class="hm-ic">'+svg(lt)+'</span><span><small>Terakhir dibuka '+lalu((ST.open||{})[lt])+'</small><b>'+esc(NAMA[lt])+'</b></span><i>Lanjutkan</i></button>':
     '<button type="button" class="hm-cont" data-go="bc"><span class="hm-ic">'+svg('bc')+'</span><span><small>Mulai dari sini</small><b>BA Blind Counting</b></span><i>Buka</i></button>')+
    '</section>'+
-   (seen!==WN?'<div class="hm-new"><div><b>Yang baru di Store Head Kit</b><ul><li><b>Bukti Iklan &amp; Paid Promote</b> (menu Lainnya): catat pembayaran iklan Meta/TikTok dan paid promote lokal, lampirkan bukti, lalu cetak bukti A4, BAST GPU-FRM-12 dan rekap realisasi budget atau Excel.</li><li><b>Scan barcode</b> di Produk Promo &amp; New Arrival: cek status promo, harga dan stok langsung dari label harga.</li></ul></div><button type="button" data-wn aria-label="Tutup info">×</button></div>':'')+
+   (seen!==WN?'<div class="hm-new"><div><b>Yang baru di Store Head Kit</b><ul><li><b>Target RA</b> di Performa RA: atur target sales toko dan tiap RA per bulan, lihat capaian dan kebutuhan sales per hari.</li><li><b>Bukti Iklan &amp; Paid Promote</b> (menu Lainnya): catat pembayaran iklan Meta/TikTok dan paid promote lokal, lampirkan bukti, lalu cetak bukti A4, BAST GPU-FRM-12 dan rekap realisasi budget atau Excel.</li><li><b>Scan barcode</b> di Produk Promo &amp; New Arrival: cek status promo, harga dan stok langsung dari label harga.</li></ul></div><button type="button" data-wn aria-label="Tutup info">×</button></div>':'')+
    '<h2 class="hm-h">Alat kerja</h2><div class="hm-grid'+(first?' hm-in':'')+'">'+TOOLS.map((t,i)=>tile(t,i)).join('').replace(neverUsed?'class="hm-t" data-go="bc"':'\u0000','class="hm-t first" data-go="bc"')+'</div>'+
    '<button type="button" class="hm-fb" id="fbHome"><span class="hm-ic">'+svg('fb')+'</span><span><b>Ada saran atau kendala?</b>Kirim masukan, dibaca langsung oleh pembuat aplikasi.</span></button>';
   const sub=$('appSub');if(sub)sub.textContent=r.toko?r.toko+' · '+r.site:'Alat kerja harian Store Head'}
