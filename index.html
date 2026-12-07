@@ -2237,6 +2237,58 @@ p.rq-err{margin:10px 0 0;font-size:13px}p.rq-err:empty{display:none}
 .bcu-satu{margin:6px 0 0;font-size:12px;color:var(--mut)}
 .sh-src{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:10px;font-size:12px;color:var(--mut)}.sh-src button{border:0;background:none;color:var(--blue,#2f80ed);font:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:0}
 .sh-src.warn{color:var(--warn-fg)}.sh-k.src{box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}.sh-map{display:grid;gap:8px;margin:8px 0}.sh-map label{display:grid;grid-template-columns:1fr 1.3fr;gap:10px;align-items:center;font-weight:700;font-size:14px}
+.aa-card[hidden]{display:none}
+.aa-hl{margin-top:12px;border-radius:16px;padding:12px 14px;background:var(--warn-bg);color:var(--warn-fg);border:1px solid var(--warn-bd)}
+.aa-hl.CRITICAL{background:var(--bad-bg);color:var(--bad-fg);border-color:color-mix(in srgb,var(--bad-fg) 28%,transparent)}
+.aa-hl b{display:block;font-size:16px;letter-spacing:-.2px;line-height:1.3}
+.aa-hl span{display:block;font-size:13px;line-height:1.45;margin-top:4px}.aa-hl strong{font-weight:800}
+.aa-dv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.aa-t{background:var(--bg);border-radius:12px;padding:9px 10px;min-width:0;border:1.5px solid transparent}
+.aa-t.main{border-color:var(--bad-fg)}
+.aa-t small{display:block;font-size:11px;color:var(--mut);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aa-t b{display:block;font-size:16px;margin-top:2px;letter-spacing:-.3px;white-space:nowrap}
+.aa-t em{display:block;font-style:normal;font-size:11px;color:var(--mut);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aa-card .bad,#aaM .bad{color:var(--bad-fg)}.aa-card .ok,#aaM .ok{color:var(--ok-fg)}
+.aa-need{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg)}
+.aa-need small{display:block;font-size:11.5px;color:var(--mut)}.aa-need b{display:block;font-size:20px;letter-spacing:-.4px;margin-top:1px}
+.aa-need span{font-size:12px;color:var(--mut);text-align:right;line-height:1.4}
+.aa-acts{margin-top:12px}
+.aa-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px;margin:0 0 4px}.aa-h span{color:var(--mut);font-size:12px;white-space:nowrap}
+.aa-act{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+.aa-act input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--ok-fg)}
+.aa-act b{display:block;font-size:13.5px;line-height:1.3;color:var(--fg)}
+.aa-act em{display:block;font-style:normal;font-size:12px;color:var(--mut);line-height:1.4;margin-top:2px}
+.aa-act.on b{text-decoration:line-through;text-decoration-color:var(--mut);color:var(--mut)}
+.aa-act ul{margin:6px 0 0 16px;padding:0;font-size:12.5px;line-height:1.45}.aa-act li{margin:2px 0}
+.aa-act i{display:block;font-size:11px;color:var(--mut);margin-top:4px;font-style:normal}
+.aa-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.aa-foot .btn{padding:9px 14px;font-size:13px}.aa-foot span{font-size:12px;color:var(--mut)}
+#aaM .aa-hl{margin-top:0}
+.aa-sec{margin-top:20px}.aa-sec h4{font-size:15px;margin:0 0 6px;letter-spacing:-.2px}.aa-sec .hint{margin:0 0 8px;font-size:12px;line-height:1.45}
+.aa-tbl{overflow-x:auto}
+.aa-tbl table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.aa-tbl th{text-align:right;font-size:11.5px;color:var(--mut);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.aa-tbl td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.aa-tbl th:first-child,.aa-tbl td:first-child{text-align:left;padding-left:2px}
+.aa-tbl td small{display:block;font-size:11px;color:var(--mut);font-weight:400}
+.aa-tbl tr.main td{background:color-mix(in srgb,var(--bad-fg) 9%,transparent);font-weight:700}
+.aa-opts,.aa-kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.aa-opts>div,.aa-kv>div{background:var(--card);border-radius:12px;padding:9px 11px;min-width:0}
+.aa-opts small,.aa-kv small{display:block;font-size:11.5px;color:var(--mut);line-height:1.3}
+.aa-opts b,.aa-kv b{display:block;font-size:16px;margin-top:2px;letter-spacing:-.3px}
+.aa-opts em,.aa-kv em{display:block;font-style:normal;font-size:11.5px;color:var(--mut);margin-top:1px}
+.aa-bars{margin-top:10px}
+.aa-bars>div{display:grid;grid-template-columns:132px minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:12.5px;padding:4px 0}
+.aa-bars span i{display:block;font-style:normal;color:var(--mut);font-size:11px}
+.aa-bars u{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.aa-bars s{display:block;height:100%;border-radius:99px;background:var(--ok-fg)}.aa-bars s.bad{background:var(--bad-fg)}
+.aa-bars b{text-align:right;font-variant-numeric:tabular-nums}
+.aa-cat{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.aa-cat small{display:block;font-size:11.5px;font-weight:700;color:var(--mut);margin-bottom:2px}
+.aa-cat p{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px;margin:0}
+.aa-cat p span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aa-cat em{grid-column:1/-1;font-style:normal;font-size:11.5px;color:var(--mut)}
+@media(max-width:560px){.aa-cat{grid-template-columns:1fr}.aa-bars>div{grid-template-columns:104px minmax(0,1fr) 44px}}
 </style>
 <script src="shared/babc.js?v=1"></script><script src="shared/kas.js?v=1"></script><script src="shared/budget.js?v=1"></script><script src="shared/promo.js?v=1"></script><script src="shared/lembur.js?v=1"></script><script src="shared/na.js?v=1"></script><script src="shared/iklan.js?v=1"></script>
 <script>
@@ -2339,6 +2391,10 @@ window.SHKHOST=(()=>{const KEY={kas:'ofa_kas',bc:'ofa_bc',bcNames:'ofa_bc_names'
             <button class="btn glass" type="button" id="slOpen">Dashboard ↗</button>
           </div>
           <div class="sl-foot"><span id="slAt"></span><button type="button" id="slRefresh">↻ Perbarui</button></div>
+        </section>
+        <section class="shift aa-card" id="aac" aria-label="Analisis aktivitas saat sales di bawah pace" hidden>
+          <div class="sh-head"><div><h3>Analisis Aktivitas</h3><p id="aacSub"></p></div></div>
+          <div id="aacBody"></div>
         </section>
         <section class="shift sdr-card" id="sdrc" aria-label="Report sales harian">
           <div class="sh-head"><div><h3>Report Sales Harian</h3><p id="sdrcSub">Omzet dari DSR · traffic manual</p></div></div>
@@ -3336,7 +3392,9 @@ renderTeam();
    B[ym]=Object.values(map);
   });
   Object.keys(B).sort().slice(0,-13).forEach(k=>delete B[k]);
-  out[MK]=B;return out;
+  out[MK]=B;
+  out.__aktLog=Object.assign({},(server&&server.__aktLog)||{},(local&&local.__aktLog)||{});
+  return out;
  };
 
  const baseRender=render;
@@ -3564,6 +3622,8 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
     upt:s.upt,eacRate:s.eacRate,transactions:s.transactions,basketSize:s.basketSize},
    lastDay:((d.trends&&d.trends.daily)||[]).filter(x=>x.grossSales||x.netSales).slice(-1)[0]||null,
    peak:(d.hourlySales&&d.hourlySales.peak)||null,
+   slots:((d.hourlySales&&d.hourlySales.slots)||[]).map(h=>({label:h.label,transactions:h.transactions,grossSales:h.grossSales})),
+   cats4:((d.productCategories&&d.productCategories.level4)||[]).slice(0,40).map(x=>({name:x.name,grossSales:x.grossSales,qty:x.qty})),
    endless:d.endless?{target:d.endless.target,grossSales:d.endless.grossSales,achievement:d.endless.achievement}:null,
    voucher:d.voucher?{target:d.voucher.target,netSales:d.voucher.netSales,achievement:d.voucher.achievement}:null,
    ras:(d.ras||[]).map(r=>({name:r.name,grossSales:r.grossSales,netSales:r.netSales,target:r.target,achievement:r.achievement,gap:r.gap,upt:r.upt,qty:r.qty,eacRate:r.eacRate,eacTransactions:r.eacTransactions,transactions:r.transactions,
@@ -3594,6 +3654,7 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
   $id('slProjT').textContent=jt(s.projectedSales);
   const top=(d.ras||[]).slice().sort((a,b)=>(b.grossSales||0)-(a.grossSales||0))[0];
   renderRank(d);
+  window.ofaSalesData=d;setTimeout(()=>document.dispatchEvent(new Event('ofa:sales')),0);
   $id('slTopRa').textContent=top?'🥇 RA teratas: '+nama(top.name)+' · '+jt(top.grossSales)+(top.target?' ('+pct(top.achievement)+')':''):'';
   const ago=Math.round((Date.now()-d.at)/60000);
   $id('slAt').textContent='Diperbarui '+(ago<1?'baru saja':ago<60?ago+' menit lalu':new Date(d.at).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}));
@@ -3740,6 +3801,7 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
    ras.forEach((r,i)=>L.push((i+1)+'. '+nama(r.name)+': '+rp(r.grossSales)+(r.target?' / '+rp(r.target)+' ('+pct(r.achievement)+')':'')+' · UPT '+(r.upt||0).toFixed(2).replace('.',',')+' · EAC '+pct(r.eacRate)));
   }
   const f=focusLines(d);if(f.length){L.push('');L.push('🎯 *Fokus hari ini*');f.forEach(x=>L.push('• '+x))}
+  if(window.ofaAaBrief){const ab=window.ofaAaBrief();if(ab.length){L.push('');L.push('🔎 *Analisis di bawah pace*');ab.forEach(x=>L.push('• '+x))}}
   if(window.ofaInvBrief){const ib=window.ofaInvBrief();if(ib.length){L.push('');L.push('🧺 *Display & stok*');ib.forEach(x=>L.push('• '+x))}}
   let tg=[];try{tg=window.ofaTodayTasks?window.ofaTodayTasks():[]}catch(e){}
   if(window.ofaTgBrief){const tb=window.ofaTgBrief();if(tb.length){L.push('');L.push('📌 *Tinggalan hari ini*');tb.forEach(x=>L.push('• '+x))}}
@@ -7755,6 +7817,7 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
  const isOwner=()=>window.ofaRole==='pemilik'||!window.ofaRole;
  const trafik=d=>d.traffic?d.traffic.reduce((a,x)=>a+(Number(x)||0),0):null;
  let data=null,busy=false,err='',month='',edit=null;
+ window.ofaSdrData=()=>data;
  try{data=JSON.parse(localStorage.getItem(CK)||'null')}catch(e){data=null}
  async function api(fn,arg){
   const pin=localStorage.getItem('salesTrackingPin')||'';
@@ -7762,7 +7825,7 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
   const j=await r.json();if(!j.ok)throw new Error(j.error||'Gagal memuat');return j.result;
  }
  const missing=e=>/tidak dikenal/i.test(e&&e.message||'');
- function simpan(r){data=Object.assign(r,{at:Date.now()});err='';month=r.month;if(r.dsrMax&&r.month===r.dsrMax.slice(0,7)){try{localStorage.setItem(CK,JSON.stringify(data))}catch(e){}}}
+ function simpan(r){data=Object.assign(r,{at:Date.now()});err='';month=r.month;if(r.dsrMax&&r.month===r.dsrMax.slice(0,7)){try{localStorage.setItem(CK,JSON.stringify(data))}catch(e){}}document.dispatchEvent(new Event('ofa:sdr'))}
  async function load(force,m){
   if(busy||!configured()||!localStorage.getItem('salesTrackingPin'))return renderAll();
   if(!force&&data&&!m&&Date.now()-(data.at||0)<TTL)return renderAll();
@@ -8011,6 +8074,296 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
  // DSR baru diupload -> segarkan
  const oldDsr=window.ofaPgRefresh;window.ofaPgRefresh=function(){try{oldDsr&&oldDsr()}catch(e){}load(true)};
  renderCard();load(false);
+})();
+/* ====== ANALISIS AKTIVITAS: muncul saat sales di bawah pace bulan berjalan ======
+ * Sumber: kartu Sales (getDashboardData, sudah ada), Report Sales Harian (sdrBulan) bulan ini & bulan lalu,
+ * kategori bulan lalu (getDashboardData periode sama bulan lalu). Tidak memakai data customer.
+ * Rekomendasi aktivitas mengacu modul LADP: Store Performance, Lead To Sell, CSE 3.0, Visual Merchandise,
+ * Cashier & Endless Aisle, Social Media Guidelines. Centang aktivitas tersimpan di meta.__aktLog (ikut sinkron Hub). */
+(function(){
+ const box=document.getElementById('aac');if(!box)return;
+ const $id=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0');
+ const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+ const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+ const SLOT=['09–12','12–15','15–18','18–22'];
+ const rp=v=>'Rp'+Math.round(Number(v)||0).toLocaleString('id-ID');
+ const jt=v=>{v=Number(v)||0;const a=Math.abs(v),s=v<0?'−':'';return a>=1e9?s+'Rp'+(a/1e9).toFixed(2).replace('.',',')+' M':a>=1e6?s+'Rp'+(a/1e6).toFixed(1).replace('.',',')+' jt':a>=1e3?s+'Rp'+Math.round(a/1e3)+' rb':s+rp(a)};
+ const pc=(v,n)=>((Number(v)||0)*100).toFixed(n==null?1:n).replace('.',',')+'%';
+ const dec=(v,n)=>(Number(v)||0).toFixed(n==null?2:n).replace('.',',');
+ const nf=v=>Math.round(Number(v)||0).toLocaleString('id-ID');
+ const chg=v=>v==null||!isFinite(v)?'':(v>=0?'▲ ':'▼ ')+Math.abs(v*100).toFixed(Math.abs(v)<.1?1:0).replace('.',',')+'%';
+ const nama=n=>String(n||'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()).replace(/\s+/g,' ').trim();
+ const H=v=>typeof esc==='function'?esc(v):String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+ const tgl=k=>{const p=String(k).split('-').map(Number);return p.length===3?p[2]+' '+BLN[p[1]-1]:k};
+ const W={weekday:1,friday:1.1,weekend:1.35,payday:1.2};          // sama dengan CONFIG.dayWeights di Code.gs
+ const wDay=(y,m,d)=>{const w=new Date(y,m-1,d).getDay();let x=(w===0||w===6)?W.weekend:w===5?W.friday:W.weekday;if(d>=25)x*=W.payday;return x};
+ const CR_MIN=.2;                                                 // standar minimal conversion rate (modul Store Performance)
+ const prevMonth=m=>{const y=+m.slice(0,4),n=+m.slice(5,7);return n===1?(y-1)+'-12':y+'-'+pad(n-1)};
+
+ /* ---------- katalog aktivitas (dari modul LADP) ---------- */
+ const ACT={
+  trf_sosmed:{h:'Mengundang orang datang ke toko.',t:'Posting 1 konten produk + story hari ini',src:'Social Media Guidelines',s:['Pilih pilar demo produk atau edukasi (target masing-masing 2× seminggu).','Caption pakai bahasa lokal dan sebut lokasi toko.','Pantau 3 hari: reach di atas 1.000 dan ada DM masuk.']},
+  trf_wa:{h:'Customer lama paling mudah diajak datang lagi.',t:'Broadcast WA Business ke customer lama',src:'Lead To Sell',s:['Kirim new arrival atau promo yang sedang berlaku.','Beri alasan datang yang spesifik: ukuran baru masuk, stok terbatas.']},
+  trf_depan:{h:'Tampak depan yang menarik menambah orang yang masuk.',t:'Cek tampak depan dan window display',src:'CSE 3.0 · Tampak depan',s:['Signage dan lampu fasad menyala.','Window display rapi dan produknya ada stok di toko.','Banner/acrylic promo masih berlaku.']},
+  cr_sapa:{h:'Pengunjung yang disapa dan dibantu lebih mungkin membeli.',t:'Sapa dan dekati customer sesuai standar CSE',src:'CSE 3.0 · Sambutan',s:['Senyum + "Selamat datang di EIGER" saat kontak pertama.','Beri ruang ±3 menit, jarak minimal 1 meter, lalu tawarkan bantuan.','Tanya aktivitasnya dulu, jangan langsung menyodorkan produk.']},
+  cr_probing:{h:'Rekomendasi yang tepat mengubah pengunjung jadi pembeli.',t:'Latihan probing + FAB 10 menit saat briefing',src:'Lead To Sell',s:['Probing: tujuan, frekuensi pakai, preferensi, pengalaman sebelumnya, budget tanpa bertanya langsung.','Jelaskan Feature → Advantage → Benefit yang relevan, bukan semua fitur.','Keberatan: React, Recognize, Respond, Re-confirm.']},
+  cr_floor:{h:'Store Head ikut mengontrol eksekusi di jam paling ramai.',t:'Store Head turun ke lantai saat jam ramai',src:'Lead To Sell · Peran Store Head',s:['Pantau RA yang melayani, bantu yang tertahan di closing.','Catat alasan customer batal beli untuk dibahas besok.']},
+  cr_ea:{h:'Customer tidak pulang tangan kosong saat stok kosong.',t:'Tawarkan Endless Aisle setiap ukuran/warna kosong',src:'Cashier & Endless Aisle',s:['Cek stok toko lain/online sebelum bilang kosong.','Transaksi EA dicatat atas nama RA yang melayani.']},
+  upt_cross:{h:'Menambah pcs per struk tanpa menambah pengunjung.',t:'Tawarkan 1 produk pelengkap di setiap transaksi',src:'Lead To Sell · Cross selling',s:['Sesuaikan aktivitas customer: sepatu → kaos kaki, tas → rain cover, jaket → headwear.','Tawarkan warna yang serasi atau produk yang sedang promo.']},
+  upt_kasir:{h:'Kasir adalah kesempatan terakhir menambah item.',t:'Push produk kecil dan slow moving di kasir',src:'Lead To Sell',s:['Siapkan 3 produk kecil di area kasir.','Tawarkan sebelum struk dicetak.']},
+  atv_up:{h:'Menaikkan nilai per pcs.',t:'Up-selling ke produk satu tingkat di atasnya',src:'Lead To Sell · Up selling',s:['Bandingkan pilihan customer dengan satu opsi yang value-nya lebih tinggi.','Tekankan benefit (awet, garansi tas) daripada harga.']},
+  atv_gold:{h:'Produk bernilai tinggi lebih sering dilihat.',t:'Pindahkan best seller dan new arrival ke Gold Area',src:'Visual Merchandise',s:['Area dekat pintu masuk diisi fast moving dan new arrival.','Decompress area tetap lega, tanpa fixture tinggi.']},
+  slot_staf:{h:'Jam lemah butuh RA yang siap melayani.',t:'Tambah RA standby di jam lemah',src:'Store Performance · Peak hour',s:['Cek Jadwal Hari Ini; jangan ambil istirahat di jam ini.','Rapikan display dan siapkan stok sebelum jam ini.']},
+  ra_coach:{h:'Gap toko datang dari gap per RA.',t:'Coaching 1:1 untuk RA yang di bawah pace',src:'Lead To Sell · Store Head sebagai coach',s:['Bahas gap ke pace dan UPT masing-masing.','Observasi 1 pelayanan, beri 1 perbaikan yang spesifik.']},
+  ra_gap:{h:'Target per orang lebih mudah dikejar daripada target toko.',t:'Bagi target hari ini per RA saat briefing',src:'Store Performance',s:['Sebut angka target per RA.','Cek progres jam 15.00 dan jam 19.00.']},
+  vch_kasir:{h:'Voucher menambah sales tanpa stok.',t:'Tawarkan Eiger Voucher di kasir',src:'Target voucher',s:['Tawarkan sebagai hadiah: ulang tahun, kantor, komunitas.']},
+  data_trf:{h:'Tanpa traffic, conversion rate tidak bisa dibaca.',t:'Isi traffic per jam di Report Sales Harian',src:'Store Performance · Traffic',s:['Hitung pengunjung tiap slot: 09–12, 12–15, 15–18, 18–22.','Tanpa traffic, conversion rate tidak bisa dihitung.']}
+ };
+ const MAIN={
+  tf:{t:'Traffic turun',acts:['trf_sosmed','trf_wa','trf_depan']},
+  cr:{t:'Konversi pengunjung rendah',acts:['cr_sapa','cr_probing','cr_floor','cr_ea']},
+  trx:{t:'Jumlah transaksi kurang',acts:['cr_probing','trf_sosmed','cr_floor','trf_depan']},
+  upt:{t:'UPT (pcs per struk) rendah',acts:['upt_cross','upt_kasir']},
+  asp:{t:'Harga rata-rata per pcs turun',acts:['atv_up','atv_gold']},
+  target:{t:'Ritme sama dengan bulan lalu, tapi target menuntut lebih',acts:['ra_gap','upt_cross','atv_up','trf_sosmed']}
+ };
+
+ /* ---------- agregat SDR s/d hari ke-n ---------- */
+ function agg(M,upto){
+  if(!M||!Array.isArray(M.days))return null;
+  const D=M.days.filter(x=>x&&x.ada&&+String(x.d).slice(8,10)<=upto);if(!D.length)return null;
+  const s={days:D.length,omzet:0,trx:0,pcs:0,tf:0,tfTrx:0,tfDays:0,slotTrx:[0,0,0,0],slotTf:[0,0,0,0],slotTfTrx:[0,0,0,0]};
+  D.forEach(x=>{s.omzet+=+x.omzet||0;s.trx+=+x.trx||0;s.pcs+=+x.pcs||0;(x.slotTrx||[]).forEach((v,i)=>{if(i<4)s.slotTrx[i]+=+v||0});
+   const T=Array.isArray(x.traffic)?x.traffic:null,tt=T?T.reduce((a,v)=>a+(Number(v)||0),0):0;
+   if(T&&tt>0){s.tf+=tt;s.tfTrx+=+x.trx||0;s.tfDays++;T.forEach((v,i)=>{if(i<4&&v!=null&&v!==''){s.slotTf[i]+=Number(v)||0;s.slotTfTrx[i]+=+(x.slotTrx||[])[i]||0}})}});
+  s.atv=s.trx?s.omzet/s.trx:0;s.upt=s.trx?s.pcs/s.trx:0;s.asp=s.pcs?s.omzet/s.pcs:0;s.trxDay=s.trx/s.days;s.omzetDay=s.omzet/s.days;
+  s.cr=s.tf&&s.tfDays>=3?s.tfTrx/s.tf:null;s.tfDay=s.tfDays>=3?s.tf/s.tfDays:null;
+  return s;
+ }
+ const below=d=>!!(d&&d.store&&d.store.target&&d.store.status&&d.store.status!=='ON_TRACK'&&d.store.status!=='NO_TARGET'&&(d.store.remainingDays||0)>0);
+
+ /* ---------- mesin analisis (murni, tanpa DOM) ---------- */
+ function analyze(o){
+  const d=o.sales;if(!below(d))return {below:false};
+  const s=d.store,st=d.settings||{},end=String(d.period.end),y=+end.slice(0,4),m=+end.slice(5,7),dE=+end.slice(8,10),last=new Date(y,m,0).getDate();
+  const month=end.slice(0,7),pm=prevMonth(month),pLast=new Date(+pm.slice(0,4),+pm.slice(5,7),0).getDate(),pUpto=Math.min(dE,pLast);
+  const cur=o.cur&&o.cur.month===month?o.cur:null,prev=o.prev&&o.prev.month===pm?o.prev:null;
+  const C=agg(cur,dE),P=agg(prev,pUpto),frac=s.target?(s.paceTarget||0)/s.target:0;
+  const R={below:true,status:s.status,month,end,pm,pLabel:'1–'+pUpto+' '+BLN[+pm.slice(5,7)-1],gap:s.paceGap,paceAch:s.paceAchievement,frac,C,P};
+  // pemicu: transaksi/hari, UPT, harga/pcs, traffic & CR
+  const D=[];
+  const add=(k,label,c,p,fmt,ref,refT)=>{if(c==null)return;D.push({k,label,c,p:p==null?null:p,chg:p?c/p-1:null,fmt,ref,refT})};
+  if(C){
+   if(C.tfDay!=null)add('tf','Traffic/hari',C.tfDay,P&&P.tfDay,v=>nf(v));
+   if(C.cr!=null)add('cr','Conversion rate',C.cr,P&&P.cr,v=>pc(v),CR_MIN,'standar min. '+pc(CR_MIN,0));
+   add('trx','Transaksi/hari',C.trxDay,P&&P.trxDay,v=>dec(v,1));
+   add('upt','UPT',C.upt,P&&P.upt,v=>dec(v),st.uptTarget||null,st.uptTarget?'target '+dec(st.uptTarget):'');
+   add('asp','Harga rata-rata/pcs',C.asp,P&&P.asp,v=>jt(v));
+  }else{
+   if(s.transactions)add('trx','Transaksi/hari',s.transactions/Math.max(1,s.elapsedDays||dE),null,v=>dec(v,1));
+   if(s.upt)add('upt','UPT',s.upt,null,v=>dec(v),st.uptTarget||null,st.uptTarget?'target '+dec(st.uptTarget):'');
+  }
+  R.drivers=D;
+  // masalah utama
+  let main='trx',why='';
+  if(C&&P&&P.trx&&C.trx){
+   const L=k=>{const x=D.find(z=>z.k===k);return x&&x.p?Math.log(x.c/x.p):0};
+   const useTf=C.cr!=null&&P.cr!=null;
+   const comp=useTf?[['tf',L('tf')],['cr',L('cr')],['upt',L('upt')],['asp',L('asp')]]:[['trx',L('trx')],['upt',L('upt')],['asp',L('asp')]];
+   comp.sort((a,b)=>a[1]-b[1]);
+   if(comp[0][1]<-.03){main=comp[0][0];const x=D.find(z=>z.k===main);why=x.label+' '+(x.chg<0?'turun ':'naik ')+pc(Math.abs(x.chg),0)+' dibanding '+R.pLabel+' ('+x.fmt(x.p)+' → '+x.fmt(x.c)+').'}
+   else{main='target';const g=C.omzetDay/P.omzetDay-1;why='Sales/hari '+(Math.abs(g)<.01?'setara dengan ':g>=0?'naik '+pc(g,0)+' dibanding ':'turun '+pc(-g,0)+' dibanding ')+R.pLabel+', tapi belum cukup untuk target bulan ini.'}
+  }else{
+   const cr=D.find(z=>z.k==='cr'),u=D.find(z=>z.k==='upt');
+   if(cr&&cr.c<CR_MIN){main='cr';why='Conversion rate '+pc(cr.c)+', di bawah standar minimal '+pc(CR_MIN,0)+'.'}
+   else if(u&&st.uptTarget&&u.c<st.uptTarget){main='upt';why='UPT '+dec(u.c)+', di bawah target '+dec(st.uptTarget)+'.'}
+   else{main='trx';why='Transaksi belum cukup untuk mengejar pace'+(P?'':' (data bulan lalu belum tersedia untuk pembanding)')+'.'}
+  }
+  R.main=main;R.mainT=MAIN[main].t;R.why=why;
+  // kebutuhan untuk kembali ke target
+  const avg=C?C.omzetDay:(s.grossSales/Math.max(1,s.elapsedDays||dE));
+  let sumW=0;for(let i=dE+1;i<=last;i++)sumW+=wDay(y,m,i);
+  const t=o.today?new Date(o.today+'T12:00:00'):new Date(),tIn=t.getFullYear()===y&&t.getMonth()+1===m&&t.getDate()>dE?t.getDate():dE+1;
+  const todayT=sumW&&tIn<=last?(s.remainingTarget||0)*wDay(y,m,tIn)/sumW:0;
+  const atv=C&&C.atv?C.atv:(s.transactions?s.grossSales/s.transactions:0);
+  const inc=avg?(s.requiredDaily||0)/avg-1:0;
+  R.need={todayKey:y+'-'+pad(m)+'-'+pad(tIn),todayT,atv,trxToday:atv?Math.ceil(todayT/atv):0,inc,avg,required:s.requiredDaily||0,
+   trxDay:C?C.trxDay*(1+Math.max(inc,0)):null,uptNeed:C&&C.upt?C.upt*(1+Math.max(inc,0)):null,curTrx:C?C.trxDay:null,curUpt:C?C.upt:null,remaining:s.remainingTarget||0,days:s.remainingDays||0};
+  // pola harian
+  const DD=cur?cur.days.filter(x=>x.ada&&x.target>0&&+x.d.slice(8,10)<=dE):[];
+  if(DD.length){
+   const ok=DD.filter(x=>x.omzet>=x.target).length;let streak=0;for(let i=DD.length-1;i>=0&&DD[i].omzet<DD[i].target;i--)streak++;
+   const l7=DD.slice(-7),a7=l7.reduce((a,x)=>a+x.omzet,0)/Math.max(1,l7.reduce((a,x)=>a+x.target,0));
+   const grp={hk:{t:'Senin–Kamis',o:0,tg:0,n:0},jm:{t:'Jumat',o:0,tg:0,n:0},wk:{t:'Sabtu–Minggu',o:0,tg:0,n:0}};
+   DD.forEach(x=>{const w=new Date(x.d+'T12:00:00').getDay(),g=w===0||w===6?grp.wk:w===5?grp.jm:grp.hk;g.o+=x.omzet;g.tg+=x.target;g.n++});
+   const G=Object.values(grp).filter(g=>g.n).map(g=>Object.assign(g,{ach:g.tg?g.o/g.tg:0}));
+   const weak=G.filter(g=>g.n>=2).sort((a,b)=>a.ach-b.ach)[0]||null;
+   const worst=DD.slice().sort((a,b)=>a.omzet/a.target-b.omzet/b.target)[0];
+   R.days={n:DD.length,ok,streak,a7,groups:G,weak,worst:{d:worst.d,ach:worst.omzet/worst.target,hari:HARI[new Date(worst.d+'T12:00:00').getDay()]}};
+  }
+  // slot jam
+  if(C){
+   const tot=C.slotTrx.reduce((a,v)=>a+v,0);
+   R.slots=SLOT.map((l,i)=>({l,trxDay:C.slotTrx[i]/C.days,share:tot?C.slotTrx[i]/tot:0,pTrxDay:P?P.slotTrx[i]/P.days:null,chg:P&&P.slotTrx[i]?(C.slotTrx[i]/C.days)/(P.slotTrx[i]/P.days)-1:null,
+    cr:C.tfDays>=3&&C.slotTf[i]?C.slotTfTrx[i]/C.slotTf[i]:null,tf:C.tfDays>=3?C.slotTf[i]/C.tfDays:null}));
+   const byCr=R.slots.filter(x=>x.cr!=null).sort((a,b)=>a.cr-b.cr)[0],byChg=R.slots.filter(x=>x.chg!=null&&x.pTrxDay>=1).sort((a,b)=>a.chg-b.chg)[0];
+   R.weakSlot=byCr&&byCr.cr<CR_MIN?{l:byCr.l,why:'conversion rate '+pc(byCr.cr)+' di jam '+byCr.l}:byChg&&byChg.chg<-.1?{l:byChg.l,why:'transaksi jam '+byChg.l+' turun '+pc(-byChg.chg,0)+' dibanding bulan lalu'}:null;
+  }else if(Array.isArray(d.slots)&&d.slots.length){
+   const tot=d.slots.reduce((a,x)=>a+(x.transactions||0),0);
+   R.slots=d.slots.map(x=>({l:String(x.label).replace(/\.00/g,'').replace(' - ','–'),trxDay:(x.transactions||0)/Math.max(1,dE),share:tot?(x.transactions||0)/tot:0,pTrxDay:null,chg:null,cr:null,tf:null}));
+  }
+  // RA
+  const ras=(d.ras||[]).filter(r=>r&&r.name&&r.target>0);
+  R.ras=ras.map(r=>{const pt=r.target*frac,g=(r.grossSales||0)-pt;return {name:r.name,gross:r.grossSales||0,paceT:pt,gap:g,ach:pt?(r.grossSales||0)/pt:0,upt:r.upt||0,trx:r.transactions||0,
+   lowUpt:!!(st.uptTarget&&(r.transactions||0)>=3&&r.upt<st.uptTarget),remain:Math.max(r.target-(r.grossSales||0),0)}}).sort((a,b)=>a.gap-b.gap);
+  R.raBehind=R.ras.filter(r=>r.ach<.95);
+  // EA & voucher terhadap pace
+  R.extra=[];
+  if(d.endless&&d.endless.target){const pt=d.endless.target*frac,a=pt?(d.endless.grossSales||0)/pt:0;R.extra.push({k:'ea',t:'Endless Aisle',v:d.endless.grossSales||0,pt,ach:a,behind:a<.95})}
+  if(d.voucher&&d.voucher.target){const pt=d.voucher.target*frac,a=pt?(d.voucher.netSales||0)/pt:0;R.extra.push({k:'vch',t:'Eiger Voucher',v:d.voucher.netSales||0,pt,ach:a,behind:a<.95})}
+  // kategori dibanding periode sama bulan lalu
+  const c4=Array.isArray(d.cats4)?d.cats4:[],p4=o.catPrev&&o.catPrev.key===pm+'|'+pUpto&&Array.isArray(o.catPrev.cats4)?o.catPrev.cats4:null;
+  if(c4.length&&p4){
+   const cm={};c4.forEach(x=>cm[x.name]=x.grossSales||0);const pmap={};p4.forEach(x=>pmap[x.name]=x.grossSales||0);
+   const names=new Set(Object.keys(cm).concat(Object.keys(pmap)));const rows=[];
+   names.forEach(n=>{if(!n||n==='-')return;const a=cm[n]||0,b=pmap[n]||0;if(Math.max(a,b)<5e5)return;rows.push({n,c:a,p:b,diff:a-b,chg:b?a/b-1:null})});
+   rows.sort((a,b)=>a.diff-b.diff);R.cats={down:rows.filter(x=>x.diff<0).slice(0,4),up:rows.filter(x=>x.diff>0).sort((a,b)=>b.diff-a.diff).slice(0,3)};
+  }
+  // rekomendasi aktivitas (urut prioritas)
+  const A=[],seen=new Set(),push=(id,why,sc,extra)=>{if(seen.has(id)||!ACT[id])return;seen.add(id);A.push(Object.assign({id,why,sc},ACT[id],extra||{}))};
+  MAIN[main].acts.forEach((id,i)=>push(id,ACT[id].h,100-i));
+  if(R.weakSlot)push('slot_staf','Titik lemah: '+R.weakSlot.why+'.',80,{t:'Tambah RA standby di jam '+R.weakSlot.l});
+  if(main!=='cr'&&main!=='tf'&&C&&C.cr!=null&&C.cr<CR_MIN)push('cr_probing','Conversion rate '+pc(C.cr)+', di bawah standar '+pc(CR_MIN,0)+'.',78);
+  if(main!=='upt'&&st.uptTarget&&(C?C.upt:s.upt)<st.uptTarget)push('upt_cross','UPT '+dec(C?C.upt:s.upt)+' (target '+dec(st.uptTarget)+').',76);
+  if(R.raBehind.length&&o.role!=='staf')push('ra_coach',R.raBehind.length+' RA di bawah pace; terjauh '+nama(R.raBehind[0].name)+' ('+pc(R.raBehind[0].ach,0)+' dari pace).',74,{t:'Coaching 1:1: '+R.raBehind.slice(0,2).map(r=>nama(r.name).split(' ')[0]).join(', ')});
+  if(s.status==='CRITICAL'||(R.days&&R.days.streak>=3))push('ra_gap','Target hari ini '+jt(todayT)+(R.days&&R.days.streak>=3?'; '+R.days.streak+' hari berturut-turut tidak achieve':'')+'.',72);
+  R.extra.forEach(x=>{if(x.behind)push(x.k==='ea'?'cr_ea':'vch_kasir',x.t+' baru '+pc(x.ach,0)+' dari pace.',60)});
+  if(!C||C.tfDays<3)push('data_trf','Traffic baru tercatat '+(C?C.tfDays:0)+' hari bulan ini, jadi conversion rate belum bisa dibaca.',40);
+  R.acts=A.sort((a,b)=>b.sc-a.sc);
+  // efek aktivitas: rata-rata pencapaian hari dicentang vs tidak (hanya hari yang ada catatan)
+  const log=o.log||{},ef=[];
+  if(DD.length){
+   const tracked=DD.filter(x=>Array.isArray(log[x.d])&&log[x.d].length);
+   if(tracked.length>=3){
+    const ids=new Set();tracked.forEach(x=>log[x.d].forEach(i=>ids.add(i)));
+    ids.forEach(id=>{if(!ACT[id])return;const a=tracked.filter(x=>log[x.d].includes(id)),b=tracked.filter(x=>!log[x.d].includes(id));
+     if(a.length<2||b.length<1)return;const av=L=>L.reduce((s2,x)=>s2+x.omzet/x.target,0)/L.length;ef.push({id,t:ACT[id].t,nA:a.length,nB:b.length,a:av(a),b:av(b),diff:av(a)-av(b)})});
+    ef.sort((p,q)=>q.diff-p.diff);
+   }
+   R.effect={tracked:tracked.length,rows:ef};
+  }else R.effect={tracked:0,rows:[]};
+  return R;
+ }
+ window.ofaAaAnalyze=analyze;
+
+ /* ---------- data ---------- */
+ const configured=()=>typeof HUB_API_URL==='string'&&/^https:\/\/script\.google\.com\//.test(HUB_API_URL);
+ const KC='ofa_aa_cur',KP='ofa_aa_prev',KK='ofa_aa_cat';
+ const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+ const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ let S={cur:rd(KC),prev:rd(KP),catPrev:rd(KK)},busy=false,R=null,lastKey='';
+ async function api(fn,arg){
+  const pin=localStorage.getItem('salesTrackingPin')||'';
+  const r=await fetch(HUB_API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:[Object.assign({pin},arg)],pin})});
+  const j=await r.json();if(!j.ok)throw new Error(j.error||'Gagal memuat');return j.result;
+ }
+ const slimSdr=r=>({month:r.month,at:Date.now(),days:(r.days||[]).map(x=>({d:x.d,omzet:x.omzet,trx:x.trx,pcs:x.pcs,target:x.target,ada:x.ada,slotTrx:x.slotTrx,traffic:x.traffic}))});
+ async function ensure(){
+  const d=window.ofaSalesData;
+  if(!below(d)||busy||!configured()||!localStorage.getItem('salesTrackingPin'))return;
+  const end=String(d.period.end),month=end.slice(0,7),pm=prevMonth(month),dE=+end.slice(8,10),pUpto=Math.min(dE,new Date(+pm.slice(0,4),+pm.slice(5,7),0).getDate());
+  busy=true;
+  try{
+   const sd=window.ofaSdrData&&window.ofaSdrData();
+   if(sd&&sd.month===month&&sd.days){S.cur=slimSdr(sd);wr(KC,S.cur)}
+   else if(!window.ofaSdrData&&(!S.cur||S.cur.month!==month||Date.now()-(S.cur.at||0)>15*60e3)){try{S.cur=slimSdr(await api('sdrBulan',{month}));wr(KC,S.cur);render()}catch(e){}}
+   if(!S.prev||S.prev.month!==pm||Date.now()-(S.prev.at||0)>12*36e5){try{S.prev=slimSdr(await api('sdrBulan',{month:pm}));wr(KP,S.prev);render()}catch(e){}}
+   const key=pm+'|'+pUpto;
+   if(!S.catPrev||S.catPrev.key!==key||Date.now()-(S.catPrev.at||0)>12*36e5){
+    try{const r=await api('getDashboardData',{startDate:pm+'-01',endDate:pm+'-'+pad(pUpto)});
+     if(!r.message){S.catPrev={key,at:Date.now(),cats4:((r.productCategories&&r.productCategories.level4)||[]).slice(0,40).map(x=>({name:x.name,grossSales:x.grossSales,qty:x.qty}))};wr(KK,S.catPrev)}}catch(e){}
+   }
+  }finally{busy=false;render()}
+ }
+ /* ---------- catatan aktivitas ---------- */
+ const LOGK='__aktLog';
+ const getLog=()=>{const v=typeof meta==='object'&&meta?meta[LOGK]:null;return v&&typeof v==='object'?v:{}};
+ function toggle(id,on,day){
+  if(typeof meta!=='object'||!meta)return;
+  const L=Object.assign({},getLog()),k=day||dk(new Date()),a=new Set(L[k]||[]);on?a.add(id):a.delete(id);
+  L[k]=[...a];
+  Object.keys(L).sort().slice(0,-62).forEach(x=>delete L[x]);
+  meta[LOGK]=L;try{ls.set('ofa_meta',meta)}catch(e){localStorage.setItem('ofa_meta',JSON.stringify(meta))}
+  render();if($id('aaM'))modal(true);
+ }
+ /* ---------- tampilan ---------- */
+ const tone=v=>v==null?'':v<-.03?'bad':v>.03?'ok':'';
+ function tile(x){
+  const ch=x.chg!=null?`<em class="${tone(x.chg)}">${chg(x.chg)} vs bln lalu</em>`:x.ref?`<em class="${x.c<x.ref?'bad':'ok'}">${H(x.refT)}</em>`:'<em>&nbsp;</em>';
+  return `<div class="aa-t${R.main===x.k?' main':''}"><small>${H(x.label)}</small><b>${x.fmt(x.c)}</b>${ch}</div>`;
+ }
+ function actRow(a,done,big){
+  return `<label class="aa-act${done?' on':''}"><input type="checkbox" data-aack="${a.id}"${done?' checked':''}><span><b>${H(a.t)}</b><em>${H(a.why)}</em>${big?`<ul>${a.s.map(x=>`<li>${H(x)}</li>`).join('')}</ul><i>Sumber: modul ${H(a.src)}</i>`:''}</span></label>`;
+ }
+ function render(){
+  const d=window.ofaSalesData;
+  if(!below(d)){box.hidden=true;R=null;return}
+  R=analyze({sales:d,cur:S.cur,prev:S.prev,catPrev:S.catPrev,log:getLog(),role:window.ofaRole});
+  box.hidden=false;
+  const today=dk(new Date()),done=new Set(getLog()[today]||[]),top=R.acts.slice(0,3),nDone=top.filter(a=>done.has(a.id)).length;
+  $id('aacSub').textContent='Sales di bawah pace · data s/d '+tgl(R.end);
+  const n=R.need;
+  $id('aacBody').innerHTML=`<div class="aa-hl ${H(R.status)}"><b>Kurang ${jt(Math.abs(R.gap))} dari pace (${pc(R.paceAch,0)})</b><span><strong>Masalah utama: ${H(R.mainT)}.</strong> ${H(R.why)}</span></div>
+   <div class="aa-dv">${R.drivers.slice(0,4).map(tile).join('')}</div>
+   ${n.todayT?`<div class="aa-need"><div><small>Target hari ini agar kembali ke target bulan</small><b>${jt(n.todayT)}</b></div><span>${n.atv?'≈ '+n.trxToday+' transaksi × '+jt(n.atv):''}${n.inc>0?'<br>Sales/hari harus naik '+pc(n.inc,0):''}</span></div>`:''}
+   <div class="aa-acts"><p class="aa-h"><b>Aktivitas prioritas hari ini</b><span>${nDone}/${top.length} dijalankan</span></p>${top.map(a=>actRow(a,done.has(a.id),false)).join('')}</div>
+   <div class="aa-foot"><button class="btn light" type="button" id="aacMore">Analisis lengkap</button>${busy?'<span>Memuat pembanding…</span>':!S.prev||S.prev.month!==R.pm?'<span>Data bulan lalu belum ada</span>':''}</div>`;
+  $id('aacMore').onclick=()=>modal(false);
+ }
+ function sec(t,body,hint){return `<section class="aa-sec"><h4>${t}</h4>${hint?`<p class="hint">${hint}</p>`:''}${body}</section>`}
+ function modal(refresh){
+  if(!R||!R.below)return;
+  const staf=window.ofaRole==='staf',today=dk(new Date()),done=new Set(getLog()[today]||[]),n=R.need;
+  const drv=`<div class="aa-tbl"><table><thead><tr><th>Pemicu</th><th>Bulan ini</th><th>${H(R.pLabel)}</th><th>Perubahan</th></tr></thead><tbody>${R.drivers.map(x=>`<tr class="${R.main===x.k?'main':''}"><td>${H(x.label)}${x.refT?`<small>${H(x.refT)}</small>`:''}</td><td>${x.fmt(x.c)}</td><td>${x.p!=null?x.fmt(x.p):'–'}</td><td class="${tone(x.chg)}">${chg(x.chg)||'–'}</td></tr>`).join('')}
+   ${R.C&&R.P?`<tr><td>Sales gross/hari</td><td>${jt(R.C.omzetDay)}</td><td>${jt(R.P.omzetDay)}</td><td class="${tone(R.C.omzetDay/R.P.omzetDay-1)}">${chg(R.C.omzetDay/R.P.omzetDay-1)}</td></tr>`:''}</tbody></table></div>`;
+  const need=`<div class="aa-opts"><div><small>Sisa target</small><b>${jt(n.remaining)}</b><em>${n.days} hari lagi · rata-rata ${jt(n.required)}/hari</em></div><div><small>Target hari ini (bobot hari)</small><b>${jt(n.todayT)}</b><em>${n.atv?'≈ '+n.trxToday+' transaksi × '+jt(n.atv):'&nbsp;'}</em></div>
+   ${n.inc>0&&n.curTrx!=null?`<div><small>Pilihan A: tambah transaksi</small><b>${dec(n.curTrx,1)} → ${dec(n.trxDay,1)}/hari</b><em>dengan UPT dan harga tetap</em></div><div><small>Pilihan B: naikkan UPT</small><b>${dec(n.curUpt)} → ${dec(n.uptNeed)}</b><em>dengan jumlah transaksi tetap</em></div>`:''}</div>`;
+  const days=R.days?`<div class="aa-kv"><div><small>Hari achieve</small><b>${R.days.ok}/${R.days.n}</b></div><div><small>Tidak achieve berturut-turut</small><b class="${R.days.streak>=3?'bad':''}">${R.days.streak} hari</b></div><div><small>7 hari terakhir</small><b class="${R.days.a7<1?'bad':'ok'}">${pc(R.days.a7,0)}</b></div><div><small>Hari terlemah</small><b>${H(R.days.worst.hari)} ${tgl(R.days.worst.d)}</b><em>${pc(R.days.worst.ach,0)} dari target</em></div></div>
+   <div class="aa-bars">${R.days.groups.map(g=>`<div><span>${g.t}<i>${g.n} hari</i></span><u><s class="${g.ach<1?'bad':'ok'}" style="width:${Math.min(100,g.ach*100).toFixed(1)}%"></s></u><b>${pc(g.ach,0)}</b></div>`).join('')}</div>${R.days.weak&&R.days.weak.ach<.95?`<p class="hint">Paling jauh dari target: <b>${R.days.weak.t}</b>. Atur jumlah RA dan aktivitas di hari-hari ini.</p>`:''}`:'<p class="dp-empty">Pola harian muncul setelah Report Sales Harian termuat.</p>';
+  const slots=R.slots&&R.slots.length?`<div class="aa-tbl"><table><thead><tr><th>Jam</th><th>Trx/hari</th><th>Porsi</th><th>vs bln lalu</th><th>CR</th></tr></thead><tbody>${R.slots.map(x=>`<tr class="${R.weakSlot&&R.weakSlot.l===x.l?'main':''}"><td>${H(x.l)}</td><td>${dec(x.trxDay,1)}</td><td>${pc(x.share,0)}</td><td class="${tone(x.chg)}">${chg(x.chg)||'–'}</td><td class="${x.cr!=null&&x.cr<CR_MIN?'bad':''}">${x.cr!=null?pc(x.cr):'–'}</td></tr>`).join('')}</tbody></table></div>`:'';
+  const cats=R.cats?`<div class="aa-cat">${R.cats.down.length?`<div><small>Turun paling banyak</small>${R.cats.down.map(x=>`<p><span>${H(x.n)}</span><b class="bad">${jt(x.diff)}</b><em>${jt(x.p)} → ${jt(x.c)}</em></p>`).join('')}</div>`:''}${R.cats.up.length?`<div><small>Naik</small>${R.cats.up.map(x=>`<p><span>${H(x.n)}</span><b class="ok">+${jt(x.diff)}</b><em>${jt(x.p)} → ${jt(x.c)}</em></p>`).join('')}</div>`:''}</div>`:'';
+  const ras=!staf&&R.ras.length?`<div class="aa-tbl"><table><thead><tr><th>RA</th><th>Sales</th><th>Pace</th><th>Gap</th><th>UPT</th></tr></thead><tbody>${R.ras.map(r=>`<tr><td>${H(nama(r.name))}</td><td>${jt(r.gross)}</td><td class="${r.ach<.95?'bad':r.ach>=1?'ok':''}">${pc(r.ach,0)}</td><td class="${r.gap<0?'bad':'ok'}">${r.gap<0?'':'+'}${jt(r.gap)}</td><td class="${r.lowUpt?'bad':''}">${dec(r.upt)}</td></tr>`).join('')}</tbody></table></div>`:'';
+  const ext=R.extra.length?`<div class="aa-kv">${R.extra.map(x=>`<div><small>${x.t}</small><b class="${x.behind?'bad':'ok'}">${pc(x.ach,0)} dari pace</b><em>${jt(x.v)} dari pace ${jt(x.pt)}</em></div>`).join('')}</div>`:'';
+  const acts=`<div class="aa-acts aa-full">${R.acts.map(a=>actRow(a,done.has(a.id),true)).join('')}</div>`;
+  const E=R.effect,eff=E.rows.length?`<div class="aa-tbl"><table><thead><tr><th>Aktivitas</th><th>Saat dijalankan</th><th>Tidak</th></tr></thead><tbody>${E.rows.map(x=>`<tr><td>${H(x.t)}</td><td class="${x.diff>0?'ok':''}">${pc(x.a,0)}<small>${x.nA} hari</small></td><td>${pc(x.b,0)}<small>${x.nB} hari</small></td></tr>`).join('')}</tbody></table></div>`
+   :`<p class="dp-empty">${E.tracked?'Baru '+E.tracked+' hari tercatat yang sudah ada data sales-nya.':done.size?'Centang hari ini sudah tersimpan; efeknya terbaca setelah DSR hari ini diupload.':'Belum ada aktivitas yang dicentang.'} Perbandingan muncul setelah minimal 3 hari tercatat.</p>`;
+  const html=`<div id="aaM"><div class="aa-hl ${H(R.status)}"><b>Kurang ${jt(Math.abs(R.gap))} dari pace · ${pc(R.paceAch,0)}</b><span><strong>Masalah utama: ${H(R.mainT)}.</strong> ${H(R.why)}</span></div>
+   ${sec('Penyebab: bulan ini dibanding periode sama bulan lalu',drv,'Sales = traffic × conversion rate × UPT × harga per pcs. Baris yang ditandai adalah masalah utama. Angka dari Report Sales Harian (gross, tanpa invoice revisi/retur).')}
+   ${sec('Kebutuhan untuk kembali ke target',need)}
+   ${sec('Aktivitas yang disarankan',acts,'Centang yang sudah dijalankan hari ini. Catatan tersimpan dan dipakai untuk melihat efeknya.')}
+   ${sec('Pola harian',days)}
+   ${slots?sec('Per jam',slots,R.slots.some(x=>x.cr!=null)?'CR = transaksi ÷ traffic di jam yang sama (hanya hari yang traffic-nya diisi).':'Isi traffic per jam di Report Sales Harian agar conversion rate per jam terbaca.'):''}
+   ${cats?sec('Kategori (Level 4) dibanding bulan lalu',cats):''}
+   ${ras?sec('RA terhadap pace',ras,'Pace RA = target RA × '+pc(R.frac,0)+' (porsi pace toko hari ini).'):''}
+   ${ext?sec('Endless Aisle & voucher',ext):''}
+   ${sec('Efek aktivitas',eff,E.rows.length?'Rata-rata pencapaian target harian pada hari aktivitas dicentang dibanding hari lain yang tercatat. Ini korelasi, bukan bukti sebab-akibat.':'')}</div>`;
+  if(refresh&&$id('pb')&&$id('aaM')){const pn=$id('pb').closest('.panel')||$id('pb'),sc=pn.scrollTop;$id('pb').innerHTML=html;pn.scrollTop=sc;return}
+  openModal('Analisis Aktivitas',html);
+ }
+ document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('[data-aack]');if(c)toggle(c.dataset.aack,c.checked)});
+ /* ---------- briefing pagi ---------- */
+ window.ofaAaBrief=()=>{
+  if(!R||!R.below)return [];
+  const L=['Masalah utama: '+R.mainT.toLowerCase()+'. '+R.why];
+  if(R.need.todayT)L.push('Target hari ini '+rp(R.need.todayT)+(R.need.atv?' (≈ '+R.need.trxToday+' transaksi)':'')+'.');
+  R.acts.slice(0,3).forEach(a=>L.push(a.t+'.'));
+  return L;
+ };
+ function go(){const d=window.ofaSalesData,k=d?d.period.end+'|'+d.at:'';render();if(k!==lastKey){lastKey=k;ensure()}}
+ document.addEventListener('ofa:sales',go);
+ document.addEventListener('ofa:sdr',()=>{const d=window.ofaSalesData,sd=window.ofaSdrData&&window.ofaSdrData();if(below(d)&&sd&&sd.month===String(d.period.end).slice(0,7)){S.cur=slimSdr(sd);wr(KC,S.cur);render()}});
+ if(window.ofaSalesData)go();
 })();
 /* ====== PENGGUNA STORE HEAD KIT (toko lain) ====== */
 (function(){
