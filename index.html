@@ -2235,6 +2235,8 @@ p.rq-err{margin:10px 0 0;font-size:13px}p.rq-err:empty{display:none}
 .mo-form .seg{flex-wrap:wrap}
 .pr-satu{margin:0 0 10px;font-size:12.5px;color:var(--mut);line-height:1.45;padding:8px 10px;border-radius:10px;background:var(--blue-bg,color-mix(in srgb,var(--acc) 10%,transparent))}
 .bcu-satu{margin:6px 0 0;font-size:12px;color:var(--mut)}
+.sh-src{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:10px;font-size:12px;color:var(--mut)}.sh-src button{border:0;background:none;color:var(--blue,#2f80ed);font:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:0}
+.sh-src.warn{color:var(--warn-fg)}.sh-k.src{box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}.sh-map{display:grid;gap:8px;margin:8px 0}.sh-map label{display:grid;grid-template-columns:1fr 1.3fr;gap:10px;align-items:center;font-weight:700;font-size:14px}
 </style>
 </head>
 <body>
@@ -2335,6 +2337,7 @@ p.rq-err{margin:10px 0 0;font-size:13px}p.rq-err:empty{display:none}
           <div class="sh-head"><div><h3>Jadwal Hari Ini</h3><p id="shDate"></p></div><button class="btn ghost" type="button" id="shPlan">Atur Jadwal</button></div>
           <div class="sh-groups" id="shGroups"></div>
           <div id="shAlert"></div>
+          <div id="shSrc"></div>
         </section>
         <section class="shift vd-card" id="vd" aria-label="Video opening dan closing">
           <div class="sh-head"><div><h3>Video Opening & Closing</h3><p id="vdSub">Upload video toko ke spreadsheet area</p></div></div>
@@ -3751,8 +3754,63 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
  let weekStart=monday(new Date()),showTimes=false;
 
  function monday(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const g=(x.getDay()+6)%7;x.setDate(x.getDate()-g);return x}
- function types(){const t=meta.__shiftTypes&&typeof meta.__shiftTypes==='object'?meta.__shiftTypes:{};const o={};Object.keys(DEF).forEach(k=>o[k]=Object.assign({},DEF[k],t[k]||{}));return o}
- function plan(){const v=meta.__shift;return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}
+ function types(){const t=meta.__shiftTypes&&typeof meta.__shiftTypes==='object'?meta.__shiftTypes:{};const o={};Object.keys(DEF).forEach(k=>o[k]=Object.assign({},DEF[k],t[k]||{}));
+  const lg=SH&&SH.legend;if(lg){if(lg.PD)Object.assign(o.P,lg.PD);if(lg.SB)Object.assign(o.S,lg.SB,{n:'Siang'});const md=lg.MD||lg.MC||lg.SC;if(md)Object.assign(o.M,md)}
+  return o}
+ function planManual(){const v=meta.__shift;return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}
+ /* ---------- jadwal dari spreadsheet jadwal toko (server: Jadwal.gs) ---------- */
+ const SK='ofa_jadwal_sheet',KODE={PD:'P',SB:'S',MD:'M',MC:'M',SC:'M',FT:'M',OFF:'L',L:'L',LB:'L',CT:'C',C:'C',CUTI:'C'};
+ let SH=null,shErr='',shBusy=false,memo={k:'',v:{}};try{SH=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){SH=null}
+ const nrm=t=>String(t||'').toUpperCase().replace(/[^A-Z ]/g,' ').replace(/\s+/g,' ').trim();
+ function lev(a,b){const m=a.length,n=b.length,d=[...Array(n+1).keys()];for(let i=1;i<=m;i++){let p=d[0];d[0]=i;for(let j=1;j<=n;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[n]}
+ function namaSheet(){const s=new Set();if(SH&&SH.days)Object.values(SH.days).forEach(d=>Object.keys(d||{}).forEach(n=>s.add(n)));return [...s]}
+ function petaNama(){   // {NAMA DI SPREADSHEET: id anggota tim | '' (abaikan) | undefined (belum cocok)}
+  const ppl=people(),man=meta.__shiftMap&&typeof meta.__shiftMap==='object'?meta.__shiftMap:{},names=namaSheet();
+  const key=(SH&&SH.at)+'|'+JSON.stringify(man)+'|'+ppl.map(m=>m.id+':'+m.n).join(',');if(memo.k===key)return memo.v;
+  const out={},used=new Set(),cand=[];
+  names.forEach(n=>{if(Object.prototype.hasOwnProperty.call(man,n)){out[n]=man[n]||'';if(man[n])used.add(man[n])}});
+  names.forEach(n=>{if(n in out)return;const a=nrm(n),af=a.split(' ')[0];ppl.forEach(m=>{const b=nrm(m.n),bf=b.split(' ')[0];let sk=0;
+   if(a===b)sk=100;else if(af===bf)sk=90;else if(b.startsWith(a+' ')||a.startsWith(b+' '))sk=80;else if(af.length>=3&&bf.length>=3&&(bf.startsWith(af)||af.startsWith(bf)))sk=70;else{const d=lev(af,bf);if(d<=1&&af.length>=4)sk=60;else if(d<=2&&af.length>=6)sk=50}
+   if(sk)cand.push([sk,n,m.id])})});
+  cand.sort((x,y)=>y[0]-x[0]);
+  cand.forEach(([sk,n,id])=>{if(n in out||used.has(id))return;if(cand.filter(c=>c[1]===n&&c[0]===sk&&!used.has(c[2])).length>1)return;out[n]=id;used.add(id)});
+  memo={k:key,v:out};return out;
+ }
+ function kodeSheet(d,id){const day=SH&&SH.days&&SH.days[d];if(!day)return '';const mp=petaNama();for(const n in day)if(mp[n]===id&&KODE[day[n]])return day[n];return ''}
+ function plan(){
+  const p=planManual();if(!SH||!SH.days)return p;
+  const mp=petaNama(),out=Object.assign({},p);
+  Object.keys(SH.days).forEach(d=>{const day=Object.assign({},p[d]||{});let ada=false;Object.entries(SH.days[d]||{}).forEach(([n,k])=>{const id=mp[n],c=KODE[k];if(id&&c){day[id]=c;ada=true}});if(ada)out[d]=day});
+  return out;
+ }
+ async function tarik(force){
+  if(shBusy||typeof window.hubApi!=='function')return;shBusy=true;renderSrc();
+  try{const r=await window.hubApi('jadwalSheet',{force:!!force});if(r&&r.days){SH=Object.assign({},r,{got:Date.now()});try{localStorage.setItem(SK,JSON.stringify(SH))}catch(e){}shErr=''}}
+  catch(e){shErr=e&&e.message||String(e)}
+  shBusy=false;renderShift();
+  if(force&&window.ofaToast)window.ofaToast(shErr?'Jadwal spreadsheet gagal diambil':'Jadwal diperbarui dari spreadsheet');
+ }
+ const jamHM=t=>{const d=new Date(t);return pad(d.getHours())+'.'+pad(d.getMinutes())};
+ function renderSrc(){
+  const el=$id('shSrc');if(!el)return;const staf=window.ofaRole==='staf';
+  if(shBusy&&!SH){el.innerHTML='<div class="sh-src">Mengambil jadwal dari spreadsheet…</div>';return}
+  if(/tidak dikenal/i.test(shErr)&&!SH){el.innerHTML=staf?'':'<div class="sh-src">Pasang <b>Jadwal.gs</b> di Apps Script agar jadwal tersambung ke spreadsheet jadwal toko.</div>';return}
+  if(shErr&&!SH){el.innerHTML=staf?'':'<div class="sh-src warn">Jadwal spreadsheet belum terbaca: '+esc(shErr)+' <button type="button" data-shs="r">Coba lagi</button></div>';return}
+  if(!SH){el.innerHTML='';return}
+  const mp=petaNama(),miss=namaSheet().filter(n=>mp[n]===undefined);
+  el.innerHTML='<div class="sh-src"><span>📄 Dari spreadsheet jadwal · '+(shBusy?'memperbarui…':'diperbarui '+jamHM(SH.got||SH.at))+'</span>'+(shBusy?'':'<button type="button" data-shs="r" aria-label="Perbarui jadwal dari spreadsheet">↻ Perbarui</button>')+'</div>'+
+   (miss.length&&!staf?'<div class="sh-src warn">Belum tersambung ke anggota tim: '+miss.map(esc).join(', ')+' <button type="button" data-shs="map">Sambungkan nama</button></div>':'');
+ }
+ function aturNama(){
+  const ppl=people(),mp=petaNama(),names=namaSheet().sort();
+  if(!names.length){if(window.ofaToast)window.ofaToast('Belum ada nama dari spreadsheet jadwal');return}
+  openModal('Sambungkan nama jadwal','<p class="hint" style="margin:0 0 6px">Pasangkan nama di spreadsheet jadwal dengan anggota tim di Hub. Nama yang mirip sudah dipasangkan otomatis.</p><div class="sh-map">'+
+   names.map(n=>'<label><span>'+esc(n)+'</span><select class="in" data-shn="'+esc(n)+'"><option value="?"'+(mp[n]===undefined?' selected':'')+'>— pilih anggota —</option>'+ppl.map(m=>'<option value="'+esc(m.id)+'"'+(mp[n]===m.id?' selected':'')+'>'+esc(m.n)+'</option>').join('')+'<option value=""'+(mp[n]===''?' selected':'')+'>Abaikan (bukan anggota tim)</option></select></label>').join('')+
+   '</div><div class="row"><button class="btn" type="button" id="shMapOk">Simpan</button></div>');
+  $id('shMapOk').onclick=()=>{const man={};document.querySelectorAll('#pb [data-shn]').forEach(x=>{if(x.value!=='?')man[x.dataset.shn]=x.value});meta.__shiftMap=man;ls.set('ofa_meta',meta);close();renderShift();if(window.ofaToast)window.ofaToast('Nama jadwal tersambung')};
+ }
+ $id('shSrc').addEventListener('click',e=>{const b=e.target.closest('[data-shs]');if(!b)return;if(b.dataset.shs==='r')return tarik(true);if(b.dataset.shs==='map'){if(window.ofaRole==='pemilik')return aturNama();(window.ofaHeadGate||(f=>f()))(aturNama)}});
+ const segar=()=>{if(!SH||Date.now()-(SH.got||0)>15*60000)tarik(false)};
  function save(p){
   const keep=dk(new Date(Date.now()-60*864e5));Object.keys(p).forEach(k=>{if(k<keep)delete p[k]});
   meta.__shift=p;ls.set('ofa_meta',meta);
@@ -3781,6 +3839,7 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
   const off=[...(groups.L||[]),...(groups.C||[]).map(m=>Object.assign({},m,{n:m.n+' (cuti)'}))];
   if(off.length)rows.push(`<div class="sh-g"><b>Libur/Cuti</b><div class="sh-people">${off.map(chip).join('')}</div></div>`);
   if(unset.length&&unset.length<ppl.length)rows.push(`<div class="sh-g"><b>Belum dijadwalkan</b><div class="sh-people">${unset.map(chip).join('')}</div></div>`);
+  renderSrc();
   $id('shGroups').innerHTML=rows.length?rows.join(''):(window.ofaRole==='staf'?'<div class="sh-none">Jadwal hari ini belum diatur Store Head.</div>':'<div class="sh-none">Jadwal hari ini belum diatur. Ketuk <b>Atur Jadwal</b> untuk mengisi shift tim minggu ini.</div>');
   const pk=peakWindow(),onPeak=ppl.filter(m=>covers((plan()[dk(now)]||{})[m.id],pk,ty)),al=$id('shAlert');
   if(!rows.length||unset.length===ppl.length){al.innerHTML='';return}
@@ -3799,14 +3858,14 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
  function drawPlan(){
   const ty=types(),p=plan(),ppl=people(),days=[...Array(7)].map((_,i)=>{const d=new Date(weekStart);d.setDate(d.getDate()+i);return d}),tk=dk(new Date());
   const end=days[6],lbl=days[0].getDate()+' '+BLN[days[0].getMonth()]+' – '+end.getDate()+' '+BLN[end.getMonth()]+' '+end.getFullYear();
-  const cell=(m,d)=>{const c=(p[dk(d)]||{})[m.id]||'';const t=ty[c];
-   return `<td><button type="button" class="sh-k ${c?c:'none'}" data-m="${esc(m.id)}" data-d="${dk(d)}" style="${t&&t.c?'background:'+t.c:''}" aria-label="${esc(m.n)} ${dk(d)} ${t?t.n:'kosong'}">${c||'+'}</button></td>`};
+  const cell=(m,d)=>{const c=(p[dk(d)]||{})[m.id]||'';const t=ty[c],sk=kodeSheet(dk(d),m.id);
+   return `<td><button type="button" class="sh-k ${c?c:'none'}${sk?' src':''}"${sk?` title="Dari spreadsheet: ${esc(sk)}"`:''} data-m="${esc(m.id)}" data-d="${dk(d)}" style="${t&&t.c?'background:'+t.c:''}" aria-label="${esc(m.n)} ${dk(d)} ${t?t.n:'kosong'}">${c||'+'}</button></td>`};
   $id('pb').innerHTML=`
    <div class="plan-nav"><button class="x" type="button" data-w="-1" aria-label="Minggu sebelumnya">‹</button><b>${lbl}</b><button class="x" type="button" data-w="1" aria-label="Minggu berikutnya">›</button></div>
    <div class="plan-wrap"><table class="plan"><thead><tr><th></th>${days.map(d=>`<th class="${dk(d)===tk?'today':''}">${HARI[d.getDay()]}<br>${d.getDate()}</th>`).join('')}</tr></thead>
    <tbody>${ppl.map(m=>`<tr><td class="nm">${esc(first(m.n))}<small>${esc(m.j||'')}</small></td>${days.map(d=>cell(m,d)).join('')}</tr>`).join('')}</tbody></table></div>
    <div class="plan-legend">${['P','M','S','L','C'].map(k=>`<span><i class="sh-k ${k}" style="${ty[k].c?'background:'+ty[k].c:''}">${k}</i>${esc(ty[k].n)}${ty[k].s?' '+esc(ty[k].s)+'–'+esc(ty[k].e):''}</span>`).join('')}</div>
-   <p class="hint">Ketuk kotak untuk mengganti shift: kosong → P → M → S → L → C.</p>
+   <p class="hint">Ketuk kotak untuk mengganti shift: kosong → P → M → S → L → C.${SH?' Kotak bergaris putih berasal dari spreadsheet jadwal (PD = Pagi, SB = Siang, MD = Middle, OFF = Libur, CT = Cuti); ubah di spreadsheet lalu ketuk ↻ Perbarui.':''}</p>
    <div class="row"><button class="btn ghost" type="button" id="plCopy">Salin minggu lalu</button><button class="btn ghost" type="button" id="plTimes">${showTimes?'Tutup jam shift':'Atur jam shift'}</button></div>
    ${showTimes?`<div class="plan-times">${['P','M','S'].map(k=>`<b>${esc(ty[k].n)}</b><input class="in" type="time" data-t="${k}" data-f="s" value="${esc(ty[k].s)}" aria-label="Mulai ${esc(ty[k].n)}"><input class="in" type="time" data-t="${k}" data-f="e" value="${esc(ty[k].e)}" aria-label="Selesai ${esc(ty[k].n)}">`).join('')}</div>`:''}
    <div class="row"><button class="btn" type="button" id="plDone">Selesai</button></div>`;
@@ -3818,11 +3877,12 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.w){weekStart.setDate(weekStart.getDate()+7*Number(b.dataset.w));return drawPlan()}
   if(b.dataset.m){
-   const p=plan(),d=b.dataset.d,day=Object.assign({},p[d]||{}),cur=day[b.dataset.m]||'',nx=ORDER[(ORDER.indexOf(cur)+1)%ORDER.length];
+   if(kodeSheet(b.dataset.d,b.dataset.m)){if(window.ofaToast)window.ofaToast('Shift ini dari spreadsheet jadwal. Ubah di spreadsheet lalu ketuk ↻ Perbarui.');return}
+   const p=planManual(),d=b.dataset.d,day=Object.assign({},p[d]||{}),cur=day[b.dataset.m]||'',nx=ORDER[(ORDER.indexOf(cur)+1)%ORDER.length];
    if(nx)day[b.dataset.m]=nx;else delete day[b.dataset.m];p[d]=day;save(p);drawPlan();renderShift();return;
   }
   if(b.id==='plCopy'){
-   const p=plan();let n=0;
+   const p=planManual();let n=0;
    for(let i=0;i<7;i++){const d=new Date(weekStart);d.setDate(d.getDate()+i);const prev=new Date(d);prev.setDate(prev.getDate()-7);
     const src=p[dk(prev)];if(src&&Object.keys(src).length){p[dk(d)]=Object.assign({},src);n++}}
    if(!n){alert('Minggu lalu belum ada jadwal yang bisa disalin.');return}
@@ -3838,7 +3898,8 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
  });
  const baseRender=render;render=async function(){await baseRender();renderShift()};
  const baseTeam=renderTeam;renderTeam=async function(){await baseTeam();renderShift()};
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderShift()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderShift();segar()}});
+ setTimeout(segar,3500);
  const baseShift=window.renderShift;window.renderShift=function(){baseShift();if(window.renderDaily)window.renderDaily()};
  renderShift();
 })();
