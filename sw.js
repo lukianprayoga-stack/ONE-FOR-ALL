@@ -1,6 +1,6 @@
 /* Service worker ONE FOR ALL.
    Naikkan angka versi setiap kali isi aplikasi diubah agar HP mengambil versi baru. */
-const CACHE = 'ofa-v116';
+const CACHE = 'ofa-v117';
 const SHELL = [
   './',
   './index.html',
@@ -9,7 +9,14 @@ const SHELL = [
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
-  './icons/favicon-32.png'
+  './icons/favicon-32.png',
+  './shared/babc.js?v=1',
+  './shared/kas.js?v=1',
+  './shared/budget.js?v=1',
+  './shared/promo.js?v=1',
+  './shared/lembur.js?v=1',
+  './shared/na.js?v=1',
+  './shared/iklan.js?v=1'
 ];
 
 self.addEventListener('install', event => {
