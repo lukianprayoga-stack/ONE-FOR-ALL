@@ -700,8 +700,56 @@ body.locked{overflow:hidden}
 .sdr-kpi{grid-template-columns:repeat(3,minmax(0,1fr))}.sdr-kpi>div.sdr-big{grid-column:1/-1}
 .sd-more td{padding:8px 6px!important}.sd-more button{border:0;background:none;color:var(--blue,var(--fg));font:inherit;font-weight:700;font-size:12.5px;cursor:pointer;padding:2px 0}
 @media(max-width:640px){.sdr-kpi{grid-template-columns:1fr 1fr}}
+/* ====== CEK DISKON ====== */
+.cd-mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px;margin-top:12px}
+.cd-mode button{border:0;background:none;border-radius:10px;padding:10px 8px;font:inherit;font-weight:800;font-size:14px;color:var(--mut);cursor:pointer}
+.cd-mode button.on{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(15,23,42,.14)}
+.cd-progs{margin-top:10px;display:grid;gap:6px}
+.cd-pp{display:block;font-size:13px;line-height:1.4;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--orange,#f26a1b) 8%,var(--card));border:1px solid color-mix(in srgb,var(--orange,#f26a1b) 28%,transparent)}
+.cd-pp em{font-style:normal;font-size:11px;font-weight:800;padding:1px 7px;border-radius:99px;background:var(--line);margin-left:4px}.cd-pp em.ok{background:var(--ok-bg);color:var(--ok-fg)}
+.cd-pp small{display:block;color:var(--mut);font-size:12px}
+.cd-db{font-size:12px;color:var(--mut);margin:0;display:flex;gap:8px;align-items:center;justify-content:flex-end}
+.cd-err{font-size:12.5px;color:var(--bad-fg);margin:0}
+.cd-form{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-top:12px;position:sticky;top:0;z-index:3;background:var(--card);padding:6px 0}
+.cd-form .in{font-size:17px;padding:13px 14px;font-variant-numeric:tabular-nums}
+.cd-form .btn{padding:0 18px;min-height:48px}.cd-form .cd-cam{font-size:20px;padding:0 15px}
+.cd-res{margin-top:10px;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--bg)}
+.cd-res.ok{border-color:color-mix(in srgb,var(--orange,#f26a1b) 55%,transparent);background:color-mix(in srgb,var(--orange,#f26a1b) 7%,var(--card))}
+.cd-res.ok.t{border-color:color-mix(in srgb,var(--blue,#1d4ed8) 50%,transparent);background:color-mix(in srgb,var(--blue,#1d4ed8) 6%,var(--card))}
+.cd-res.no{background:var(--card)}
+.cd-kosong p{margin:0;font-size:13px;color:var(--mut);line-height:1.5}
+.cd-big{display:flex;gap:14px;align-items:center}
+.cd-d{flex:none;min-width:96px;height:72px;padding:0 10px;border-radius:16px;display:grid;place-items:center;font-size:34px;font-weight:900;letter-spacing:-1.5px;color:#fff;background:var(--orange,#f26a1b);font-variant-numeric:tabular-nums}
+.cd-res.t .cd-d{background:var(--blue,#1d4ed8);font-size:27px}
+.cd-res.no .cd-d{background:var(--line);color:var(--mut);font-size:30px}
+.cd-big small{display:block;font-size:12px;font-weight:700;color:var(--mut)}.cd-big b{display:block;font-size:17px;line-height:1.25;color:var(--title,var(--fg))}
+.cd-res.no .cd-big b{font-size:20px;letter-spacing:.5px}
+.cd-sku{margin:2px 0 0;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.cd-pr{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-top:10px}
+.cd-net{font-size:24px;letter-spacing:-.5px}.cd-pr s{color:var(--mut);font-size:14px}
+.cd-nor{flex-basis:100%;font-size:13px;color:var(--mut)}.cd-nor b{color:var(--fg)}
+.cd-tl{flex-basis:100%;display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:5px 0;border-top:1px dashed var(--line)}.cd-tl b{font-size:17px;font-variant-numeric:tabular-nums}
+.cd-pg{margin:8px 0 0;font-size:12.5px;color:var(--mut);line-height:1.45}.cd-pg b{color:var(--fg)}.cd-pg em{font-style:normal;color:var(--warn-fg);font-weight:700}
+.cd-also,.cd-alt{margin-top:8px;font-size:12.5px;padding:7px 10px;border-radius:10px;background:var(--warn-bg);color:var(--warn-fg);line-height:1.45}
+.cd-lh{margin:0 0 6px;font-size:13px;color:var(--mut)}.cd-lh b{color:var(--fg)}
+.cd-rows,.cd-hist{display:grid;gap:4px}
+.cd-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:7px 10px;font:inherit;color:inherit;cursor:pointer}
+.cd-row b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cd-row small{display:block;font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.cd-row em{font-style:normal;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.cd-mini{min-width:52px;text-align:center;padding:5px 6px;border-radius:9px;font-weight:900;font-size:13.5px;color:#fff;background:var(--orange,#f26a1b)}
+.cd-mini.t{background:var(--blue,#1d4ed8);font-size:12px}.cd-mini.no{background:var(--line);color:var(--mut)}
+.cd-row.no b{color:var(--mut)}
+.cd-cnt{margin:8px 0 0;font-size:12px;color:var(--mut);text-align:center}
+.cd-hh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+.cd-hh h4{font-size:15px}.cd-hh h4 small{font-weight:600;font-size:12px;color:var(--mut);margin-left:4px}
+.cd-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.cd-chips button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:700;color:var(--fg);cursor:pointer}
+.cd-chips button.on{background:var(--orange,#f26a1b);border-color:var(--orange,#f26a1b);color:#fff}.cd-chips button.no:not(.on){color:var(--mut)}
+.cd-chips small{font-weight:600;opacity:.8}
+.cd-acts{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.sc-res+.cd-cnt{margin-top:6px}
 </style>
-<script src="../shared/babc.js?v=4"></script><script src="../shared/kas.js?v=1"></script><script src="../shared/budget.js?v=1"></script><script src="../shared/promo.js?v=3"></script><script src="../shared/lembur.js?v=1"></script><script src="../shared/na.js?v=1"></script><script src="../shared/iklan.js?v=1"></script>
+<script src="../shared/babc.js?v=4"></script><script src="../shared/kas.js?v=1"></script><script src="../shared/budget.js?v=1"></script><script src="../shared/promo.js?v=4"></script><script src="../shared/lembur.js?v=1"></script><script src="../shared/na.js?v=1"></script><script src="../shared/iklan.js?v=1"></script>
 <script>
 /* ====== HOST MODUL BERSAMA (shared/*.js): pengaturan khusus Store Head Kit ====== */
 window.SHKV=new Proxy({},{get:(t,k)=>ST[k],set:(t,k,v)=>{ST[k]=v;return true},deleteProperty:(t,k)=>{delete ST[k];return true},has:(t,k)=>k in ST,ownKeys:()=>Reflect.ownKeys(ST),getOwnPropertyDescriptor:(t,k)=>{const d=Object.getOwnPropertyDescriptor(ST,k);if(d)d.configurable=true;return d}});
@@ -734,7 +782,7 @@ window.SHKHOST=(()=>{const KEY={kas:'bcapp_kas',bc:'bcapp_rep',bcNames:'bcapp_na
  setTimeout(tutup,min+2500);})();
 </script>
 <header class="app-top"><img src="icons/icon-192.png" alt=""><div><b>Store Head Kit</b><small id="appSub">Alat kerja harian Store Head</small></div><button type="button" class="app-inst" id="appInst" hidden aria-label="Instal aplikasi" title="Instal aplikasi">⬇</button><button type="button" id="appTh" aria-label="Ganti tema" title="Ganti tema">🌗</button></header>
-<nav class="app-tabs side" aria-label="Fitur"><div class="sd-brand"><img src="icons/icon-192.png" alt=""><b>Store Head Kit</b></div><div class="sd-scroll"><p class="sd-h">Harian</p><button type="button" data-tab="home"><span>Beranda</span></button><button type="button" data-tab="bc"><span>BA Blind Counting</span></button><button type="button" data-tab="kd"><span>Kepatuhan Display</span></button><p class="sd-h">Penjualan</p><button type="button" data-tab="sd"><span>Sales Harian</span></button><button type="button" data-tab="ra"><span>Performa RA</span></button><button type="button" data-tab="p5"><span>Produk Promo</span></button><button type="button" data-tab="na"><span>New Arrival</span></button><p class="sd-h">Keuangan</p><button type="button" data-tab="kas"><span>Rekap Kas</span></button><button type="button" data-tab="bg"><span>Rekap Budget</span></button><button type="button" data-tab="ik"><span>Bukti Iklan</span></button><button type="button" data-tab="lb"><span>Kalkulator Lembur</span></button></div><div class="sd-foot"><button type="button" data-kom="open" data-ic="kom"><span>Komunitas</span></button><button type="button" data-cad data-ic="cad"><span>Cadangkan data</span></button><button type="button" id="fbSide" data-ic="fb"><span>Kirim masukan</span></button></div></nav>
+<nav class="app-tabs side" aria-label="Fitur"><div class="sd-brand"><img src="icons/icon-192.png" alt=""><b>Store Head Kit</b></div><div class="sd-scroll"><p class="sd-h">Harian</p><button type="button" data-tab="home"><span>Beranda</span></button><button type="button" data-tab="bc"><span>BA Blind Counting</span></button><button type="button" data-tab="kd"><span>Kepatuhan Display</span></button><p class="sd-h">Penjualan</p><button type="button" data-tab="sd"><span>Sales Harian</span></button><button type="button" data-tab="ra"><span>Performa RA</span></button><button type="button" data-tab="cd"><span>Cek Diskon</span></button><button type="button" data-tab="p5"><span>Produk Promo</span></button><button type="button" data-tab="na"><span>New Arrival</span></button><p class="sd-h">Keuangan</p><button type="button" data-tab="kas"><span>Rekap Kas</span></button><button type="button" data-tab="bg"><span>Rekap Budget</span></button><button type="button" data-tab="ik"><span>Bukti Iklan</span></button><button type="button" data-tab="lb"><span>Kalkulator Lembur</span></button></div><div class="sd-foot"><button type="button" data-kom="open" data-ic="kom"><span>Komunitas</span></button><button type="button" data-cad data-ic="cad"><span>Cadangkan data</span></button><button type="button" id="fbSide" data-ic="fb"><span>Kirim masukan</span></button></div></nav>
 <main class="app-main">
   <div class="app-start" id="appStart" hidden><div><b>Mulai di sini: isi data toko</b><span>Nama toko, nama Store Head &amp; atasan yang tercetak di berita acara. Cukup sekali, tersimpan di perangkat ini.</span></div><button class="btn" type="button" id="appSet">⚙ Isi data toko</button></div>
   <div class="pane hm" data-pane="home" hidden><div id="homeBody"></div></div>
@@ -832,6 +880,12 @@ window.SHKHOST=(()=>{const KEY={kas:'bcapp_kas',bc:'bcapp_rep',bcNames:'bcapp_na
   <div id="scRes" aria-live="polite"></div>
  </div>
 </div>
+  <div class="pane" data-pane="cd" hidden>
+  <section class="rs" id="cd" aria-label="Cek diskon">
+    <div class="sh-head"><div><h3>Cek Diskon</h3><p id="cdSub">Scan atau ketik SKU / kode artikel untuk melihat diskonnya</p></div></div>
+    <div id="cdBody"></div>
+  </section>
+  </div>
   <div class="pane" data-pane="p5" hidden>
   <section class="rs" id="p5" aria-label="Produk promo">
     <div class="sh-head"><div><h3>Produk Promo</h3><p id="p5Sub">Produk promo yang ada di toko Anda</p></div><div class="ks-hbtn"><button class="btn ghost" type="button" data-scan>▣ Scan</button><button class="btn ghost" type="button" id="p5Up">⇪ Upload</button></div></div>
@@ -1916,6 +1970,192 @@ SHKMOD.na(SHKV,BIG,stSave,SHKHOST); /* NEW ARRIVAL (database new arrival dari ad
  BIG.ready.then(render);
  render();
 })();
+</script>
+<script>
+/* ====== CEK DISKON: scan / ketik SKU, kode artikel, atau nama untuk melihat diskonnya ======
+ * Untuk harian toko dan loading persiapan bazaar (pasang label promo) tanpa mencari di Excel.
+ * Data: database promo dari OFA Hub (bcapp_promo, sama dengan Produk Promo), disimpan di perangkat sehingga
+ * tetap jalan tanpa internet. Mode Toko reguler / Bazaar & FS memilih promo sesuai "berlaku untuk".
+ * Riwayat scan & jumlahnya disimpan di perangkat (bcapp_cd_hist). */
+(function(){
+ const box=document.getElementById('cd');if(!box)return;
+ const $id=i=>document.getElementById(i),SP=window.SHKPROMO;if(!SP)return;
+ const PK='bcapp_promo',HK='bcapp_cd_hist',MK='bcapp_cd_lok',SK='bcapp_cd_snd';
+ const nf=v=>Math.round(Number(v)||0).toLocaleString('id-ID'),rp=v=>'Rp'+nf(v);
+ const esc=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const cap=s=>String(s||'').toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase());
+ const part=nm=>{const p=String(nm||'').split(',').map(x=>x.trim());return {n:p[0]||'',c:p.length>=3?p[p.length-2].toUpperCase():'',z:p.length>=3?p[p.length-1]:''}};
+ const J=k=>{try{return JSON.parse(BIG.getItem(k)||'null')}catch(e){return null}};
+ const pc=d=>Math.round((Number(d)||0)*100)+'%';
+ const toast=t=>window.ofaToast&&ofaToast(t);
+ let mode='toko';try{mode=localStorage.getItem(MK)==='bazaar'?'bazaar':'toko'}catch(e){}
+ let snd=true;try{snd=localStorage.getItem(SK)!=='0'}catch(e){}
+ let IX=null,last=null,busy=false,err='',filt='',n=0;
+ let H=J(HK);if(!Array.isArray(H))H=[];
+
+ /* ---------- indeks promo per mode ---------- */
+ function idx(){
+  const s=BIG.getItem(PK)||'',sig=s.length+'|'+mode+'|'+SP.today();
+  if(IX&&IX.sig===sig)return IX;
+  const P=J(PK),now=SP.today(),PL=P?SP.list(P.meta):[],PM=new Map(PL.map(p=>[p.id,p])),other=mode==='toko'?'bazaar':'toko';
+  const inMode=p=>{const l=SP.lokasi(p);return l==='semua'||l===mode};
+  const by=new Map(),alt=new Map();
+  ((P&&P.rows)||[]).forEach(r=>{const p=PM.get(SP.pid(r));if(!p||SP.status(p,now)==='end')return;
+   const M=inMode(p)?by:SP.lokasi(p)===other?alt:null;if(!M)return;const k=String(r[0]);(M.get(k)||M.set(k,[]).get(k)).push({r,p})});
+  by.forEach(L=>L.sort((a,b)=>(SP.status(a.p,now)==='on'?0:1)-(SP.status(b.p,now)==='on'?0:1)));
+  return IX={sig,P,PL,PM,prog:PL.filter(p=>SP.status(p,now)!=='end'&&inMode(p)),by,alt,keys:[...by.keys()].sort(),now};
+ }
+ const kandidat=raw=>{const t=String(raw||'').trim().replace(/^'/,'').replace(/\s+/g,''),d=t.replace(/\D/g,''),c=[];const add=v=>{if(v&&!c.includes(v))c.push(v)};
+  if(d){add(d);if(d.length===13)add(d.slice(0,12));if(d.length===14)add(d.slice(1,13));if(d.length>=13&&d[0]==='0')add(d.slice(1,13));add(d.replace(/^0+/,''))}return c};
+ // satu baris promo → info tampilan
+ function info(m){const I=SP.info(m.r,m.p),pp=part(m.r[1]);
+  return {sku:String(m.r[0]),nama:m.r[1],n:pp.n,c:pp.c,z:pp.z,d:I.d,net:I.net,normal:I.normal,tier:I.tier,rem:m.r[4]||'',p:m.p,soon:SP.status(m.p,IX.now)==='soon',
+   lbl:I.tier?I.tier.map(t=>Math.round(t.d*100)).join('/')+'%':pc(I.d),grp:I.tier?'Beli '+I.tier.map(t=>t.q+' '+Math.round(t.d*100)+'%').join(' / '):'Disc '+pc(I.d)}}
+ function cari(raw){
+  const X=idx(),t=String(raw||'').trim();if(!t)return null;
+  const C=kandidat(t),d=t.replace(/\D/g,'');
+  if(/^[\d\s'-]+$/.test(t)){
+   const k=C.find(x=>X.by.has(x));
+   if(k)return {type:'sku',q:t,sku:k,list:X.by.get(k).map(info)};
+   const a=C.find(x=>X.alt.has(x));
+   if(d.length>=10)return {type:'none',q:t,sku:C[1]&&C[1].length===12?C[1]:C[0],alt:a?X.alt.get(a).map(m=>({lbl:info(m).lbl,p:m.p})):null,art:artList(X,(C[1]&&C[1].length===12?C[1]:C[0]).slice(0,9),true)};
+   if(d.length>=6){const L=artList(X,d);return L.length?{type:'art',q:t,code:d,list:L}:{type:'none',q:t,sku:d,alt:null,art:[]}}
+   return {type:'pendek',q:t};
+  }
+  if(t.replace(/[^a-z]/gi,'').length<3)return {type:'pendek',q:t};
+  const W=t.toUpperCase().split(/\s+/).filter(Boolean),L=[];
+  for(const k of X.keys){const m=X.by.get(k)[0],nm=String(m.r[1]).toUpperCase();if(W.every(w=>nm.includes(w))){L.push(info(m));if(L.length>=60)break}}
+  return L.length?{type:'cari',q:t,list:L}:{type:'none',q:t,sku:'',alt:null,art:[],nama:true};
+ }
+ function artList(X,pre,sedikit){
+  if(!pre||pre.length<6)return [];const L=[];
+  // keys terurut: cari posisi awal lalu ambil yang berawalan sama
+  let lo=0,hi=X.keys.length;while(lo<hi){const mid=(lo+hi)>>1;if(X.keys[mid]<pre)lo=mid+1;else hi=mid}
+  for(let i=lo;i<X.keys.length&&X.keys[i].startsWith(pre);i++){L.push(info(X.by.get(X.keys[i])[0]));if(L.length>=(sedikit?12:120))break}
+  return L;
+ }
+
+ /* ---------- bunyi & getar: promo = dua nada tinggi, tidak promo = satu nada rendah ---------- */
+ let AC=null;
+ function bunyi(ok){
+  try{navigator.vibrate&&navigator.vibrate(ok?[40,40,40]:180)}catch(e){}
+  if(!snd)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t0=AC.currentTime;
+   (ok?[[1320,0],[1760,.12]]:[[220,0]]).forEach(([f,o])=>{const g=AC.createGain(),os=AC.createOscillator();os.type=ok?'sine':'square';os.frequency.value=f;g.gain.setValueAtTime(.0001,t0+o);g.gain.exponentialRampToValueAtTime(ok?.25:.12,t0+o+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+o+(ok?.1:.32));os.connect(g);g.connect(AC.destination);os.start(t0+o);os.stop(t0+o+(ok?.11:.34))})}catch(e){}
+ }
+
+ /* ---------- riwayat ---------- */
+ const simpanH=()=>{try{BIG.setItem(HK,JSON.stringify(H.slice(0,500)))}catch(e){}};
+ function catat(R){
+  if(!R||(R.type!=='sku'&&R.type!=='none')||!(R.sku||'').length)return;
+  const i=R.type==='sku'?R.list[0]:null,k=R.sku,o=H.find(x=>x.k===k&&x.m===mode);
+  const rec={k,m:mode,n:i?i.nama:(o&&o.n)||'',lbl:i?i.lbl:'',grp:i?i.grp:'Tidak diskon',net:i?i.net:0,normal:i?i.normal:0,tier:i&&i.tier?i.tier.map(t=>[t.q,t.d,t.price]):null,
+   pj:i?i.p.judul:'',per:i?SP.periode(i.p):'',rem:i?i.rem:'',qty:(o?o.qty:0)+1,at:Date.now()};
+  H=[rec].concat(H.filter(x=>x!==o));simpanH();n++;
+ }
+
+ /* ---------- tampilan hasil ---------- */
+ function hargaHtml(i){
+  if(i.tier)return `<div class="cd-pr">${i.normal?`<span class="cd-nor">Harga normal <b>${rp(i.normal)}</b></span>`:''}${i.tier.map(t=>`<span class="cd-tl">Beli ${t.q}${t.q>1?' · '+(t.q===2?'kedua':'semua')+' barang':''} disc ${Math.round(t.d*100)}%<b>${t.price?rp(t.price)+(t.q>1?'/pcs':''):''}</b></span>`).join('')}</div>`;
+  return `<div class="cd-pr">${i.net?`<b class="cd-net">${rp(i.net)}</b>`:''}${i.normal?`<s>${rp(i.normal)}</s>`:''}</div>`;
+ }
+ const progHtml=i=>`<p class="cd-pg"><b>${esc(i.p.judul)}</b>${SP.periode(i.p)?' · berlaku '+esc(SP.periode(i.p)):''}${i.soon?' · <em>belum mulai</em>':''}${i.rem?' · '+esc(i.rem):''}</p>`;
+ const rowHtml=i=>`<button type="button" class="cd-row" data-cdk="${esc(i.sku)}"><span class="cd-mini${i.tier?' t':''}">${esc(i.lbl)}</span><span><b>${esc(cap(i.n))}</b><small>${esc(i.sku)}${i.c?' · '+esc(i.c):''}${i.z?' · '+esc(i.z):''}</small></span><em>${i.tier?(i.tier[0].price?rp(i.tier[0].price):''):i.net?rp(i.net):''}</em></button>`;
+ function resHtml(R,kamera){
+  if(!R)return '';
+  if(R.type==='pendek')return `<div class="cd-res cd-kosong"><p>Ketik minimal 6 angka kode artikel / 12 angka SKU, atau 3 huruf nama produk.</p></div>`;
+  if(R.type==='sku'){const i=R.list[0];
+   return `<div class="cd-res ok${i.tier?' t':''}"><div class="cd-big"><span class="cd-d">${esc(i.lbl)}</span><div><small>${i.tier?'Promo bertingkat':'Diskon'}${i.soon?' · mulai '+esc(SP.tgl(i.p.mulai)):''}</small><b>${esc(cap(i.n))}</b><p class="cd-sku">${esc(i.sku)}${i.c?' · '+esc(i.c):''}${i.z?' · '+esc(i.z):''}</p></div></div>
+    ${hargaHtml(i)}${progHtml(i)}${R.list.slice(1).map(j=>`<div class="cd-also">Juga di: <b>${esc(j.p.judul)}</b> · ${esc(j.lbl)}</div>`).join('')}</div>`}
+  if(R.type==='art'||R.type==='cari'){const L=R.list;
+   return `<div class="cd-res"><p class="cd-lh">${R.type==='art'?`Kode artikel <b>${esc(R.code)}</b>`:`Nama mengandung “${esc(R.q)}”`} · ${nf(L.length)}${L.length>=60&&R.type==='cari'?'+':''} SKU promo</p><div class="cd-rows">${L.map(rowHtml).join('')}</div><p class="hint" style="margin:6px 0 0">Ketuk salah satu untuk melihat detail &amp; mencatatnya.</p></div>`}
+  // tidak ditemukan
+  const lain=mode==='toko'?'Bazaar & FS':'Toko reguler';
+  return `<div class="cd-res no"><div class="cd-big"><span class="cd-d">✕</span><div><small>${R.nama?'Nama tidak ditemukan':'Tidak ada di daftar promo'}</small><b>TIDAK DISKON</b><p class="cd-sku">${esc(R.sku||R.q)} · daftar ${esc(SP.LOK[mode]||mode)}</p></div></div>
+   ${R.alt?`<p class="cd-alt">Ada di daftar <b>${esc(lain)}</b>: ${R.alt.map(a=>esc(a.lbl)+' ('+esc(a.p.judul)+')').join(', ')}. Ganti mode di atas bila sedang menyiapkan ${mode==='toko'?'bazaar':'toko'}.</p>`:''}
+   ${R.art&&R.art.length?`<p class="cd-lh" style="margin-top:8px">Ukuran/warna lain dari artikel ini yang promo:</p><div class="cd-rows">${R.art.map(rowHtml).join('')}</div>`:''}</div>`;
+ }
+ function cek(raw,kamera,lihat){
+  const R=cari(raw);last=R;
+  if(R&&(R.type==='sku'||R.type==='none')&&!lihat){catat(R);bunyi(R.type==='sku')}
+  if(!kamera)render();
+  return resHtml(R,kamera)+(kamera&&H.length?`<p class="cd-cnt">${nf(H.filter(x=>x.m===mode).reduce((a,x)=>a+x.qty,0))} scan tercatat · ${esc(SP.LOK[mode])}</p>`:'');
+ }
+
+ /* ---------- sinkron database promo (sama dengan Produk Promo) ---------- */
+ async function sync(force){
+  if(busy||!window.shkApi)return;const P=J(PK);
+  if(!force&&P&&Date.now()-(P.cek||0)<10*60e3)return;
+  busy=true;err='';render();
+  try{
+   const r=await shkApi('bcAppPromo',{id:shkDev(),ver:P&&P.meta&&P.meta.ver||''});let Q=P;
+   if(r&&r.blokir)err='Akses perangkat ini dinonaktifkan.';
+   else if(r&&r.daftar===false)err='Perangkat belum tercatat di server. Buka ulang aplikasi sebentar lagi.';
+   else if(r&&r.meta===null)Q={meta:null,rows:[],cek:Date.now()};
+   else if(r&&r.same&&P){Q=Object.assign({},P,{cek:Date.now(),meta:r.meta})}
+   else if(r&&r.rows)Q={meta:r.meta,rows:r.rows,cek:Date.now()};
+   if(Q)try{BIG.setItem(PK,JSON.stringify(Q))}catch(e){}IX=null;
+  }catch(e){err=/tidak dikenal/i.test(e.message||'')?'Database promo belum disiapkan.':e.net?(J(PK)?'':'Tidak tersambung. Butuh internet untuk mengunduh database promo pertama kali.'):e.message}
+  finally{busy=false;render()}
+ }
+
+ /* ---------- unduh Excel riwayat ---------- */
+ function loadXlsx(){if(window.XLSX)return Promise.resolve();return new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error('Pembuat Excel gagal dimuat. Periksa koneksi internet.'));document.head.appendChild(s)})}
+ async function excel(btn){
+  const L=H.filter(x=>x.m===mode&&(!filt||x.grp===filt));if(!L.length)return toast('Belum ada riwayat scan');
+  btn.disabled=true;
+  try{await loadXlsx();
+   const A=[['CEK DISKON · '+(SP.LOK[mode]||mode).toUpperCase()],['Diunduh '+new Date().toLocaleString('id-ID')],[],['No','SKU','Nama produk','Diskon','Harga normal','Harga promo','Harga beli 2 /pcs','Promo','Periode','Remark','Jumlah scan','Scan terakhir']];
+   const rd=v=>v?Math.round(Number(v)):'';L.forEach((x,i)=>A.push([i+1,x.k,x.n||'',x.grp,rd(x.normal),rd(x.tier?(x.tier[0]&&x.tier[0][2]):x.net),rd(x.tier&&x.tier[1]?x.tier[1][2]:0),x.pj||'',x.per||'',x.rem||'',x.qty,new Date(x.at).toLocaleString('id-ID')]));
+   const ws=XLSX.utils.aoa_to_sheet(A);ws['!cols']=[{wch:5},{wch:15},{wch:42},{wch:18},{wch:13},{wch:13},{wch:15},{wch:28},{wch:20},{wch:12},{wch:11},{wch:19}];
+   const R2=[['Ringkasan per diskon'],[],['Diskon','SKU','Jumlah scan']];const G={};L.forEach(x=>{const g=G[x.grp]||(G[x.grp]={s:0,q:0});g.s++;g.q+=x.qty});Object.keys(G).sort().forEach(k=>R2.push([k,G[k].s,G[k].q]));
+   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Riwayat');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(R2),'Ringkasan');
+   const nm='Cek Diskon '+(mode==='bazaar'?'Bazaar':'Toko')+' '+new Date().toLocaleDateString('id-ID').replace(/\//g,'-')+'.xlsx';XLSX.writeFile(wb,nm);toast('Diunduh: '+nm);
+  }catch(e){toast(e.message||String(e))}finally{btn.disabled=false}
+ }
+
+ /* ---------- halaman ---------- */
+ function render(){
+  const el=$id('cdBody');if(!el)return;
+  const X=idx(),P=X.P,M=H.filter(x=>x.m===mode),G={};M.forEach(x=>{G[x.grp]=(G[x.grp]||0)+x.qty});
+  const tot=M.reduce((a,x)=>a+x.qty,0),F=M.filter(x=>!filt||x.grp===filt);
+  $id('cdSub').textContent=P&&P.meta?nf(X.by.size)+' SKU promo · '+(SP.LOK[mode]||mode):'Scan atau ketik SKU / kode artikel untuk melihat diskonnya';
+  const progs=X.prog.length?X.prog.map(p=>`<span class="cd-pp"><b>${esc(p.judul)}</b> ${SP.status(p,X.now)==='soon'?'<em>mulai '+esc(SP.tgl(p.mulai))+'</em>':'<em class="ok">berlaku</em>'}<small>${SP.periode(p)?esc(SP.periode(p))+' · ':''}${nf(p.rows)} SKU${p.jenis==='tier'?' · '+esc(SP.mekanisme(p)):''}</small></span>`).join(''):`<span class="cd-pp"><small>${P&&P.meta?'Belum ada promo untuk '+esc(SP.LOK[mode])+'.':busy?'Mengunduh database promo…':'Database promo belum ada di perangkat ini.'}</small></span>`;
+  el.innerHTML=`<div class="cd-mode" role="radiogroup" aria-label="Daftar promo"><button type="button" role="radio" aria-checked="${mode==='toko'}" data-cdm="toko" class="${mode==='toko'?'on':''}">Toko reguler</button><button type="button" role="radio" aria-checked="${mode==='bazaar'}" data-cdm="bazaar" class="${mode==='bazaar'?'on':''}">Bazaar &amp; FS</button></div>
+   <div class="cd-progs">${progs}<p class="cd-db">${P&&P.cek?'Database diperbarui '+esc(new Date(P.cek).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):''} <button type="button" class="bg-lnk" data-cd="sync">${busy?'Memeriksa…':'Perbarui'}</button></p>${err?`<p class="cd-err">${esc(err)}</p>`:''}</div>
+   <form class="cd-form" id="cdForm" autocomplete="off"><input class="in" id="cdIn" placeholder="Scan / ketik SKU, kode artikel, atau nama" aria-label="SKU, kode artikel, atau nama produk" enterkeyhint="search"><button class="btn" type="submit">Cek</button><button class="btn cd-cam" type="button" data-cd="cam" aria-label="Scan dengan kamera">▣</button></form>
+   <div id="cdRes" aria-live="polite">${last?resHtml(last):`<div class="cd-res cd-kosong"><p>Scan barcode label harga dengan kamera (▣), pakai alat scanner barcode, atau ketik kode. Hasil diskon langsung muncul; promo berbunyi dua kali, tidak promo berbunyi sekali.</p></div>`}</div>
+   <div class="cd-hh"><h4>Riwayat scan <small>${nf(M.length)} SKU · ${nf(tot)} scan</small></h4><div><button type="button" class="bg-lnk" data-cd="snd" aria-pressed="${snd}">${snd?'🔊 Bunyi':'🔇 Tanpa bunyi'}</button></div></div>
+   ${M.length?`<div class="cd-chips"><button type="button" data-cdf="" class="${!filt?'on':''}">Semua <small>${nf(tot)}</small></button>${Object.keys(G).sort((a,b)=>(a==='Tidak diskon')-(b==='Tidak diskon')||b.localeCompare(a)).map(g=>`<button type="button" data-cdf="${esc(g)}" class="${filt===g?'on':''}${g==='Tidak diskon'?' no':''}">${esc(g)} <small>${nf(G[g])}</small></button>`).join('')}</div>
+    <div class="cd-hist">${F.slice(0,200).map(x=>`<button type="button" class="cd-row${x.lbl?'':' no'}" data-cdk="${esc(x.k)}" data-cdv="1"><span class="cd-mini${x.tier?' t':''}${x.lbl?'':' no'}">${esc(x.lbl||'✕')}</span><span><b>${esc(cap(part(x.n).n)||x.k)}</b><small>${esc(x.k)}${part(x.n).c?' · '+esc(part(x.n).c):''}${part(x.n).z?' · '+esc(part(x.n).z):''}</small></span><em>×${nf(x.qty)}</em></button>`).join('')}</div>
+    <div class="cd-acts"><button type="button" class="btn ghost" data-cd="xl">⬇ Unduh Excel</button><button type="button" class="bcu-lnk cd-del" data-cd="clr">Hapus riwayat ${esc(mode==='bazaar'?'bazaar':'toko')}</button></div>`
+   :'<p class="hint">Setiap kode yang dicek tercatat di sini beserta jumlah scan-nya, dikelompokkan per diskon. Cocok untuk loading bazaar: scan semua barang, lalu lihat berapa pcs per diskon dan unduh Excel-nya.</p>'}`;
+ }
+ function cekManual(v){const t=String(v||'').trim();if(!t)return;const h=cek(t,false);$id('cdRes').innerHTML=h;const i=$id('cdIn');if(i){i.value=last&&(last.type==='art'||last.type==='cari'||last.type==='pendek')?t:'';i.focus()}}
+ box.addEventListener('submit',e=>{if(e.target.id!=='cdForm')return;e.preventDefault();cekManual($id('cdIn').value)});
+ box.addEventListener('click',e=>{
+  const t=e.target.closest('[data-cd],[data-cdm],[data-cdf],[data-cdk]');if(!t)return;
+  if(t.dataset.cdm){if(mode!==t.dataset.cdm){mode=t.dataset.cdm;try{localStorage.setItem(MK,mode)}catch(x){}IX=null;last=null;filt='';render()}return}
+  if(t.dataset.cdf!=null){filt=t.dataset.cdf;return render()}
+  if(t.dataset.cdk){const h=cek(t.dataset.cdk,false,t.dataset.cdv==='1');$id('cdRes').innerHTML=h;$id('cdRes').scrollIntoView({block:'nearest',behavior:'smooth'});return}
+  const a=t.dataset.cd;
+  if(a==='sync')return sync(true);
+  if(a==='snd'){snd=!snd;try{localStorage.setItem(SK,snd?'1':'0')}catch(x){}return render()}
+  if(a==='xl')return excel(t);
+  if(a==='clr'){if(t.dataset.ok!=='1'){t.dataset.ok='1';t.textContent='Yakin? Ketuk lagi';return}H=H.filter(x=>x.m!==mode);simpanH();filt='';last=null;toast('Riwayat dihapus');return render()}
+  if(a==='cam'){
+   if(!window.shkScanWith)return toast('Kamera tidak tersedia');n=0;
+   shkScanWith({title:'Cek Diskon · '+(mode==='bazaar'?'Bazaar & FS':'Toko'),
+    intro:()=>`<div class="cd-res cd-kosong"><p>Arahkan kamera ke barcode label harga. Setiap barcode langsung dicek dan dicatat; kamera tetap terbuka untuk barang berikutnya.</p></div>`,
+    cek:(raw,kam)=>cek(raw,true),
+    done:()=>{if(n&&window.bcLog)bcLog('scan','Cek Diskon',n+' kode dicek ('+(mode==='bazaar'?'bazaar':'toko')+')');n=0;render();const i=$id('cdIn');if(i)i.focus()}});
+  }
+ });
+ document.addEventListener('shk:tab',e=>{if(e.detail==='cd'){IX=null;render();sync(false);setTimeout(()=>{const i=$id('cdIn');if(i&&matchMedia('(pointer:fine)').matches)i.focus()},50)}});
+ addEventListener('beforeunload',()=>{if(n&&window.bcLog)try{bcLog('scan','Cek Diskon',n+' kode dicek')}catch(e){}});
+ BIG.ready.then(()=>{H=J(HK)||[];if(!Array.isArray(H))H=[];render()});
+ render();
+})();
 
 </script>
 <script>
@@ -1931,6 +2171,7 @@ document.getElementById('appSet').onclick=()=>document.getElementById('bcCfg').c
   p5:'<path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.6 6.6a1.5 1.5 0 0 1-2.1 0z"/><path d="m9.5 14.5 5-5"/><circle cx="9.7" cy="9.7" r=".6"/><circle cx="14.3" cy="14.3" r=".6"/>',
   na:'<path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="M4 8.5 12 13l8-4.5M12 13v7"/><path d="M18.5 2.5v3M17 4h3"/>',
   lb:'<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2"/><path d="M9.5 2.5h5"/>',
+  cd:'<path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M15.5 8.5l-7 7"/><circle cx="9" cy="9" r="1.6"/><circle cx="15" cy="15" r="1.6"/>',
   sd:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 17v-3M12 17v-5M16 17v-2"/>',
   ra:'<circle cx="8" cy="7.5" r="2.6"/><path d="M3.5 16.5c.6-2.6 2.3-4 4.5-4s3.9 1.4 4.5 4"/><path d="M14.5 20V14M18 20V10M21.5 20V6"/>',
   fb:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>'};
@@ -1941,6 +2182,7 @@ document.getElementById('appSet').onclick=()=>document.getElementById('bcCfg').c
   {k:'bc',n:'BA Blind Counting',d:'Berita acara selisih stock bulanan, siap tanda tangan'},
   {k:'kd',n:'Kepatuhan Display',d:'Artikel yang masih di gudang dan belum dipajang'},
   {k:'kas',n:'Rekap Kas',d:'Laporan pengeluaran kas bulanan dari file export'},
+  {k:'cd',n:'Cek Diskon',d:'Scan atau ketik SKU untuk tahu diskonnya, untuk toko & loading bazaar'},
   {k:'sd',n:'Sales Harian',d:'Report sales per hari dari DSR, siap kirim ke WhatsApp'},
   {k:'ra',n:'Performa RA',d:'Sales, transaksi, UPT & member EAC per RA dari file DSR'},
   {k:'bg',n:'Rekap Budget',d:'Pengajuan dan realisasi budget kas regional'},
@@ -1948,7 +2190,7 @@ document.getElementById('appSet').onclick=()=>document.getElementById('bcCfg').c
   {k:'p5',n:'Produk Promo',d:'Produk diskon yang ada di stok toko Anda'},
   {k:'na',n:'New Arrival',d:'Produk baru yang sudah ada di toko Anda'},
   {k:'lb',n:'Kalkulator Lembur',d:'Upah lembur karyawan sesuai PP 35/2021'}];
- const NAMA=Object.fromEntries(TOOLS.map(t=>[t.k,t.n])),MORE=['sd','ra','bg','ik','p5','na','lb'];
+ const NAMA=Object.fromEntries(TOOLS.map(t=>[t.k,t.n])),MORE=['cd','sd','ra','bg','ik','p5','na','lb'];
  const tabsEl=()=>[...document.querySelectorAll('[data-tab]')];
  const esc=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const lalu=ts=>{if(!ts)return '';const m=Math.round((Date.now()-ts)/6e4);if(m<2)return 'baru saja';if(m<60)return m+' menit lalu';const h=Math.round(m/60);if(h<24)return h+' jam lalu';const d=Math.round(h/24);return d===1?'kemarin':d+' hari lalu'};
@@ -1966,7 +2208,7 @@ document.getElementById('appSet').onclick=()=>document.getElementById('bcCfg').c
   if(scroll)scrollTo({top:0})}
  function tile(t,i){const o=(ST.open||{})[t.k];
   return '<button type="button" class="hm-t" data-go="'+t.k+'" style="--i:'+i+'"><span class="hm-ic">'+svg(t.k)+'</span><b>'+esc(t.n)+'</b><small>'+esc(t.d)+'</small><em class="'+(o?'on':'')+'">'+(o?'Dibuka '+lalu(o):'Belum pernah dibuka')+'</em></button>'}
- const WN='2026-12-08b';
+ const WN='2026-12-08c';
  function home(){const el=$('homeBody');if(!el)return;const r=ST.reg||{},now=new Date(),h=now.getHours();
   const sapa=h<11?'Selamat pagi':h<15?'Selamat siang':h<18?'Selamat sore':'Selamat malam';
   const nm=String(r.nama||'').trim().split(/\s+/)[0]||'';const nmT=nm?nm.charAt(0).toUpperCase()+nm.slice(1).toLowerCase():'';
@@ -1980,7 +2222,7 @@ document.getElementById('appSet').onclick=()=>document.getElementById('bcCfg').c
    (lt?'<button type="button" class="hm-cont" data-go="'+lt+'"><span class="hm-ic">'+svg(lt)+'</span><span><small>Terakhir dibuka '+lalu((ST.open||{})[lt])+'</small><b>'+esc(NAMA[lt])+'</b></span><i>Lanjutkan</i></button>':
     '<button type="button" class="hm-cont" data-go="bc"><span class="hm-ic">'+svg('bc')+'</span><span><small>Mulai dari sini</small><b>BA Blind Counting</b></span><i>Buka</i></button>')+
    '</section>'+
-   (seen!==WN?'<div class="hm-new"><div><b>Yang baru di Store Head Kit</b><ul><li><b>Produk Promo</b> kini menampilkan beberapa promo sekaligus, lengkap dengan periode berlaku dan keterangannya, termasuk promo bertingkat (harga beli 1 dan beli 2 per pcs). Scan barcode ikut menampilkannya.</li><li><b>Sales Harian</b> (menu Penjualan / Lainnya): report sales per hari dari file DSR, lengkap dengan target harian, traffic per jam, CR, basket size dan top RA, siap disalin ke WhatsApp atau diunduh Excel.</li><li><b>Cadangkan &amp; pulihkan data</b> (menu Lainnya atau bawah halaman): simpan semua data ke satu file di HP atau Google Drive sendiri, lalu pulihkan di HP baru.</li><li><b>Target RA</b> di Performa RA: atur target bulanan Sales RA, Endless Aisle, dan Voucher untuk toko dan tiap RA, lalu pantau capaian dan kebutuhan per hari.</li><li><b>Bukti Iklan &amp; Paid Promote</b> (menu Lainnya): catat pembayaran iklan Meta/TikTok dan paid promote lokal, lampirkan bukti, lalu cetak bukti A4, BAST GPU-FRM-12 dan rekap realisasi budget atau Excel.</li></ul></div><button type="button" data-wn aria-label="Tutup info">×</button></div>':'')+
+   (seen!==WN?'<div class="hm-new"><div><b>Yang baru di Store Head Kit</b><ul><li><b>Cek Diskon</b>: scan barcode atau ketik SKU / kode artikel untuk langsung tahu diskonnya, tanpa mencari di Excel. Ada mode <b>Toko reguler</b> dan <b>Bazaar &amp; FS</b> untuk loading persiapan bazaar, lengkap dengan riwayat dan jumlah scan per diskon.</li><li><b>Produk Promo</b> kini menampilkan beberapa promo sekaligus, lengkap dengan periode berlaku dan keterangannya, termasuk promo bertingkat (harga beli 1 dan beli 2 per pcs). Scan barcode ikut menampilkannya.</li><li><b>Sales Harian</b> (menu Penjualan / Lainnya): report sales per hari dari file DSR, lengkap dengan target harian, traffic per jam, CR, basket size dan top RA, siap disalin ke WhatsApp atau diunduh Excel.</li><li><b>Cadangkan &amp; pulihkan data</b> (menu Lainnya atau bawah halaman): simpan semua data ke satu file di HP atau Google Drive sendiri, lalu pulihkan di HP baru.</li><li><b>Target RA</b> di Performa RA: atur target bulanan Sales RA, Endless Aisle, dan Voucher untuk toko dan tiap RA, lalu pantau capaian dan kebutuhan per hari.</li><li><b>Bukti Iklan &amp; Paid Promote</b> (menu Lainnya): catat pembayaran iklan Meta/TikTok dan paid promote lokal, lampirkan bukti, lalu cetak bukti A4, BAST GPU-FRM-12 dan rekap realisasi budget atau Excel.</li></ul></div><button type="button" data-wn aria-label="Tutup info">×</button></div>':'')+
    '<h2 class="hm-h">Alat kerja</h2><div class="hm-grid'+(first?' hm-in':'')+'">'+TOOLS.map((t,i)=>tile(t,i)).join('').replace(neverUsed?'class="hm-t" data-go="bc"':'\u0000','class="hm-t first" data-go="bc"')+'</div>'+
    '<button type="button" class="hm-fb" id="fbHome"><span class="hm-ic">'+svg('fb')+'</span><span><b>Ada saran atau kendala?</b>Kirim masukan, dibaca langsung oleh pembuat aplikasi.</span></button>';
   const sub=$('appSub');if(sub)sub.textContent=r.toko?r.toko+' · '+r.site:'Alat kerja harian Store Head'}
@@ -2029,7 +2271,7 @@ appStart();
   if(cache&&cache.sig===sig)return cache;
   const P=J('bcapp_promo'),N=J('bcapp_na'),I=J('bcapp_inv');
   const pm=new Map(),nm=new Map(),im=new Map(),pg=new Map(),ng=new Map();
-  const SPx=window.SHKPROMO,PL=SPx&&P?SPx.list(P.meta):[],PM=new Map(PL.map(p=>[p.id,p])),now=SPx?SPx.today():'',rk=r=>{const p=PM.get(SPx.pid(r));return !p?(SPx?9:0):SPx.status(p,now)==='on'?0:SPx.status(p,now)==='soon'?1:9};
+  const SPx=window.SHKPROMO,PL=SPx&&P?SPx.list(P.meta).filter(p=>SPx.lokasi(p)!=='bazaar'):[],PM=new Map(PL.map(p=>[p.id,p])),now=SPx?SPx.today():'',rk=r=>{const p=PM.get(SPx.pid(r));return !p?(SPx?9:0):SPx.status(p,now)==='on'?0:SPx.status(p,now)==='soon'?1:9};
   ((P&&P.rows)||[]).forEach(r=>{if(SPx&&rk(r)===9)return;const k=String(r[0]),o=pm.get(k);if(!o||rk(r)<rk(o))pm.set(k,r);const g=k.slice(0,9)+'|'+warna(r[1]),og=pg.get(g);if(!og||rk(r)<rk(og))pg.set(g,r)});
   ((N&&N.rows)||[]).forEach(r=>{const k=String(r[0]);nm.set(k,r);const g=k.slice(0,9)+'|'+warna(r[1]);if(!ng.has(g))ng.set(g,r)});
   const items=((I&&I.items)||[]).map(io);items.forEach(o=>{const k=String(o.k);if(!im.has(k))im.set(k,[]);im.get(k).push(o)});
@@ -2093,6 +2335,7 @@ appStart();
  }
  function cek(raw,dariKamera){
   const t=String(raw||'').trim();if(!t)return;
+  if(ext){$i('scRes').innerHTML=ext.cek(t,!!dariKamera);if(dariKamera){$i('scIn').value='';ov.classList.add('hit');setTimeout(()=>ov.classList.remove('hit'),500)}else{$i('scIn').select()}return}
   const R=cari(t);show(R);n++;
   const k=R.sku||R.code;hist=[{k,t:R.none?k:(cap(R.nama).split(',')[0]||k).slice(0,22)+(R.z?' '+R.z:'')}].concat(hist.filter(h=>h.k!==k)).slice(0,8);
   if(dariKamera){$i('scIn').value=k;ov.classList.add('hit');setTimeout(()=>ov.classList.remove('hit'),500);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
@@ -2147,18 +2390,21 @@ appStart();
   else msg('Barcode tidak terbaca di foto. Foto lebih dekat & terang, atau ketik kodenya.');
  }
  /* ---------- buka / tutup ---------- */
- let back=null;
- function buka(){
+ let back=null,ext=null;
+ function buka(o){
+  ext=o&&o.cek?o:null;$i('scT').textContent=ext?ext.title:'Scan barcode';$i('scIn').placeholder=ext?'Atau ketik SKU / kode artikel':'Atau ketik kode SKU / barcode';
   back=document.activeElement;ov.hidden=false;document.body.style.overflow='hidden';cache=null;
+  if(ext){$i('scRes').innerHTML=ext.intro();start();return}
   $i('scRes').innerHTML='<div class="sc-res"><h4>Siap scan</h4><p class="sc-info" style="margin-top:4px">Scan barcode di label harga untuk melihat status promo, new arrival, harga dan stok toko.</p>'+sumber()+'</div>'+histHtml();
   start();
  }
  async function tutup(){
   ov.hidden=true;document.body.style.overflow='';await stop();
-  if(n&&window.bcLog)bcLog('scan','',n+' barcode dicek');n=0;
+  if(n&&window.bcLog&&!ext)bcLog('scan','',n+' barcode dicek');n=0;
+  const e2=ext;ext=null;if(e2&&e2.done)try{e2.done()}catch(x){}
   if(back&&back.focus)try{back.focus()}catch(e){}
  }
- window.shkScan=buka;
+ window.shkScan=()=>buka();window.shkScanWith=o=>buka(o);
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-scan]');if(b){e.preventDefault();buka()}});
  $i('scX').onclick=tutup;
  ov.addEventListener('click',e=>{if(e.target===ov)tutup();const h=e.target.closest&&e.target.closest('[data-sch]');if(h)cek(h.dataset.sch)});

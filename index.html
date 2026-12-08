@@ -2306,7 +2306,7 @@ p.rq-err{margin:10px 0 0;font-size:13px}p.rq-err:empty{display:none}
 .aa-cat em{grid-column:1/-1;font-style:normal;font-size:11.5px;color:var(--mut)}
 @media(max-width:560px){.aa-cat{grid-template-columns:1fr}.aa-bars>div{grid-template-columns:104px minmax(0,1fr) 44px}}
 </style>
-<script src="shared/babc.js?v=4"></script><script src="shared/kas.js?v=1"></script><script src="shared/budget.js?v=1"></script><script src="shared/promo.js?v=3"></script><script src="shared/lembur.js?v=1"></script><script src="shared/na.js?v=1"></script><script src="shared/iklan.js?v=1"></script>
+<script src="shared/babc.js?v=4"></script><script src="shared/kas.js?v=1"></script><script src="shared/budget.js?v=1"></script><script src="shared/promo.js?v=4"></script><script src="shared/lembur.js?v=1"></script><script src="shared/na.js?v=1"></script><script src="shared/iklan.js?v=1"></script>
 <script>
 /* ====== HOST MODUL BERSAMA (shared/*.js): pengaturan khusus OFA Hub ====== */
 window.SHKHOST=(()=>{const KEY={kas:'ofa_kas',bc:'ofa_bc',bcNames:'ofa_bc_names',iklan:'ofa_iklan',iklanDb:'ofa_iklan'};
@@ -8595,13 +8595,16 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
  // v10.8: database promo bisa berisi beberapa promo (diskon per SKU atau bertingkat), masing-masing dengan periode & keterangan
  const prList=m=>!m?[]:Array.isArray(m.list)?m.list:[{id:'p0',judul:m.judul||'Promo',jenis:'disc',tier:[],mulai:m.mulai||'',selesai:m.selesai||'',ket:'',rows:m.rows||0,file:m.file||'',at:m.at||''}];
  const prJenis=p=>p.jenis==='tier'?'Bertingkat · '+(p.tier||[]).map(t=>'beli '+t[0]+(t[0]>1?' (semua barang)':'')+' disc '+Math.round(t[1]*100)+'%').join(', '):'Diskon per SKU';
+ const LOKL={semua:'Semua toko & bazaar',toko:'Toko reguler',bazaar:'Bazaar & FS'};
+ const prLok=p=>['semua','toko','bazaar'].includes(p.lokasi)?p.lokasi:(t=>/all\s*store|semua\s*toko/.test(t)?'semua':/baz|bazaar|bazar|factory|\bfs\b/.test(t)?'bazaar':/toko|reguler|regular/.test(t)?'toko':'semua')([p.sheet,p.ket,p.judul].join(' ').toLowerCase());
+ const lokSel=(id,v)=>`<label class="ks-f"><span>Berlaku untuk</span><select class="in" ${id}>${Object.keys(LOKL).map(k=>`<option value="${k}"${k===v?' selected':''}>${LOKL[k]}</option>`).join('')}</select></label>`;
  const prPer=p=>p.mulai?tglS(p.mulai)+(p.selesai?' – '+tglS(p.selesai):''):p.selesai?'s/d '+tglS(p.selesai):'tanpa batas waktu';
  function promoHtml(){
   const m=data&&data.promo,L=prList(m),now=new Date().toISOString().slice(0,10);
   const st=p=>p.selesai&&p.selesai<now?'<em class="bad">berakhir</em>':p.mulai&&p.mulai>now?'<em>belum mulai</em>':'<em class="ok">berlaku</em>';
   return `<section class="bcu-promo"><div class="bcu-ph"><div><h4>Database promo untuk Store Head Kit</h4><p>${L.length?`<b>${nf(L.length)} promo</b> · ${nf(L.reduce((a,p)=>a+(+p.rows||0),0))} SKU<br><small>Diupload ${esc(lalu(m.at))}</small>`:'Belum ada. Upload file list promo: setiap lembar (mis. <b>SELECTED ITEM</b> untuk diskon per SKU, atau lembar <b>BUY 1 30%, BUY 2 50%</b> untuk promo bertingkat) menjadi satu promo dengan periode & keterangan sendiri.'}</p><p class="bcu-satu">Promo diskon dipakai juga untuk harga promo katalog website (Kelola Katalog).</p></div>
    <div class="bcu-pa"><button type="button" class="btn" data-bcu="pup">⇪ Upload promo</button>${L.length?'<button type="button" class="bcu-lnk" data-bcu="pdel">Hapus semua</button>':''}</div></div>
-   ${L.length?`<div class="bcu-pl">${L.map(p=>`<div class="bcu-pi"><div class="bcu-pit"><b>${esc(p.judul)}</b> ${st(p)}<small>${esc(prJenis(p))} · ${nf(p.rows)} SKU · <b>${esc(prPer(p))}</b></small>${p.ket?`<small class="bcu-pk">${esc(p.ket)}</small>`:''}${p.file?`<small>${esc(p.file)}${p.sheet?' · lembar '+esc(p.sheet):''}</small>`:''}</div><div class="bcu-pib"><button type="button" class="bcu-lnk2" data-bcu="ped" data-pid="${esc(p.id)}">Ubah</button><button type="button" class="bcu-lnk" data-bcu="pdl" data-pid="${esc(p.id)}">Hapus</button></div></div>`).join('')}</div>`:''}
+   ${L.length?`<div class="bcu-pl">${L.map(p=>`<div class="bcu-pi"><div class="bcu-pit"><b>${esc(p.judul)}</b> ${st(p)}<small>${esc(prJenis(p))} · ${nf(p.rows)} SKU · <b>${esc(prPer(p))}</b> · ${esc(LOKL[prLok(p)])}</small>${p.ket?`<small class="bcu-pk">${esc(p.ket)}</small>`:''}${p.file?`<small>${esc(p.file)}${p.sheet?' · lembar '+esc(p.sheet):''}</small>`:''}</div><div class="bcu-pib"><button type="button" class="bcu-lnk2" data-bcu="ped" data-pid="${esc(p.id)}">Ubah</button><button type="button" class="bcu-lnk" data-bcu="pdl" data-pid="${esc(p.id)}">Hapus</button></div></div>`).join('')}</div>`:''}
    <input type="file" id="bcuPF" accept=".xlsx,.xls,.csv" hidden><div class="iv-status" id="bcuPS"></div></section>`;
  }
  function loadX(){
@@ -8633,8 +8636,9 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
    if(!M.size)continue;
    const L=[...M.values()],D={};
    if(hasDisc)L.forEach(r=>{let v=Number(String(r[5]).replace(',','.').replace('%',''))||0;if(v>1)v=v/100;const k=Math.round(v*100);D[k]=(D[k]||0)+1});
-   const lain=/baz|bazaar|factory|\bfs\b/i.test(name+' '+title)&&!/all\s*store|semua\s*toko|reguler/i.test(name+' '+title);
-   out.push({name,title,jenis:hasDisc?'disc':'tier',tier,rows:L,D,pilih:!lain});
+   // berlaku untuk: semua toko & bazaar / toko reguler / bazaar & factory store (Cek Diskon di Store Head Kit punya mode toko & bazaar)
+   const tx=(name+' '+title).toLowerCase(),lok=/all\s*store|semua\s*toko/.test(tx)?'semua':/baz|bazaar|bazar|factory|\bfs\b/.test(tx)?'bazaar':/toko|reguler|regular/.test(tx)?'toko':'semua';
+   out.push({name,title,jenis:hasDisc?'disc':'tier',tier,rows:L,D,pilih:true,lok});
   }
   if(!out.length)throw new Error('Tidak ada lembar promo yang terbaca. Perlu kolom Kode/Article dan Disc/Netto (promo diskon), atau nama lembar seperti "BUY 1 30%, BUY 2 50%" (promo bertingkat).');
   return {sheets:out};
@@ -8654,8 +8658,9 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
   const card=x=>`<div class="bcu-ps${x.pilih?' on':''}" data-psi="${x.i}"><label class="bcu-psh"><input type="checkbox" data-psc${x.pilih?' checked':''}><span><b>${esc(x.name)}</b><small>${x.jenis==='tier'?'Promo bertingkat':'Diskon per SKU'} · ${nf(x.rows.length)} SKU${x.title?' · '+esc(x.title):''}</small></span></label>
    ${x.jenis==='disc'?`<div class="bcu-chips">${Object.keys(x.D).map(Number).sort((a,b)=>a-b).map(k=>`<span>${k?'Disc '+k+'%':'Tanpa disc'} · ${nf(x.D[k])}</span>`).join('')}</div>`:`<label class="ks-f"><span>Tingkat diskon (jumlah beli = diskon %)</span><input class="in" data-pst value="${esc(x.tier.map(t=>t[0]+'='+Math.round(t[1]*100)).join(', '))}"></label>`}
    <label class="ks-f"><span>Judul promo (tampil di aplikasi toko)</span><input class="in" data-psj value="${esc(x.judul)}"></label>
+   ${lokSel('data-psl',x.lok)}
    <label class="ks-f"><span>Keterangan untuk toko (opsional)</span><textarea class="in" data-psk rows="2" maxlength="300">${esc(x.ket)}</textarea></label></div>`;
-  openModal('Upload promo',`<p class="hint" style="margin:0 0 8px">${esc(file.name)} · ${nf(S.length)} lembar promo terbaca. Centang lembar yang dipakai toko Store Head Kit.</p>
+  openModal('Upload promo',`<p class="hint" style="margin:0 0 8px">${esc(file.name)} · ${nf(S.length)} lembar promo terbaca. Centang lembar yang dipakai. Promo <b>Toko reguler</b> tampil di Produk Promo toko; promo <b>Bazaar & FS</b> hanya muncul di Cek Diskon mode Bazaar.</p>
    ${S.map(card).join('')}
    <div class="row" style="gap:8px"><label class="ks-f" style="flex:1"><span>Mulai berlaku</span><input class="in" type="date" id="bcuPM" value="${ymd(nx)}"></label><label class="ks-f" style="flex:1"><span>Selesai</span><input class="in" type="date" id="bcuPE" value="${ymd(last)}"></label></div>
    <p class="hint" style="margin-top:0">Periode berlaku untuk semua lembar yang dicentang; bisa diubah per promo setelah diupload.</p>
@@ -8667,19 +8672,19 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
    const btn=$id('bcuPGo'),mulai=$id('bcuPM').value,selesai=$id('bcuPE').value,mode=(document.querySelector('[name=bcuPMd]:checked')||{}).value||'ganti';
    const sel=S.filter(x=>{const c=document.querySelector('[data-psi="'+x.i+'"] [data-psc]');return c&&c.checked}).map(x=>{const el=document.querySelector('[data-psi="'+x.i+'"]'),t=el.querySelector('[data-pst]');
     const tier=t?[...t.value.matchAll(/(\d+)\s*[=:]\s*(\d{1,2})/g)].map(z=>[+z[1],+z[2]/100]):[];
-    return Object.assign({},x,{judul:el.querySelector('[data-psj]').value.trim()||x.judul||'Promo',ket:el.querySelector('[data-psk]').value.trim(),tier:t?tier:x.tier})});
+    return Object.assign({},x,{judul:el.querySelector('[data-psj]').value.trim()||x.judul||'Promo',ket:el.querySelector('[data-psk]').value.trim(),tier:t?tier:x.tier,lok:el.querySelector('[data-psl]').value})});
    if(!sel.length)return toast('Centang minimal satu lembar promo');
    if(selesai&&mulai&&selesai<mulai)return toast('Tanggal selesai lebih awal dari tanggal mulai');
    if(sel.some(x=>x.jenis==='tier'&&!x.tier.length))return toast('Isi tingkat diskon, mis. 1=30, 2=50');
    btn.disabled=true;btn.textContent='Memeriksa server…';
    try{
     // pastikan server sudah v10.8 sebelum menulis apa pun (server lama akan menimpa daftar per lembar)
-    try{await api('bcAppPromoAtur',{pid:'__cek'})}catch(e){if(missing(e))throw new Error('Tempel BcApp.gs v10.8 lalu deploy versi baru dulu.')}
+    try{await api('bcAppPromoAtur',{pid:'__cek'})}catch(e){if(missing(e))throw new Error('Tempel BcApp.gs v10.9 lalu deploy versi baru dulu.')}
     const CH=2000;let res=null;
-    for(let pi=0;pi<sel.length;pi++){const x=sel[pi],program={id:'p'+Date.now().toString(36)+pi,judul:x.judul,jenis:x.jenis,tier:x.tier,mulai,selesai,ket:x.ket,file:file.name,sheet:x.name};
+    for(let pi=0;pi<sel.length;pi++){const x=sel[pi],program={id:'p'+Date.now().toString(36)+pi,judul:x.judul,jenis:x.jenis,tier:x.tier,mulai,selesai,ket:x.ket,file:file.name,sheet:x.name,lokasi:x.lok};
      for(let a=0;a<x.rows.length;a+=CH){const akhir=a+CH>=x.rows.length;btn.textContent='Mengupload '+(sel.length>1?(pi+1)+'/'+sel.length+' · ':'')+nf(Math.min(a+CH,x.rows.length))+' / '+nf(x.rows.length)+'…';
       res=await api('bcAppPromoSimpan',{start:a,rows:x.rows.slice(a,a+CH),akhir,total:x.rows.length,program,ganti:mode==='ganti'&&pi===0,final:akhir&&pi===sel.length-1});
-      if(!res||res.v!==2)throw new Error('Tempel BcApp.gs v10.8 lalu deploy versi baru dulu.')}}
+      if(!res||res.v!==2)throw new Error('Tempel BcApp.gs v10.9 lalu deploy versi baru dulu.')}}
     if(data)data.promo=res&&res.meta;close();const kt=res&&res.katalog;
     toast('Promo diupload: '+sel.map(x=>x.judul).join(' + ')+(kt&&!kt.err?' · katalog diperbarui':''));load(true)}
    catch(e){btn.disabled=false;btn.textContent='Upload ke Store Head Kit';toast(e.message)}
@@ -8690,16 +8695,17 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
   openModal('Ubah promo',`<label class="ks-f"><span>Judul promo</span><input class="in" id="bcuEJ" value="${esc(p.judul)}"></label>
    ${p.jenis==='tier'?`<label class="ks-f"><span>Tingkat diskon (jumlah beli = diskon %)</span><input class="in" id="bcuET" value="${esc((p.tier||[]).map(t=>t[0]+'='+Math.round(t[1]*100)).join(', '))}"></label>`:''}
    <div class="row" style="gap:8px"><label class="ks-f" style="flex:1"><span>Mulai berlaku</span><input class="in" type="date" id="bcuEM" value="${esc(p.mulai||'')}"></label><label class="ks-f" style="flex:1"><span>Selesai</span><input class="in" type="date" id="bcuEE" value="${esc(p.selesai||'')}"></label></div>
+   ${lokSel('id="bcuEL"',prLok(p))}
    <label class="ks-f"><span>Keterangan untuk toko</span><textarea class="in" id="bcuEK" rows="3" maxlength="300">${esc(p.ket||'')}</textarea></label>
    <p class="hint">${esc(prJenis(p))} · ${nf(p.rows)} SKU. Perubahan langsung terbaca di aplikasi toko.</p>
    <div class="row" style="margin-top:10px"><button class="btn" type="button" id="bcuEGo">Simpan</button></div>`);
   $id('bcuEGo').onclick=async()=>{
-   const btn=$id('bcuEGo'),t=$id('bcuET'),arg={pid,judul:$id('bcuEJ').value.trim(),mulai:$id('bcuEM').value,selesai:$id('bcuEE').value,ket:$id('bcuEK').value.trim()};
+   const btn=$id('bcuEGo'),t=$id('bcuET'),arg={pid,judul:$id('bcuEJ').value.trim(),mulai:$id('bcuEM').value,selesai:$id('bcuEE').value,ket:$id('bcuEK').value.trim(),lokasi:$id('bcuEL').value};
    if(t)arg.tier=[...t.value.matchAll(/(\d+)\s*[=:]\s*(\d{1,2})/g)].map(z=>[+z[1],+z[2]/100]);
    if(arg.selesai&&arg.mulai&&arg.selesai<arg.mulai)return toast('Tanggal selesai lebih awal dari tanggal mulai');
    btn.disabled=true;btn.textContent='Menyimpan…';
    try{const r=await api('bcAppPromoAtur',arg);if(data)data.promo=r.meta;try{localStorage.setItem(CK,JSON.stringify(data))}catch(e){}close();toast('Promo disimpan');renderAll()}
-   catch(e){btn.disabled=false;btn.textContent='Simpan';toast(missing(e)?'Tempel BcApp.gs v10.8 lalu deploy versi baru dulu.':e.message)}
+   catch(e){btn.disabled=false;btn.textContent='Simpan';toast(missing(e)?'Tempel BcApp.gs v10.9 lalu deploy versi baru dulu.':e.message)}
   };
  }
  async function promoHapus1(btn){

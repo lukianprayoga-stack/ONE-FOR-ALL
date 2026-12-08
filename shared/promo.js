@@ -12,6 +12,10 @@
  window.SHKPROMO={
   list(m){if(!m)return [];if(Array.isArray(m.list)&&m.list.length)return m.list;return [{id:'p0',judul:m.judul||'Promo',jenis:'disc',tier:[],mulai:m.mulai||'',selesai:m.selesai||'',ket:'',rows:m.rows||0,at:m.at||''}]},
   pid:r=>String(r&&r[6]||'')||'p0',
+  // berlaku untuk: semua (toko & bazaar), toko (reguler), bazaar (Bazaar & Factory Store); promo lama ditebak dari nama lembar
+  lokasi(p){if(p&&['semua','toko','bazaar'].includes(p.lokasi))return p.lokasi;const t=[p&&p.sheet,p&&p.ket,p&&p.judul].join(' ').toLowerCase();
+   return /all\s*store|semua\s*toko/.test(t)?'semua':/baz|bazaar|bazar|factory|\bfs\b/.test(t)?'bazaar':/toko|reguler|regular/.test(t)?'toko':'semua'},
+  LOK:{semua:'Semua toko & bazaar',toko:'Toko reguler',bazaar:'Bazaar & Factory Store'},
   today:()=>ymd(new Date()),
   status(p,t){t=t||ymd(new Date());return p&&p.selesai&&p.selesai<t?'end':p&&p.mulai&&p.mulai>t?'soon':'on'},
   periode(p){if(!p)return '';const a=p.mulai,b=p.selesai;if(a&&b){const x=parts(a),y=parts(b);return x[0]===y[0]&&x[1]===y[1]?x[2]+' – '+tg(b):x[0]===y[0]?x[2]+' '+BLN[x[1]-1]+' – '+tg(b):tg(a)+' – '+tg(b)}return a?'mulai '+tg(a):b?'s/d '+tg(b):''},
@@ -103,7 +107,7 @@
  /* ---------- cocokkan ---------- */
  function cocok(){
   if(!promo||!promo.rows||!inv)return null;
-  const now=today(),PL=SP.list(promo.meta),PM=new Map(PL.map(p=>[p.id,p])),rank=p=>SP.status(p,now)==='on'?0:1;
+  const now=today(),PL=SP.list(promo.meta).filter(p=>SP.lokasi(p)!=='bazaar'),PM=new Map(PL.map(p=>[p.id,p])),rank=p=>SP.status(p,now)==='on'?0:1;
   const P=new Map(),G=new Map();
   // promo yang sudah berakhir tidak dicocokkan; bila satu SKU ada di dua promo, dipakai yang sedang berlaku
   promo.rows.forEach(r=>{const p=PM.get(SP.pid(r));if(!p||SP.status(p,now)==='end')return;const k=String(r[0]),o=P.get(k);if(!o||rank(p)<rank(o.p))P.set(k,{r,p});
@@ -131,10 +135,10 @@
  /* ---------- tampilan ---------- */
  function render(){
   const b=$id('p5Body');if(!b)return;if(H.invLive){try{inv=JSON.parse(BIG.getItem(IK)||'null')}catch(e){}}
-  const m=promo&&promo.meta,now=today(),PL=SP.list(m);
+  const m=promo&&promo.meta,now=today(),PL=SP.list(m).filter(p=>SP.lokasi(p)!=='bazaar'),nBaz=SP.list(m).filter(p=>SP.lokasi(p)==='bazaar'&&SP.status(p,now)!=='end').length;
   const st=p=>{const x=SP.status(p,now);return x==='end'?'<em class="bad">sudah berakhir</em>':x==='soon'?'<em>mulai '+esc(tgl(p.mulai))+'</em>':'<em class="ok">berlaku</em>'};
   $id('p5Sub').textContent=!m?'Produk promo yang ada di toko Anda':PL.length>1?PL.filter(p=>SP.status(p,now)!=='end').length+' promo · '+PL.filter(p=>SP.status(p,now)!=='end').map(p=>p.judul).join(' · '):m.judul;
-  const banner=m?`<div class="p5-bans">${PL.map((p,i)=>`<div class="p5-ban${SP.status(p,now)==='end'?' end':''}"><div><b>${esc(p.judul)}</b> ${st(p)}<small>${SP.periode(p)?'<b>Berlaku '+esc(SP.periode(p))+'</b> · ':''}${p.jenis==='tier'?esc(SP.mekanisme(p))+' · ':''}${nf(p.rows)} SKU promo${i===PL.length-1?' · diperbarui '+esc(tgl(m.at)):''}</small>${p.ket?`<small class="p5-ket">${esc(p.ket)}</small>`:''}${SP.status(p,now)==='end'?'<small>Tidak ditampilkan karena sudah berakhir.</small>':''}</div>${i===0?`<button type="button" class="bg-lnk" data-p5="sync">${busy?'Memeriksa…':'Perbarui'}</button>`:''}</div>`).join('')}</div>`
+  const banner=m?`<div class="p5-bans">${PL.map((p,i)=>`<div class="p5-ban${SP.status(p,now)==='end'?' end':''}"><div><b>${esc(p.judul)}</b> ${st(p)}<small>${SP.periode(p)?'<b>Berlaku '+esc(SP.periode(p))+'</b> · ':''}${p.jenis==='tier'?esc(SP.mekanisme(p))+' · ':''}${nf(p.rows)} SKU promo${i===PL.length-1?' · diperbarui '+esc(tgl(m.at)):''}</small>${p.ket?`<small class="p5-ket">${esc(p.ket)}</small>`:''}${SP.status(p,now)==='end'?'<small>Tidak ditampilkan karena sudah berakhir.</small>':''}${i===PL.length-1&&nBaz?`<small class="p5-ket">+ ${nBaz} promo khusus Bazaar & Factory Store: cek di menu <b>Cek Diskon</b> (mode Bazaar).</small>`:''}</div>${i===0?`<button type="button" class="bg-lnk" data-p5="sync">${busy?'Memeriksa…':'Perbarui'}</button>`:''}</div>`).join('')}</div>`
    :`<div class="p5-ban none"><div><b>${busy?'Mengambil database promo…':err?esc(err):'Database promo belum tersedia.'}</b><small>Database promo diupload oleh pembuat aplikasi. Setelah tersedia, upload inventory by bin untuk melihat produk promo di toko Anda.</small></div>${busy?'':'<button type="button" class="bg-lnk" data-p5="sync">Coba lagi</button>'}</div>`;
   const invTxt=inv?`<p class="hint" style="margin:8px 0 0">Inventory ${esc(tgl(inv.date))}${inv.loc?' · '+esc(inv.loc):''} · ${nf(inv.items.length)} SKU · <button type="button" class="bg-lnk" data-p5="up">ganti file</button></p>`:'';
   if(!inv){b.innerHTML=banner+`<p class="dp-empty">Ketuk <b>⇪ Upload</b> lalu pilih file <b>export inventory by bin</b> (file yang sama dengan Kepatuhan Display). Produk di toko Anda yang ada di daftar promo langsung muncul, lengkap dengan diskon, harga promo, stok, dan lokasi bin.</p>`;return}
