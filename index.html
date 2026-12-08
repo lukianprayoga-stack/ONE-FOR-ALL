@@ -2306,7 +2306,7 @@ p.rq-err{margin:10px 0 0;font-size:13px}p.rq-err:empty{display:none}
 .aa-cat em{grid-column:1/-1;font-style:normal;font-size:11.5px;color:var(--mut)}
 @media(max-width:560px){.aa-cat{grid-template-columns:1fr}.aa-bars>div{grid-template-columns:104px minmax(0,1fr) 44px}}
 </style>
-<script src="shared/babc.js?v=4"></script><script src="shared/kas.js?v=1"></script><script src="shared/budget.js?v=1"></script><script src="shared/promo.js?v=2"></script><script src="shared/lembur.js?v=1"></script><script src="shared/na.js?v=1"></script><script src="shared/iklan.js?v=1"></script>
+<script src="shared/babc.js?v=4"></script><script src="shared/kas.js?v=1"></script><script src="shared/budget.js?v=1"></script><script src="shared/promo.js?v=3"></script><script src="shared/lembur.js?v=1"></script><script src="shared/na.js?v=1"></script><script src="shared/iklan.js?v=1"></script>
 <script>
 /* ====== HOST MODUL BERSAMA (shared/*.js): pengaturan khusus OFA Hub ====== */
 window.SHKHOST=(()=>{const KEY={kas:'ofa_kas',bc:'ofa_bc',bcNames:'ofa_bc_names',iklan:'ofa_iklan',iklanDb:'ofa_iklan'};
@@ -8594,7 +8594,7 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
  const tglS=k=>{if(!k)return '';const p=String(k).slice(0,10).split('-');return p.length===3?+p[2]+' '+BLN[+p[1]-1]+' '+p[0]:k};
  // v10.8: database promo bisa berisi beberapa promo (diskon per SKU atau bertingkat), masing-masing dengan periode & keterangan
  const prList=m=>!m?[]:Array.isArray(m.list)?m.list:[{id:'p0',judul:m.judul||'Promo',jenis:'disc',tier:[],mulai:m.mulai||'',selesai:m.selesai||'',ket:'',rows:m.rows||0,file:m.file||'',at:m.at||''}];
- const prJenis=p=>p.jenis==='tier'?'Bertingkat · '+(p.tier||[]).map(t=>'beli '+t[0]+' disc '+Math.round(t[1]*100)+'%').join(', '):'Diskon per SKU';
+ const prJenis=p=>p.jenis==='tier'?'Bertingkat · '+(p.tier||[]).map(t=>'beli '+t[0]+(t[0]>1?' (semua barang)':'')+' disc '+Math.round(t[1]*100)+'%').join(', '):'Diskon per SKU';
  const prPer=p=>p.mulai?tglS(p.mulai)+(p.selesai?' – '+tglS(p.selesai):''):p.selesai?'s/d '+tglS(p.selesai):'tanpa batas waktu';
  function promoHtml(){
   const m=data&&data.promo,L=prList(m),now=new Date().toISOString().slice(0,10);
@@ -8648,7 +8648,7 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
   const S=P.sheets.map((x,i)=>{
    const mx=x.jenis==='disc'?Math.max(0,...Object.keys(x.D).map(Number)):0;
    const judul=x.jenis==='tier'?x.tier.map(t=>'Buy '+t[0]+' '+Math.round(t[1]*100)+'%').join(' · '):'Promo '+(bln?bln+' ':'')+(um?'Up To '+um[1]+'%':mx?'Up To '+mx+'%':'');
-   const ket=[x.title?x.title.replace(/^list\s+/i,'').replace(/^berlaku/i,'Berlaku'):'',x.jenis==='tier'?x.tier.map(t=>'Beli '+t[0]+' disc '+Math.round(t[1]*100)+'%').join(', ')+'.':''].filter(Boolean).join('. ');
+   const ket=[x.title?x.title.replace(/^list\s+/i,'').replace(/^berlaku/i,'Berlaku'):'',x.jenis==='tier'?x.tier.map(t=>t[0]>1?'beli '+t[0]+' artikel bertingkat, '+(t[0]===2?'kedua':'semua')+' barang disc '+Math.round(t[1]*100)+'%':'Beli '+t[0]+' disc '+Math.round(t[1]*100)+'%').join('; ')+'.':''].filter(Boolean).join('. ');
    return Object.assign(x,{i,judul:judul.trim(),ket});
   });
   const card=x=>`<div class="bcu-ps${x.pilih?' on':''}" data-psi="${x.i}"><label class="bcu-psh"><input type="checkbox" data-psc${x.pilih?' checked':''}><span><b>${esc(x.name)}</b><small>${x.jenis==='tier'?'Promo bertingkat':'Diskon per SKU'} · ${nf(x.rows.length)} SKU${x.title?' · '+esc(x.title):''}</small></span></label>

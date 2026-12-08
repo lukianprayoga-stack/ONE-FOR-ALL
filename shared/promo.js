@@ -16,7 +16,8 @@
   status(p,t){t=t||ymd(new Date());return p&&p.selesai&&p.selesai<t?'end':p&&p.mulai&&p.mulai>t?'soon':'on'},
   periode(p){if(!p)return '';const a=p.mulai,b=p.selesai;if(a&&b){const x=parts(a),y=parts(b);return x[0]===y[0]&&x[1]===y[1]?x[2]+' – '+tg(b):x[0]===y[0]?x[2]+' '+BLN[x[1]-1]+' – '+tg(b):tg(a)+' – '+tg(b)}return a?'mulai '+tg(a):b?'s/d '+tg(b):''},
   tgl:tg,
-  mekanisme:p=>p&&p.jenis==='tier'?(p.tier||[]).map(t=>'Beli '+t[0]+' disc '+Math.round(t[1]*100)+'%').join(' · '):'',
+  // beli 2 (atau lebih) artikel promo bertingkat: SEMUA barang mendapat diskon tingkat itu (mis. beli 2 = kedua barang disc 50%)
+  mekanisme:p=>p&&p.jenis==='tier'?(p.tier||[]).map(t=>t[0]>1?'Beli '+t[0]+': '+(t[0]===2?'kedua':'semua '+t[0])+' barang disc '+Math.round(t[1]*100)+'%':'Beli '+t[0]+' disc '+Math.round(t[1]*100)+'%').join(' · '):'',
   info(r,p){
    const harga=Number(r&&r[7])||0,d=Number(r&&r[2])||0,net=Number(r&&r[3])||0;
    if(p&&p.jenis==='tier'){const T=(p.tier||[]).map(t=>({q:t[0],d:t[1],price:harga?Math.round(harga*(1-t[1])):0}));return {tier:T,d:T.length?T[0].d:0,net:T.length?T[0].price:0,normal:harga}}
@@ -121,7 +122,7 @@
   return {L,arts,PL};
  }
  const dLbl=x=>x.tier?x.tier.map(t=>Math.round(t.d*100)).join('/')+'%':x.dMin===x.dMax?Math.round(x.dMax*100)+'%':Math.round(x.dMin*100)+'–'+Math.round(x.dMax*100)+'%';
- const tierP=(T,normal)=>T.map(t=>'Beli '+t.q+(normal?' '+rp(Math.round(normal*(1-t.d))):' disc '+Math.round(t.d*100)+'%')).join(' · ')+(normal?' /pcs':'');
+ const tierP=(T,normal)=>T.map(t=>'Beli '+t.q+(normal?' '+rp(Math.round(normal*(1-t.d)))+(t.q>1?'/pcs':''):' disc '+Math.round(t.d*100)+'%'+(t.q>1?' semua barang':''))).join(' · ');
  const nLbl=x=>x.tier?tierP(x.tier,x.normal):!isFinite(x.nMin)?'-':x.nMin===x.nMax?rp(x.nMin):rp(x.nMin)+' – '+rp(x.nMax);
  function saring(arts){
   const q=view.q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -157,7 +158,7 @@
      <div class="p5-sz">${x.sz.sort((a,b)=>a.k.localeCompare(b.k)).map(o=>`<span title="${esc(o.k)}">${esc(o.z||'-')} <b>${nf(o.s+o.w+o.o+o.r)}</b></span>`).join('')}</div>
      <small>Toko ${nf(x.s)} · gudang ${nf(x.w)}${x.o?' · zona lain '+nf(x.o):''}${x.r?' · rusak '+nf(x.r):''}${x.s<=0&&x.w>0?' · <b class="p5-w">belum dipajang</b>':''}</small>${x.bw?`<small class="kd-bin">📍 Gudang: ${esc(x.bw)}</small>`:''}${x.bs?`<small class="p5-bs">Sales area: ${esc(x.bs)}</small>`:''}${x.bo?`<small class="p5-bs">Lainnya: ${esc(x.bo)}</small>`:''}</div></div>`).join('')}</div>
    <div class="ks-act"><button class="btn" type="button" data-p5="xlsx">⬇ Unduh Excel</button><button class="btn ghost" type="button" data-p5="pdf">🖨 Cetak / Simpan PDF</button><button class="btn ghost" type="button" data-p5="csv">CSV</button></div>
-   <p class="hint">Semua stok terdeteksi: sales area, gudang, zona lain (mis. POS/booking), dan barang rusak. Unduhan mengikuti filter yang dipilih. Harga normal dari daftar promo (atau harga promo ÷ (1 − diskon)). Promo bertingkat: harga per pcs sesuai jumlah beli.</p>`;
+   <p class="hint">Semua stok terdeteksi: sales area, gudang, zona lain (mis. POS/booking), dan barang rusak. Unduhan mengikuti filter yang dipilih. Harga normal dari daftar promo (atau harga promo ÷ (1 − diskon)). Promo bertingkat: beli 1 memakai diskon tingkat pertama; beli 2 artikel bertingkat, kedua barang mendapat diskon tingkat kedua (harga per pcs).</p>`;
  }
  /* ---------- unduhan ---------- */
  function baris(){

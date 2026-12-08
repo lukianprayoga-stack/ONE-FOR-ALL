@@ -1,6 +1,6 @@
 /* Service worker ONE FOR ALL.
    Naikkan angka versi setiap kali isi aplikasi diubah agar HP mengambil versi baru. */
-const CACHE = 'ofa-v124';
+const CACHE = 'ofa-v125';
 const SHELL = [
   './',
   './index.html',
@@ -13,7 +13,7 @@ const SHELL = [
   './shared/babc.js?v=4',
   './shared/kas.js?v=1',
   './shared/budget.js?v=1',
-  './shared/promo.js?v=2',
+  './shared/promo.js?v=3',
   './shared/lembur.js?v=1',
   './shared/na.js?v=1',
   './shared/iklan.js?v=1'

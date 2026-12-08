@@ -701,7 +701,7 @@ body.locked{overflow:hidden}
 .sd-more td{padding:8px 6px!important}.sd-more button{border:0;background:none;color:var(--blue,var(--fg));font:inherit;font-weight:700;font-size:12.5px;cursor:pointer;padding:2px 0}
 @media(max-width:640px){.sdr-kpi{grid-template-columns:1fr 1fr}}
 </style>
-<script src="../shared/babc.js?v=4"></script><script src="../shared/kas.js?v=1"></script><script src="../shared/budget.js?v=1"></script><script src="../shared/promo.js?v=2"></script><script src="../shared/lembur.js?v=1"></script><script src="../shared/na.js?v=1"></script><script src="../shared/iklan.js?v=1"></script>
+<script src="../shared/babc.js?v=4"></script><script src="../shared/kas.js?v=1"></script><script src="../shared/budget.js?v=1"></script><script src="../shared/promo.js?v=3"></script><script src="../shared/lembur.js?v=1"></script><script src="../shared/na.js?v=1"></script><script src="../shared/iklan.js?v=1"></script>
 <script>
 /* ====== HOST MODUL BERSAMA (shared/*.js): pengaturan khusus Store Head Kit ====== */
 window.SHKV=new Proxy({},{get:(t,k)=>ST[k],set:(t,k,v)=>{ST[k]=v;return true},deleteProperty:(t,k)=>{delete ST[k];return true},has:(t,k)=>k in ST,ownKeys:()=>Reflect.ownKeys(ST),getOwnPropertyDescriptor:(t,k)=>{const d=Object.getOwnPropertyDescriptor(ST,k);if(d)d.configurable=true;return d}});
@@ -2077,7 +2077,7 @@ appStart();
    else b.push('<span class="sc-b">Tidak promo</span>');
    if(R.na)b.push('<span class="sc-b na">NEW ARRIVAL</span>');else if(R.naa)b.push('<span class="sc-b art">Artikel new arrival</span>');
    let pr='';
-   if(p&&tier&&normal)pr='<div class="sc-pr"><b>'+rp(normal)+'</b><span>harga normal</span></div><div class="sc-tier">'+tier.map(t=>'<span>Beli '+t.q+' · disc '+Math.round(t.d*100)+'%<b>'+rp(Math.round(normal*(1-t.d)))+' /pcs</b></span>').join('')+'</div>';
+   if(p&&tier&&normal)pr='<div class="sc-pr"><b>'+rp(normal)+'</b><span>harga normal</span></div><div class="sc-tier">'+tier.map(t=>'<span>Beli '+t.q+' · '+(t.q>1?(t.q===2?'kedua':'semua')+' barang ':'')+'disc '+Math.round(t.d*100)+'%<b>'+rp(Math.round(normal*(1-t.d)))+(t.q>1?' /pcs':'')+'</b></span>').join('')+'</div>';
    else if(p&&net)pr='<div class="sc-pr"><b>'+rp(net)+'</b>'+(normal&&normal>net?'<s>'+rp(normal)+'</s>':'')+'<span>harga promo</span></div>';
    else if(normal)pr='<div class="sc-pr"><b>'+rp(normal)+'</b><span>harga normal</span></div>';
    const rem=(prog&&(p||R.pa)?'<p class="sc-per"><b>'+esc(prog.judul)+'</b>'+(SPx.periode(prog)?' · berlaku '+esc(SPx.periode(prog)):'')+(prog.ket?'<br>'+esc(prog.ket):'')+'</p>':'')+(p&&p[4]?'<p class="sc-rem">'+esc(p[4])+'</p>':'');
