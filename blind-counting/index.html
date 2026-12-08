@@ -611,7 +611,7 @@ body.locked{overflow:hidden}
  .app-top>div>b{display:none}.app-top small{font-size:14px;opacity:1;font-weight:700}
 }
 </style>
-<script src="../shared/babc.js?v=2"></script><script src="../shared/kas.js?v=1"></script><script src="../shared/budget.js?v=1"></script><script src="../shared/promo.js?v=1"></script><script src="../shared/lembur.js?v=1"></script><script src="../shared/na.js?v=1"></script><script src="../shared/iklan.js?v=1"></script>
+<script src="../shared/babc.js?v=3"></script><script src="../shared/kas.js?v=1"></script><script src="../shared/budget.js?v=1"></script><script src="../shared/promo.js?v=1"></script><script src="../shared/lembur.js?v=1"></script><script src="../shared/na.js?v=1"></script><script src="../shared/iklan.js?v=1"></script>
 <script>
 /* ====== HOST MODUL BERSAMA (shared/*.js): pengaturan khusus Store Head Kit ====== */
 window.SHKV=new Proxy({},{get:(t,k)=>ST[k],set:(t,k,v)=>{ST[k]=v;return true},deleteProperty:(t,k)=>{delete ST[k];return true},has:(t,k)=>k in ST,ownKeys:()=>Reflect.ownKeys(ST),getOwnPropertyDescriptor:(t,k)=>{const d=Object.getOwnPropertyDescriptor(ST,k);if(d)d.configurable=true;return d}});
@@ -1285,7 +1285,7 @@ SHKMOD.na(SHKV,BIG,stSave,SHKHOST); /* NEW ARRIVAL (database new arrival dari ad
   return '';
  }
  const num=v=>{if(typeof v==='number')return v;const n=Number(String(v==null?'':v).replace(/[^\d.,-]/g,'').replace(/,(?=\d{3}\b)/g,''));return isFinite(n)?n:0};
- const COLS={inv:['invoiceno','invoicenumber'],date:['orderdate','transactiondate'],type:['transactiontype'],name:['skuname','productname'],qty:['quantity','qty'],ra:['salesperson','raname'],gross:['grossamount','grosssales'],net:['netamount','netsales'],phone:['customerphone','phone'],l4:['categorylv4','category4','categorylevel4']};
+ const COLS={inv:['invoiceno','invoicenumber'],date:['orderdate','transactiondate'],type:['transactiontype'],name:['skuname','productname'],qty:['quantity','qty'],ra:['salesperson','raname'],gross:['grossamount','grosssales'],net:['netamount','netsales'],phone:['customerphone','phone'],l4:['categorylv4','category4','categorylevel4'],sku:['skucode']};
  async function baca(file){
   await loadXlsx();
   const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false});
@@ -1306,7 +1306,7 @@ SHKMOD.na(SHKV,BIG,stSave,SHKHOST); /* NEW ARRIVAL (database new arrival dari ad
   rows.forEach(r=>{const inv=clean(r[c.inv]);if(!inv)return;
    if(c.phone>=0&&clean(r[c.phone])&&clean(r[c.phone]).toLowerCase()!=='none')eac.add(inv);
    if(c.type>=0&&clean(r[c.type]).toLowerCase()==='endless aisle')ea.add(inv)});
-  const days={},sets={};let n=0,min='',max='';
+  const days={},sets={},nmD={};let n=0,min='',max='';
   const add=(o,inv,q,g,nt,key,vc)=>{const S=sets[key]||(sets[key]={t:new Set(),e:new Set(),a:new Set(),v:new Set()});
    if(vc){if(!S.v.has(inv)){S.v.add(inv);o.vt=(o.vt||0)+1}o.vg=(o.vg||0)+g;o.vq=(o.vq||0)+q}
    if(!S.t.has(inv)){S.t.add(inv);o.t++;if(eac.has(inv))o.et++;}
@@ -1320,8 +1320,11 @@ SHKMOD.na(SHKV,BIG,stSave,SHKHOST); /* NEW ARRIVAL (database new arrival dari ad
    const day=days[d]||(days[d]={_:blank()});
    add(day._,inv,q,g,nt,d+'|_',vc);
    if(ra){add(day[ra]||(day[ra]=blank()),inv,q,g,nt,d+'|'+ra,vc)}else{day._.u=(day._.u||0)+nt}
+   if(c.sku>=0&&c.name>=0){const k=String(r[c.sku]==null?'':r[c.sku]).trim().replace(/\.0+$/,''),v=clean(r[c.name]);if(/^\d{9,14}$/.test(k)&&v)nmD[k]=v}
   });
   if(!n)throw new Error('Tidak ada transaksi yang terbaca di file ini.');
+  // nama artikel dari DSR ikut disimpan untuk BA Blind Counting (file BC dari sistem tidak berisi nama)
+  if(Object.keys(nmD).length){try{const o=JSON.parse(BIG.getItem('bcapp_names')||'{}');Object.assign(o,nmD);const ks=Object.keys(o);if(ks.length>40000)ks.slice(0,ks.length-40000).forEach(k=>delete o[k]);BIG.setItem('bcapp_names',JSON.stringify(o));if(window.bcRender)window.bcRender()}catch(e){}}
   return {days,n,min,max};
  }
  async function pick(file){

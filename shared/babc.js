@@ -116,8 +116,20 @@
     BIG.setItem(k,JSON.stringify(cur))}catch(e){}
   }
  }
+ // SH Kit: SKU yang masih kosong ditanyakan ke server (nama dari Stock Database katalog & Database DSR; BcApp v10.6)
+ async function askServer(){
+  if(!H.api||!ST.reg||!rep||rep.mode==='sesi')return 0;
+  const want=[...new Set(rep.rows.filter(r=>!r.nm).map(r=>r.sku))];if(!want.length)return 0;
+  let got={};
+  for(let i=0;i<want.length;i+=600){
+   try{const r=await H.api('bcAppNamaSku',{id:H.dev(),skus:want.slice(i,i+600)});if(r&&r.names)Object.assign(got,r.names)}catch(e){break}   // server lama: fungsi belum ada
+  }
+  const n=Object.keys(got).length;if(!n)return 0;
+  try{const m=JSON.parse(BS.getItem(NK)||'{}');Object.assign(m,got);BS.setItem(NK,JSON.stringify(m))}catch(e){}
+  return n;
+ }
  async function fetchNames(){
-  if(H.fetchNames)await H.fetchNames();else if(H.api)await pullDb();else throw new Error('Upload file berisi kolom SKU Name & SKU Code.');
+  if(H.fetchNames)await H.fetchNames();else if(H.api){await pullDb();applyNames();await askServer()}else throw new Error('Upload file berisi kolom SKU Name & SKU Code.');
   return applyNames();
  }
 
@@ -694,6 +706,8 @@
   if(a.dataset.bc==='names')names();
  });
  if(rep&&missing()&&applyNames())save();
+ // SH Kit: BA lama yang masih ada SKU tanpa nama dilengkapi otomatis sekali saat dibuka
+ if(rep&&missing()&&!H.fetchNames&&H.api&&ST.reg)setTimeout(()=>{if(missing())names()},2500);
  window.bcRender=render;window.ofaBcXlsx=R=>book(R||rep);
  render();
 };
