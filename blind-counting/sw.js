@@ -1,5 +1,5 @@
-const CACHE='bcapp-v42';
-const SHELL=['./','./index.html','./manifest.json','./icons/icon-192.png','./icons/icon-512.png','./icons/favicon-32.png','./icons/apple-touch-icon.png','../shared/babc.js?v=1','../shared/kas.js?v=1','../shared/budget.js?v=1','../shared/promo.js?v=1','../shared/lembur.js?v=1','../shared/na.js?v=1','../shared/iklan.js?v=1'];
+const CACHE='bcapp-v43';
+const SHELL=['./','./index.html','./manifest.json','./icons/icon-192.png','./icons/icon-512.png','./icons/favicon-32.png','./icons/apple-touch-icon.png','../shared/babc.js?v=2','../shared/kas.js?v=1','../shared/budget.js?v=1','../shared/promo.js?v=1','../shared/lembur.js?v=1','../shared/na.js?v=1','../shared/iklan.js?v=1'];
 const XLSX_URL='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
 const QR_URL='https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';
 // halaman & manifest selalu diambil terbaru (tanpa cache browser); salinan hanya dipakai saat offline

@@ -20,7 +20,7 @@
  const cfg=()=>Object.assign({},DEF,H.conf('bcCfg')||{});
  let rep=null;try{rep=JSON.parse(BS.getItem(CK)||'null')}catch(e){rep=null}
  const save=()=>{try{BS.setItem(CK,JSON.stringify(rep))}catch(e){}};
- const configured=()=>!!H.fetchNames;
+ const configured=()=>!!(H.fetchNames||H.api);
 
  /* ---------- baca file ---------- */
  function loadXlsx(){
@@ -85,11 +85,19 @@
  }
 
  /* ---------- nama produk per SKU ---------- */
+ // sumber nama (urutan prioritas naik): database new arrival & promo, file inventory by bin yang sudah
+ // diupload di menu Produk Promo/New Arrival, data stok Hub, lalu daftar nama yang diupload di BA BC.
+ const DBK=['bcapp_na','bcapp_promo','bcapp_inv'];
+ let nmCache=null;
  function nameMap(){
-  const m={};
+  const g=k=>{try{return BIG.getItem(k)||''}catch(e){return ''}},sig=DBK.map(k=>g(k).length).join('|')+'|'+(localStorage.getItem('ofa_stok')||'').length+'|'+(BS.getItem(NK)||'').length;
+  if(nmCache&&nmCache.sig===sig)return nmCache.m;
+  const m={},J=k=>{try{return JSON.parse(g(k)||'null')}catch(e){return null}};
+  ['bcapp_na','bcapp_promo'].forEach(k=>{const o=J(k);((o&&o.rows)||[]).forEach(r=>{if(r&&r[0]!=null&&r[1])m[String(r[0]).trim()]=String(r[1]).trim()})});
+  const I=J('bcapp_inv');((I&&I.items)||[]).forEach(a=>{if(a&&a[0]!=null&&a[1])m[String(a[0]).trim()]=String(a[1]).trim()});
   try{const s=JSON.parse(localStorage.getItem('ofa_stok')||'null');(s&&s.items||[]).forEach(a=>(a[8]||[]).forEach(z=>{m[z[1]]=a[2]+(a[1]?', '+a[1]:'')+(z[0]&&z[0]!=='-'?', '+z[0]:'')}))}catch(e){}
   try{Object.assign(m,JSON.parse(BS.getItem(NK)||'{}'))}catch(e){}
-  return m;
+  nmCache={sig,m};return m;
  }
  function applyNames(){
   if(!rep||rep.mode==='sesi')return 0;const m=nameMap();let n=0;
@@ -97,7 +105,21 @@
   return n;
  }
  const missing=()=>rep&&rep.mode!=='sesi'?rep.rows.filter(r=>!r.nm).length:0;
- async function fetchNames(){if(!H.fetchNames)throw new Error('Upload file berisi kolom SKU Name & SKU Code.');await H.fetchNames();return applyNames()}
+ // SH Kit: unduh database promo & new arrival dari server (dipakai juga oleh menu Produk Promo & New Arrival)
+ async function pullDb(){
+  if(!H.api||!ST.reg)return;
+  for(const [fn,k] of [['bcAppPromo','bcapp_promo'],['bcAppNa','bcapp_na']]){
+   let cur=null;try{cur=JSON.parse(BIG.getItem(k)||'null')}catch(e){cur=null}
+   if(cur&&cur.rows&&Date.now()-(cur.cek||0)<10*60e3)continue;
+   try{const r=await H.api(fn,{id:H.dev(),ver:cur&&cur.meta&&cur.meta.ver||''});
+    if(r&&r.rows)cur={meta:r.meta,rows:r.rows,cek:Date.now()};else if(r&&r.same&&cur)cur.cek=Date.now();else continue;
+    BIG.setItem(k,JSON.stringify(cur))}catch(e){}
+  }
+ }
+ async function fetchNames(){
+  if(H.fetchNames)await H.fetchNames();else if(H.api)await pullDb();else throw new Error('Upload file berisi kolom SKU Name & SKU Code.');
+  return applyNames();
+ }
 
 
  /* ---------- olah data ---------- */
@@ -299,7 +321,7 @@
    const f=rows.length+1;
    if(!list.length){const e=push({c:[[0,'',S.tdC],[1,'',S.td],[2,'Tidak ada',S.td],[3,'',S.tdQ],[4,'',S.tdQ],[5,'',S.tdQ],[6,'',S.tdN],[7,'',S.td],[8,'',S.td]]});mg.push(`H${e}:I${e}`)}
    list.forEach(r=>{
-    no++;const rem=remOf(R,r),nm=r.nm||'',lh=Math.max(lines(rem,46),lines(nm,42));
+    no++;const rem=remOf(R,r),nm=r.nm||r.mc||'',lh=Math.max(lines(rem,46),lines(nm,42));
     const e=push({h:lh>1?13.5*lh:0,c:[[0,no,S.tdC],[1,r.sku,S.tdC],[2,nm,S.td],[3,r.cnt,S.tdQ],[4,r.exp,S.tdQ],[5,r.gap,S.tdQ],[6,r.nom,S.tdN],[7,rem,S.td],[8,'',S.td]]});
     mg.push(`H${e}:I${e}`);
    });
@@ -564,6 +586,7 @@
  const rowHtml=r=>`<div class="bc-it"><span><b>${esc(r.nm||'SKU '+r.sku)}</b><small>${esc(r.sku)} · ${esc(r.bin||'-')} · ${r.d?esc(r.d.slice(8)+'/'+r.d.slice(5,7)):''} · CARE ${nf(r.exp)} → fisik ${nf(r.cnt)}</small></span><em class="${r.nom<0?'m':'p'}">${r.gap>0?'+':''}${nf(r.gap)} pcs<small>${rp(r.nom)}</small></em></div>`;
  function render(){
   const b=$id('bcBody');if(!b)return;
+  if(rep&&rep.mode!=='sesi'&&missing()&&applyNames())save();
   if(!rep){b.innerHTML=`<p class="dp-empty">Upload file <b>blind_counting_details_BCP…xlsx</b> hasil export sistem setelah BC sebulan selesai. Barang <b>plus</b> dan <b>minus</b> per SKU dipisah otomatis, ${configured()?'nama produk diambil dari data stok':'nama produk diisi dari file daftar SKU (opsional)'}, lalu Berita Acara (REG-FRM-35) siap diunduh dan ditandatangani.</p>`;$id('bcSub').textContent='Berita acara blind counting bulanan · barang plus & minus';return}
   if(rep.mode==='sesi')return renderSesi(b);
   const R=rep,K=calc(R),st=R.st||{},acc=st.lines?st.match/st.lines:0,ap=approvers(K.net),miss=missing(),c=cfg();
@@ -573,7 +596,7 @@
   b.innerHTML=`<div class="wk-hero"><div><span>Selisih bersih (plus − minus) · ${scopeL(R)}</span><b class="${K.net<0?'bc-neg':''}">${rp(K.net)}</b></div><em>${nf(K.L.length)} baris selisih<small>${R.from?R.from.slice(8)+'/'+R.from.slice(5,7):''}–${toOf(R)?toOf(R).slice(8)+'/'+toOf(R).slice(5,7):''} ${esc(cap(R.label))}${R.jenis==='berjalan'?' · berjalan':''}</small></em></div>
    <div class="ks-tiles"><div class="iv-tile bc-t m"><small>Barang minus</small><b>${nf(-K.qMinus)} pcs</b><span>${rp(K.vMinus)}</span></div><div class="iv-tile bc-t p"><small>Barang plus</small><b>${nf(K.qPlus)} pcs</b><span>${rp(K.vPlus)}</span></div><div class="iv-tile bc-t"><small>Akurasi baris</small><b>${(acc*100).toFixed(1).replace('.',',')}%</b><span>${nf(st.match||0)}/${nf(st.lines||0)} sesuai</span></div></div>
    ${R.sesiM?`<p class="hint" style="margin:8px 0 0">✓ ${R.sesiM.n} sesi Matched di sistem (${R.sesiM.ids.map(esc).join(', ')}) tidak dimasukkan ke selisih.</p>`:''}<div class="bc-seg bc-seg3" role="group" aria-label="Cakupan berita acara"><button type="button" data-bcs="all" class="${R.scope!=='ops'&&R.scope!=='sys'?'on':''}">Seluruh selisih<small>${nf(R.rows.length)} baris</small></button><button type="button" data-bcs="ops" class="${R.scope==='ops'?'on':''}">Operasional<small>${nf(R.rows.length-K.sys)} baris</small></button><button type="button" data-bcs="sys" class="${R.scope==='sys'?'on':''}">Sistem<small>${nf(K.sys)} baris</small></button></div>
-   ${(miss||K.noRem||K.open||R.warn.length)?`<div class="ks-warn">${miss?`⚠ ${miss} SKU belum ada nama produk. ${configured()?'<button type="button" class="bc-lnk" data-bc="names">Ambil dari data stok</button> atau u':'U'}pload file berisi kolom <b>SKU Name</b> &amp; <b>SKU Code</b> (mis. export inventory by SKU / stock database) lewat tombol ⇪ Upload untuk mengisi nama.<br>`:''}${K.noRem?`⚠ ${K.noRem} baris belum ada keterangan penyebab/penyelesaian. <button type="button" class="bc-lnk" data-bc="list">Isi sekarang</button><br>`:''}${K.open?(()=>{const O=K.L.filter(r=>!/solved/i.test(r.inv||'')),S={};O.forEach(r=>{const k=r.bc||'-';S[k]=S[k]||{n:0,st:r.sbc||''};S[k].n++});const ks=Object.keys(S),cp=ks.filter(k=>/complete/i.test(S[k].st));return `⚠ ${K.open} baris investigasinya belum "Solved" di file sistem${cp.length===ks.length?`: ${ks.length} sesi masih berstatus <b>Completed</b> (belum <b>Closed</b>)`:''} — ${ks.map(k=>esc(k)+(S[k].st?' ('+esc(S[k].st)+')':'')).join(', ')}. Selesaikan investigasi sesi ini di sistem sampai Closed/Solved, lalu export &amp; upload ulang.<br>`})():''}${R.warn.map(w=>'⚠ '+esc(w)).join('<br>')}</div>`:''}
+   ${(miss||K.noRem||K.open||R.warn.length)?`<div class="ks-warn">${miss?`⚠ ${miss} SKU belum ada nama produk${R.fmt!=='mc4'?' (di file BA sementara diisi nama MC Level 4)':''}. ${configured()?'<button type="button" class="bc-lnk" data-bc="names">Ambil nama dari database</button> atau u':'U'}pload file berisi kolom <b>SKU Name</b> &amp; <b>SKU Code</b> (mis. export inventory by bin / inventory by SKU) lewat tombol ⇪ Upload untuk mengisi nama.<br>`:''}${K.noRem?`⚠ ${K.noRem} baris belum ada keterangan penyebab/penyelesaian. <button type="button" class="bc-lnk" data-bc="list">Isi sekarang</button><br>`:''}${K.open?(()=>{const O=K.L.filter(r=>!/solved/i.test(r.inv||'')),S={};O.forEach(r=>{const k=r.bc||'-';S[k]=S[k]||{n:0,st:r.sbc||''};S[k].n++});const ks=Object.keys(S),cp=ks.filter(k=>/complete/i.test(S[k].st));return `⚠ ${K.open} baris investigasinya belum "Solved" di file sistem${cp.length===ks.length?`: ${ks.length} sesi masih berstatus <b>Completed</b> (belum <b>Closed</b>)`:''} — ${ks.map(k=>esc(k)+(S[k].st?' ('+esc(S[k].st)+')':'')).join(', ')}. Selesaikan investigasi sesi ini di sistem sampai Closed/Solved, lalu export &amp; upload ulang.<br>`})():''}${R.warn.map(w=>'⚠ '+esc(w)).join('<br>')}</div>`:''}
    <div class="bc-cols"><div><p class="wk-p bc-h m"><b>Minus terbesar</b><span>${nf(K.minus.length)} baris</span></p>${top(K.minus,true)||'<p class="hint">Tidak ada barang minus.</p>'}</div>
    <div><p class="wk-p bc-h p"><b>Plus terbesar</b><span>${nf(K.plus.length)} baris</span></p>${top(K.plus,false)||'<p class="hint">Tidak ada barang plus.</p>'}</div></div>
    ${K.pair.size?`<p class="hint">${K.pair.size} SKU tercatat plus di satu bin dan minus di bin lain (kemungkinan salah bin/scan) — cek di rincian.</p>`:''}
@@ -616,8 +639,8 @@
   $id('bcReset').onclick=()=>{H.setConf('bcCfg',null);close();render()};
  }
  async function names(){
-  const s=$id('bcStatus');s.className='iv-status';s.textContent='Mengambil nama produk dari data stok…';
-  try{const n=await fetchNames();save();render();const m=missing();s.textContent=(n?'✓ '+n+' nama produk terisi':'Tidak ada nama baru')+(m?' · '+m+' SKU masih kosong — upload file berisi SKU Name & SKU Code':'');}
+  const s=$id('bcStatus');s.className='iv-status';s.textContent='Mengambil nama produk dari database…';
+  try{const m0=missing();await fetchNames();save();render();const m=missing(),n=Math.max(m0-m,0);const tot=rep&&rep.rows?rep.rows.length:0;s.textContent=(m?'✓ '+nf(tot-m)+' dari '+nf(tot)+' SKU sudah ada nama'+(n?' ('+n+' baru dari database)':''):'✓ Semua SKU sudah ada nama')+(m?' · '+m+' SKU masih kosong — upload file inventory by bin / berisi SKU Name & SKU Code':'');}
   catch(e){s.className='iv-status err';s.textContent='Gagal: '+(e.message||e)+' Upload file berisi kolom SKU Name & SKU Code (mis. Stock Database).'}
  }
  function sesiMatched(R){
@@ -655,7 +678,7 @@
    if(old){R.scope=old.scope;R.jenis=old.jenis;R.tgl=old.tgl;const o={};old.rows.forEach(r=>{if(old.edit&&old.edit[r.k]!=null)o[r.sku+'|'+r.bin+'|'+r.d]=old.edit[r.k]});R.rows.forEach(r=>{const v=o[r.sku+'|'+r.bin+'|'+r.d];if(v!=null)R.edit[r.k]=v})}
    rep=R;applyNames();save();remember();render();
    s.textContent='✓ '+nf(R.st.lines)+' baris BC '+cap(R.label)+' terbaca · '+R.rows.length+' baris selisih';H.log('upload',cap(R.label),'rincian · '+R.st.lines+' baris · '+R.rows.length+' selisih');
-   if(missing()&&configured()&&localStorage.getItem('salesTrackingPin'))names();
+   if(missing()&&configured()&&(H.fetchNames?localStorage.getItem('salesTrackingPin'):true))names();
   }catch(e){s.className='iv-status err';s.textContent='Gagal membaca file: '+(e.message||e)}
  }
  $id('bcUp').onclick=()=>$id('bcFile').click();
