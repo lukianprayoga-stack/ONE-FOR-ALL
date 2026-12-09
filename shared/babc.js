@@ -713,5 +713,6 @@
  // SH Kit: database nama produk Hub diunduh/diperbarui otomatis di latar belakang; BA yang masih ada SKU tanpa nama ikut dilengkapi
  if(!H.fetchNames&&H.api&&ST.reg)setTimeout(()=>{if(rep&&missing())names();else pullDb().then(()=>{if(rep&&missing()&&applyNames()){save();render()}})},2500);
  window.bcRender=render;window.ofaBcXlsx=R=>book(R||rep);
+ window.shkNamaSku=k=>{try{return nameMap()[String(k==null?'':k).trim()]||''}catch(e){return ''}};
  render();
 };

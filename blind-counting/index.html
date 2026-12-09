@@ -724,7 +724,7 @@ body.locked{overflow:hidden}
 .cd-res.no .cd-d{background:var(--line);color:var(--mut);font-size:30px}
 .cd-big small{display:block;font-size:12px;font-weight:700;color:var(--mut)}.cd-big b{display:block;font-size:17px;line-height:1.25;color:var(--title,var(--fg))}
 .cd-res.no .cd-big b{font-size:20px;letter-spacing:.5px}
-.cd-sku{margin:2px 0 0;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.cd-nm{margin:2px 0 0;font-weight:600;font-size:.95rem}.cd-sku{margin:2px 0 0;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
 .cd-pr{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-top:10px}
 .cd-net{font-size:24px;letter-spacing:-.5px}.cd-pr s{color:var(--mut);font-size:14px}
 .cd-nor{flex-basis:100%;font-size:13px;color:var(--mut)}.cd-nor b{color:var(--fg)}
@@ -749,7 +749,7 @@ body.locked{overflow:hidden}
 .cd-acts{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
 .sc-res+.cd-cnt{margin-top:6px}
 </style>
-<script src="../shared/babc.js?v=4"></script><script src="../shared/kas.js?v=1"></script><script src="../shared/budget.js?v=1"></script><script src="../shared/promo.js?v=4"></script><script src="../shared/lembur.js?v=1"></script><script src="../shared/na.js?v=1"></script><script src="../shared/iklan.js?v=1"></script>
+<script src="../shared/babc.js?v=5"></script><script src="../shared/kas.js?v=1"></script><script src="../shared/budget.js?v=1"></script><script src="../shared/promo.js?v=4"></script><script src="../shared/lembur.js?v=1"></script><script src="../shared/na.js?v=1"></script><script src="../shared/iklan.js?v=1"></script>
 <script>
 /* ====== HOST MODUL BERSAMA (shared/*.js): pengaturan khusus Store Head Kit ====== */
 window.SHKV=new Proxy({},{get:(t,k)=>ST[k],set:(t,k,v)=>{ST[k]=v;return true},deleteProperty:(t,k)=>{delete ST[k];return true},has:(t,k)=>k in ST,ownKeys:()=>Reflect.ownKeys(ST),getOwnPropertyDescriptor:(t,k)=>{const d=Object.getOwnPropertyDescriptor(ST,k);if(d)d.configurable=true;return d}});
@@ -2046,10 +2046,12 @@ SHKMOD.na(SHKV,BIG,stSave,SHKHOST); /* NEW ARRIVAL (database new arrival dari ad
 
  /* ---------- riwayat ---------- */
  const simpanH=()=>{try{BIG.setItem(HK,JSON.stringify(H.slice(0,500)))}catch(e){}};
+ /* nama produk dari database nama Hub (BA BC) untuk SKU yang tidak promo */
+ const namaSku=k=>{try{return window.shkNamaSku?shkNamaSku(k):''}catch(e){return ''}};
  function catat(R){
   if(!R||(R.type!=='sku'&&R.type!=='none')||!(R.sku||'').length)return;
   const i=R.type==='sku'?R.list[0]:null,k=R.sku,o=H.find(x=>x.k===k&&x.m===mode);
-  const rec={k,m:mode,n:i?i.nama:(o&&o.n)||'',lbl:i?i.lbl:'',grp:i?i.grp:'Tidak diskon',net:i?i.net:0,normal:i?i.normal:0,tier:i&&i.tier?i.tier.map(t=>[t.q,t.d,t.price]):null,
+  const rec={k,m:mode,n:i?i.nama:(o&&o.n)||namaSku(k),lbl:i?i.lbl:'',grp:i?i.grp:'Tidak diskon',net:i?i.net:0,normal:i?i.normal:0,tier:i&&i.tier?i.tier.map(t=>[t.q,t.d,t.price]):null,
    pj:i?i.p.judul:'',per:i?SP.periode(i.p):'',rem:i?i.rem:'',qty:(o?o.qty:0)+1,at:Date.now()};
   H=[rec].concat(H.filter(x=>x!==o));simpanH();n++;
  }
@@ -2071,7 +2073,8 @@ SHKMOD.na(SHKV,BIG,stSave,SHKHOST); /* NEW ARRIVAL (database new arrival dari ad
    return `<div class="cd-res"><p class="cd-lh">${R.type==='art'?`Kode artikel <b>${esc(R.code)}</b>`:`Nama mengandung “${esc(R.q)}”`} · ${nf(L.length)}${L.length>=60&&R.type==='cari'?'+':''} SKU promo</p><div class="cd-rows">${L.map(rowHtml).join('')}</div><p class="hint" style="margin:6px 0 0">Ketuk salah satu untuk melihat detail &amp; mencatatnya.</p></div>`}
   // tidak ditemukan
   const lain=mode==='toko'?'Bazaar & FS':'Toko reguler';
-  return `<div class="cd-res no"><div class="cd-big"><span class="cd-d">✕</span><div><small>${R.nama?'Nama tidak ditemukan':'Tidak ada di daftar promo'}</small><b>TIDAK DISKON</b><p class="cd-sku">${esc(R.sku||R.q)} · daftar ${esc(SP.LOK[mode]||mode)}</p></div></div>
+  const nm=!R.nama&&R.sku?namaSku(R.sku):'';
+  return `<div class="cd-res no"><div class="cd-big"><span class="cd-d">✕</span><div><small>${R.nama?'Nama tidak ditemukan':'Tidak ada di daftar promo'}</small><b>TIDAK DISKON</b>${nm?`<p class="cd-nm">${esc(cap(nm))}</p>`:''}<p class="cd-sku">${esc(R.sku||R.q)} · daftar ${esc(SP.LOK[mode]||mode)}</p></div></div>
    ${R.alt?`<p class="cd-alt">Ada di daftar <b>${esc(lain)}</b>: ${R.alt.map(a=>esc(a.lbl)+' ('+esc(a.p.judul)+')').join(', ')}. Ganti mode di atas bila sedang menyiapkan ${mode==='toko'?'bazaar':'toko'}.</p>`:''}
    ${R.art&&R.art.length?`<p class="cd-lh" style="margin-top:8px">Ukuran/warna lain dari artikel ini yang promo:</p><div class="cd-rows">${R.art.map(rowHtml).join('')}</div>`:''}</div>`;
  }
@@ -2208,7 +2211,7 @@ document.getElementById('appSet').onclick=()=>document.getElementById('bcCfg').c
   if(scroll)scrollTo({top:0})}
  function tile(t,i){const o=(ST.open||{})[t.k];
   return '<button type="button" class="hm-t" data-go="'+t.k+'" style="--i:'+i+'"><span class="hm-ic">'+svg(t.k)+'</span><b>'+esc(t.n)+'</b><small>'+esc(t.d)+'</small><em class="'+(o?'on':'')+'">'+(o?'Dibuka '+lalu(o):'Belum pernah dibuka')+'</em></button>'}
- const WN='2026-12-08c';
+ const WN='2026-12-09a';
  function home(){const el=$('homeBody');if(!el)return;const r=ST.reg||{},now=new Date(),h=now.getHours();
   const sapa=h<11?'Selamat pagi':h<15?'Selamat siang':h<18?'Selamat sore':'Selamat malam';
   const nm=String(r.nama||'').trim().split(/\s+/)[0]||'';const nmT=nm?nm.charAt(0).toUpperCase()+nm.slice(1).toLowerCase():'';
@@ -2222,7 +2225,7 @@ document.getElementById('appSet').onclick=()=>document.getElementById('bcCfg').c
    (lt?'<button type="button" class="hm-cont" data-go="'+lt+'"><span class="hm-ic">'+svg(lt)+'</span><span><small>Terakhir dibuka '+lalu((ST.open||{})[lt])+'</small><b>'+esc(NAMA[lt])+'</b></span><i>Lanjutkan</i></button>':
     '<button type="button" class="hm-cont" data-go="bc"><span class="hm-ic">'+svg('bc')+'</span><span><small>Mulai dari sini</small><b>BA Blind Counting</b></span><i>Buka</i></button>')+
    '</section>'+
-   (seen!==WN?'<div class="hm-new"><div><b>Yang baru di Store Head Kit</b><ul><li><b>Cek Diskon</b>: scan barcode atau ketik SKU / kode artikel untuk langsung tahu diskonnya, tanpa mencari di Excel. Ada mode <b>Toko reguler</b> dan <b>Bazaar &amp; FS</b> untuk loading persiapan bazaar, lengkap dengan riwayat dan jumlah scan per diskon.</li><li><b>Produk Promo</b> kini menampilkan beberapa promo sekaligus, lengkap dengan periode berlaku dan keterangannya, termasuk promo bertingkat (harga beli 1 dan beli 2 per pcs). Scan barcode ikut menampilkannya.</li><li><b>Sales Harian</b> (menu Penjualan / Lainnya): report sales per hari dari file DSR, lengkap dengan target harian, traffic per jam, CR, basket size dan top RA, siap disalin ke WhatsApp atau diunduh Excel.</li><li><b>Cadangkan &amp; pulihkan data</b> (menu Lainnya atau bawah halaman): simpan semua data ke satu file di HP atau Google Drive sendiri, lalu pulihkan di HP baru.</li><li><b>Target RA</b> di Performa RA: atur target bulanan Sales RA, Endless Aisle, dan Voucher untuk toko dan tiap RA, lalu pantau capaian dan kebutuhan per hari.</li><li><b>Bukti Iklan &amp; Paid Promote</b> (menu Lainnya): catat pembayaran iklan Meta/TikTok dan paid promote lokal, lampirkan bukti, lalu cetak bukti A4, BAST GPU-FRM-12 dan rekap realisasi budget atau Excel.</li></ul></div><button type="button" data-wn aria-label="Tutup info">×</button></div>':'')+
+   (seen!==WN?'<div class="hm-new"><div><b>Yang baru di Store Head Kit</b><ul><li><b>Scan kamera</b> kini membaca barcode label harga EIGER di iPhone, laptop, dan HP Android mana pun, juga saat offline. Produk yang tidak diskon ikut menampilkan namanya.</li><li><b>Cek Diskon</b>: scan barcode atau ketik SKU / kode artikel untuk langsung tahu diskonnya, tanpa mencari di Excel. Ada mode <b>Toko reguler</b> dan <b>Bazaar &amp; FS</b> untuk loading persiapan bazaar, lengkap dengan riwayat dan jumlah scan per diskon.</li><li><b>Produk Promo</b> kini menampilkan beberapa promo sekaligus, lengkap dengan periode berlaku dan keterangannya, termasuk promo bertingkat (harga beli 1 dan beli 2 per pcs). Scan barcode ikut menampilkannya.</li><li><b>Sales Harian</b> (menu Penjualan / Lainnya): report sales per hari dari file DSR, lengkap dengan target harian, traffic per jam, CR, basket size dan top RA, siap disalin ke WhatsApp atau diunduh Excel.</li><li><b>Cadangkan &amp; pulihkan data</b> (menu Lainnya atau bawah halaman): simpan semua data ke satu file di HP atau Google Drive sendiri, lalu pulihkan di HP baru.</li><li><b>Target RA</b> di Performa RA: atur target bulanan Sales RA, Endless Aisle, dan Voucher untuk toko dan tiap RA, lalu pantau capaian dan kebutuhan per hari.</li><li><b>Bukti Iklan &amp; Paid Promote</b> (menu Lainnya): catat pembayaran iklan Meta/TikTok dan paid promote lokal, lampirkan bukti, lalu cetak bukti A4, BAST GPU-FRM-12 dan rekap realisasi budget atau Excel.</li></ul></div><button type="button" data-wn aria-label="Tutup info">×</button></div>':'')+
    '<h2 class="hm-h">Alat kerja</h2><div class="hm-grid'+(first?' hm-in':'')+'">'+TOOLS.map((t,i)=>tile(t,i)).join('').replace(neverUsed?'class="hm-t" data-go="bc"':'\u0000','class="hm-t first" data-go="bc"')+'</div>'+
    '<button type="button" class="hm-fb" id="fbHome"><span class="hm-ic">'+svg('fb')+'</span><span><b>Ada saran atau kendala?</b>Kirim masukan, dibaca langsung oleh pembuat aplikasi.</span></button>';
   const sub=$('appSub');if(sub)sub.textContent=r.toko?r.toko+' · '+r.site:'Alat kerja harian Store Head'}
@@ -2262,7 +2265,113 @@ appStart();
  const J=k=>{try{return JSON.parse(BIG.getItem(k)||'null')}catch(e){return null}};
  const warna=nm=>{const p=String(nm||'').split(',').map(x=>x.trim());return p.length>=3?p[p.length-2].toUpperCase():''};
  const ukuran=nm=>{const p=String(nm||'').split(',').map(x=>x.trim());return p.length>=3?p[p.length-1]:''};
- let stream=null,timer=null,det=null,h5=null,mode='',last='',lastAt=0,n=0,hist=[],cache=null,libP=null,torch=false;
+ let stream=null,timer=null,det=null,has93=false,h5=null,mode='',last='',lastAt=0,n=0,hist=[],cache=null,libP=null,torch=false,cv=null;
+ /* ---------- Code 93: format barcode label harga EIGER. Library html5-qrcode tidak punya pembaca Code 93,
+   jadi dibaca sendiri (offline) untuk iPhone, laptop, dan HP tanpa BarcodeDetector Code 93 ---------- */
+ const C93=(function(){
+  const PT=['131112','111213','111312','111411','121113','121212','121311','111114','131211','141111','211113','211212','211311','221112','221211','231111','112113','112212','112311','122112','132111','111123','111222','111321','121122','131121','212112','212211','211122','211221','221121','222111','112122','112221','122121','123111','121131','311112','311211','321111','112131','113121','211131','121221','312111','311121','122211','111141'];
+  const CH='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%';
+  const PR=PT.map(p=>{const e=[...p].map(Number);return [e[0]+e[1],e[1]+e[2],e[2]+e[3],e[3]+e[4]]});
+  const STAR=47;
+  /* satu karakter = 3 bar + 3 spasi = 9 modul; dicocokkan lewat jumlah pasangan (tahan blur & ketebalan tinta) */
+  function sym(r,i){
+   const S=r[i]+r[i+1]+r[i+2]+r[i+3]+r[i+4]+r[i+5];if(S<11)return null;const u=S/9;
+   const p0=(r[i]+r[i+1])/u,p1=(r[i+1]+r[i+2])/u,p2=(r[i+2]+r[i+3])/u,p3=(r[i+3]+r[i+4])/u;
+   let b=-1,be=1e9,b2=1e9;
+   for(let c=0;c<48;c++){const q=PR[c];const e=(p0-q[0])**2+(p1-q[1])**2+(p2-q[2])**2+(p3-q[3])**2;if(e<be){b2=be;be=e;b=c}else if(e<b2)b2=e}
+   return be<0.9&&b2-be>0.25?{c:b,S}:null;
+  }
+  function cek(v){
+   const n=v.length-2;let c=0,k=0;
+   for(let i=n-1,w=1;i>=0;i--,w=w%20+1)c+=v[i]*w;
+   if(c%47!==v[n])return false;
+   for(let i=n,w=1;i>=0;i--,w=w%15+1)k+=v[i]*w;
+   return k%47===v[n+1];
+  }
+  /* r: panjang run, r[0] spasi (boleh 0), bar di indeks ganjil */
+  function runs(r){
+   for(let i=1;i+25<r.length;i+=2){
+    const s=sym(r,i);if(!s||s.c!==STAR)continue;const u=s.S/9;
+    if(r[i-1]<u*2.5)continue;
+    const out=[];let j=i+6,ok=false;
+    while(j+6<r.length&&out.length<64){
+     const t=sym(r,j);if(!t||Math.abs(t.S-s.S)>s.S*.3)break;
+     if(t.c===STAR){const tb=r[j+6];if(tb>u*.3&&tb<u*3&&(j+7>=r.length||r[j+7]>u*2))ok=true;break}
+     if(t.c>42)break;out.push(t.c);j+=6;
+    }
+    if(ok&&out.length>=3&&cek(out))return out.slice(0,-2).map(c=>CH[c]).join('');
+   }
+   return '';
+  }
+  /* run bar/spasi dengan posisi tepi sub-piksel (penting untuk barcode kecil / jauh) */
+  function bin(v,th){
+   const r=[];let bar=v[0]<th[0],prev=0;if(bar)r.push(0);
+   for(let i=1;i<v.length;i++){
+    const d=v[i]<th[i];if(d===bar)continue;
+    const a=v[i-1]-th[i-1],b=v[i]-th[i],x=i-1+(a===b?.5:a/(a-b));
+    r.push(x-prev);prev=x;bar=d;
+   }
+   r.push(v.length-prev);return r;
+  }
+  function line(v){
+   const L=v.length;if(L<60)return '';
+   let mn=255,mx=0;for(let i=0;i<L;i++){const x=v[i];if(x<mn)mn=x;if(x>mx)mx=x}
+   if(mx-mn<40)return '';
+   const m=(mn+mx)/2,g=new Float32Array(L).fill(m);
+   const R=Math.max(12,L>>5),ps=new Float64Array(L+1);for(let i=0;i<L;i++)ps[i+1]=ps[i]+v[i];
+   const lo=new Float32Array(L),mi=new Float32Array(L);
+   for(let i=0;i<L;i++){const a=Math.max(0,i-R),b=Math.min(L,i+R+1),u=(ps[b]-ps[a])/(b-a);lo[i]=u;mi[i]=(u+m)/2}
+   for(const th of [g,mi,lo]){
+    const r=bin(v,th);if(r.length<26)continue;
+    let t=runs(r);if(t)return t;
+    const rv=r.slice().reverse(),rr=r.length%2===1?rv:[0].concat(rv);/* label terbalik */
+    t=runs(rr);if(t)return t;
+   }
+   return '';
+  }
+  function gray(img){
+   const d=img.data,n=img.width*img.height,g=new Uint8Array(n);
+   for(let i=0,j=0;i<n;i++,j+=4)g[i]=(d[j]*77+d[j+1]*150+d[j+2]*29)>>8;
+   return g;
+  }
+  function sample(g,W,H,cx,cy,ang){
+   const ca=Math.cos(ang),sa=Math.sin(ang);
+   let t0=-1e9,t1=1e9;
+   const lim=(p,d,max)=>{if(Math.abs(d)<1e-6)return p>=0&&p<=max-1?[-1e9,1e9]:[1,-1];let a=(0-p)/d,b=(max-1-p)/d;return a<b?[a,b]:[b,a]};
+   const [ax,bx]=lim(cx,ca,W),[ay,by]=lim(cy,sa,H);t0=Math.max(ax,ay);t1=Math.min(bx,by);
+   if(!(t1>t0))return null;
+   const n=Math.floor(t1-t0),v=new Uint8Array(n);
+   for(let k=0;k<n;k++){
+    const x=cx+(t0+k)*ca,y=cy+(t0+k)*sa,x0=x|0,y0=y|0,fx=x-x0,fy=y-y0,i=y0*W+x0,x1=x0<W-1?1:0,y1=y0<H-1?W:0;
+    v[k]=(g[i]*(1-fx)+g[i+x1]*fx)*(1-fy)+(g[i+y1]*(1-fx)+g[i+y1+x1]*fx)*fy;
+   }
+   return v;
+  }
+  /* img: ImageData. foto=true memeriksa lebih banyak garis & sudut */
+  function scan(img,o){
+   o=o||{};const W=img.width,H=img.height;if(!W||!H)return '';
+   const g=gray(img),D=Math.PI/180;
+   const fr=o.foto?Array.from({length:23},(_,i)=>.06+i*.04):[.5,.44,.56,.38,.62,.32,.68,.26,.74];
+   const an=o.foto?[0,-3,3,-6,6,-9,9,-12,12,-16,16,90,87,93,84,96]:[0,-4,4,-8,8,90];
+   for(const a of an){
+    const vert=Math.abs(a)>45;
+    for(const f of fr){
+     const cx=vert?W*f:W/2,cy=vert?H/2:H*f;
+     const v=sample(g,W,H,cx,cy,a*D);if(!v)continue;
+     const t=line(v);if(t)return t;
+    }
+   }
+   return '';
+  }
+  return {scan,line};
+ })();
+ function c93From(src,foto){
+  const sw=src.videoWidth||src.naturalWidth||src.width,sh=src.videoHeight||src.naturalHeight||src.height;if(!sw||!sh)return '';
+  const k=Math.min(1,(foto?2000:1280)/Math.max(sw,sh)),w=Math.round(sw*k),h=Math.round(sh*k);
+  cv=cv||document.createElement('canvas');if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;
+  try{const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,w,h);return C93.scan(x.getImageData(0,0,w,h),{foto})}catch(e){return ''}
+ }
+ function t93(){if(mode!=='lib'&&mode!=='own')return;const v=mode==='own'?$i('scVid'):ov.querySelector('#scLib video');try{if(v&&v.readyState>=2){const t=c93From(v);if(t)hit(t)}}catch(e){}timer=setTimeout(t93,200)}
  const msg=t=>{$i('scMsg').textContent=t};
  const lib=()=>window.Html5Qrcode?Promise.resolve():libP||(libP=new Promise((ok,no)=>{const s=document.createElement('script');s.src=LIB;s.onload=ok;s.onerror=()=>{libP=null;s.remove();no(new Error('lib'))};document.head.appendChild(s)}));
  /* ---------- data lokal (sudah diunduh di menu Produk Promo / New Arrival / inventory) ---------- */
@@ -2307,7 +2416,8 @@ appStart();
  function show(R){
   let h;
   if(R.none){
-   h='<div class="sc-res"><h4>Kode tidak ditemukan</h4><p class="sc-sku">'+esc(R.code)+'</p><p class="sc-info" style="margin-top:0">Kode ini tidak ada di daftar promo, new arrival, maupun inventory toko. Cek lagi angkanya, atau perbarui data di menu Produk Promo / New Arrival.</p>'+sumber()+'</div>';
+   const nmx=window.shkNamaSku?shkNamaSku(R.code):'';
+   h='<div class="sc-res"><h4>'+(nmx?esc(cap(nmx)):'Kode tidak ditemukan')+'</h4><p class="sc-sku">'+esc(R.code)+'</p><p class="sc-info" style="margin-top:0">'+(nmx?'Produk ini tidak ada di daftar promo, new arrival, maupun inventory toko (tidak diskon).':'Kode ini tidak ada di daftar promo, new arrival, maupun inventory toko. Cek lagi angkanya, atau perbarui data di menu Produk Promo / New Arrival.')+'</p>'+sumber()+'</div>';
   }else{
    const SPx=window.SHKPROMO,D0=data(),pr0=R.p||R.pa,prog=SPx&&pr0&&D0.PM?D0.PM.get(SPx.pid(pr0)):null,I=SPx&&pr0?SPx.info(pr0,prog):null,tier=I&&I.tier;
    const p=R.p,d=I?I.d:p?Number(p[2])||0:R.pa?Number(R.pa[2])||0:0,net=p?(I?I.net:Number(p[3])||0):0;
@@ -2343,8 +2453,8 @@ appStart();
  function hit(txt){const t=String(txt||'').trim();if(!t)return;const now=Date.now();if(t===last&&now-lastAt<2500)return;last=t;lastAt=now;cek(t,true)}
  /* ---------- kamera ---------- */
  const FMT=['ean_13','ean_8','code_128','code_39','code_93','upc_a','upc_e','itf','codabar','qr_code'];
- async function nativeDet(){if(!('BarcodeDetector' in window))return null;try{const s=await BarcodeDetector.getSupportedFormats();const f=FMT.filter(x=>s.includes(x));return f.length?new BarcodeDetector({formats:f}):null}catch(e){return null}}
- async function tick(){if(mode!=='native'||!det)return;const v=$i('scVid');try{if(v.readyState>=2){const r=await det.detect(v);if(r&&r.length)hit(r[0].rawValue)}}catch(e){}if(mode==='native')timer=setTimeout(tick,180)}
+ async function nativeDet(){if(!('BarcodeDetector' in window))return null;try{const s=await BarcodeDetector.getSupportedFormats();const f=FMT.filter(x=>s.includes(x));has93=f.includes('code_93');return f.length?new BarcodeDetector({formats:f}):null}catch(e){return null}}
+ async function tick(){if(mode!=='native'||!det)return;const v=$i('scVid');try{if(v.readyState>=2){const r=await det.detect(v);if(r&&r.length)hit(r[0].rawValue);else if(!has93){const t=c93From(v);if(t)hit(t)}}}catch(e){}if(mode==='native')timer=setTimeout(tick,180)}
  function gagal(e){
   const nm=e&&(e.name||String(e));
   if(/NotAllowed|Permission/i.test(nm))msg('Izin kamera ditolak. Izinkan kamera di pengaturan browser, atau ketik kode / scan dari foto.');
@@ -2373,8 +2483,19 @@ appStart();
    h5=new Html5Qrcode('scLib',Object.assign({verbose:false},fm.length?{formatsToSupport:fm}:{}));
    await h5.start({facingMode:'environment'},{fps:12,qrbox:(w,h)=>({width:Math.max(150,Math.floor(w*.82)),height:Math.max(80,Math.floor(h*.4))}),aspectRatio:4/3},t=>hit(t),()=>{});
    if(ov.hidden){await stop();return}
-   mode='lib';msg('Arahkan kotak ke barcode label harga');
-  }catch(e){await stop();gagal(e)}
+   mode='lib';msg('Arahkan kotak ke barcode label harga');t93();
+  }catch(e){
+   await stop();if(ov.hidden)return;if(/NotAllowed|Permission/i.test(e&&e.name||''))return gagal(e);
+   /* library tidak termuat (offline) atau gagal: kamera sendiri + pembaca Code 93 */
+   try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+    if(ov.hidden){await stop();return}
+    const v=$i('scVid');v.srcObject=stream;v.hidden=false;await v.play().catch(()=>{});
+    mode='own';msg('Arahkan kotak ke barcode label harga');
+    try{const tr=stream.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};$i('scTorch').hidden=!cp.torch}catch(x){}
+    t93();
+   }catch(e2){await stop();gagal(e2)}
+  }
  }
  async function stop(){
   clearTimeout(timer);timer=null;const m=mode;mode='';
@@ -2382,9 +2503,14 @@ appStart();
   const v=$i('scVid');v.srcObject=null;v.hidden=true;$i('scTorch').hidden=true;torch=false;$i('scTorch').textContent='Nyalakan senter';
   if(h5){const x=h5;h5=null;try{if(m==='lib'||x.isScanning)await x.stop()}catch(e){}try{x.clear()}catch(e){}}
  }
+ async function gambar(f){
+  if(window.createImageBitmap)try{return await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){try{return await createImageBitmap(f)}catch(x){}}
+  const u=URL.createObjectURL(f);try{const im=new Image();im.src=u;await im.decode();return im}finally{setTimeout(()=>URL.revokeObjectURL(u),1000)}
+ }
  async function foto(f){
   if(!f)return;msg('Membaca foto…');let t='';
   try{const d=det||await nativeDet();if(d){const b=await createImageBitmap(f);const r=await d.detect(b);if(r&&r.length)t=r[0].rawValue}}catch(e){}
+  if(!t){try{const im=await gambar(f);t=c93From(im,true);if(im.close)im.close()}catch(e){}}
   if(!t){try{await lib();const x=new Html5Qrcode('scTmp',{verbose:false});try{t=await x.scanFile(f,false)}finally{try{x.clear()}catch(e){}}}catch(e){t=''}}
   if(t){cek(t,true);msg(mode?'Arahkan kotak ke barcode label harga':'Barcode terbaca dari foto')}
   else msg('Barcode tidak terbaca di foto. Foto lebih dekat & terang, atau ketik kodenya.');
