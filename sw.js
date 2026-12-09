@@ -1,6 +1,6 @@
 /* Service worker ONE FOR ALL.
    Naikkan angka versi setiap kali isi aplikasi diubah agar HP mengambil versi baru. */
-const CACHE = 'ofa-v127';
+const CACHE = 'ofa-v128';
 const SHELL = [
   './',
   './index.html',
@@ -10,7 +10,7 @@ const SHELL = [
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',
-  './shared/babc.js?v=5',
+  './shared/babc.js?v=6',
   './shared/kas.js?v=1',
   './shared/budget.js?v=1',
   './shared/promo.js?v=4',

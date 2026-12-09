@@ -704,7 +704,7 @@
   const s=e.target.closest('[data-bcs]');if(s&&rep){rep.scope=s.dataset.bcs;save();remember();render();return}
   const fm=e.target.closest('[data-bcf]');if(fm&&rep){rep.fmt=fm.dataset.bcf;save();render();return}
   const a=e.target.closest('[data-bc]');if(!a||!rep)return;
-  if(a.dataset.bc==='xlsx'){const c=cfg();if(!c.store||!c.n1){if(window.ofaToast)window.ofaToast('Isi dulu nama toko & nama Store Head');settings();return}download(rep);H.log('unduh',cap(rep.label||''),rep.mode==='sesi'?'rekap sesi':'rincian');}
+  if(a.dataset.bc==='xlsx'){const c=cfg();if(!c.store||!c.n1){if(window.ofaToast)window.ofaToast('Isi dulu nama toko & nama Store Head');settings();return}download(rep);H.log('unduh',cap(rep.label||''),rep.mode==='sesi'?'rekap sesi':'rincian');try{document.dispatchEvent(new CustomEvent('shk:rayakan',{detail:{k:'bc',teks:'BA '+cap(rep.label||'')+' siap dicetak dan ditandatangani'}}))}catch(x){}}
   if(a.dataset.bc==='list')showList();
   if(a.dataset.bc==='mclist')showListMc();
   if(a.dataset.bc==='names')names();
