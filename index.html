@@ -2497,6 +2497,7 @@ div.dp-empty{border:2px dashed var(--line);background:var(--bg);border-radius:18
 .hx-sdcari{display:none}
 @media(min-width:1100px){.side .hx-sdcari{display:flex}}
 .pf-np{display:flex;gap:8px;align-items:flex-start;margin:12px 0 4px;font-size:13px;line-height:1.45}.pf-np input{margin-top:3px;width:18px;height:18px;flex:none}
+.pf-ho{margin-top:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}.pf-ho>b{display:block;font-size:13px}.pf-ho small{display:block;margin-top:3px;font-size:12px;line-height:1.45;color:var(--mut)}.pf-hob{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pf-ho select{display:inline-block;width:auto;max-width:170px;padding:4px 8px;margin:4px 4px 0 0}.pf-ho .hint{margin:8px 0 0}.pf-hocmp{margin-top:8px}
 .pf-kh{display:block;margin-top:10px}.pf-kh span{display:block;margin-bottom:4px;font-size:12.5px;font-weight:700;color:var(--mut)}.pf-kh textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13px;resize:vertical;min-height:68px}
 .pf-tbl+.pf-tbl{margin-top:8px}
 </style>
@@ -4410,7 +4411,7 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
   const j=await r.json();if(!j.ok)throw new Error(j.error||'Gagal memuat');return j.result;
  }
  const cfg=()=>Object.assign({},DEF,meta.__perfCfg2||{});
- // Kategori khusus: Discontinue & Statement dari daftar Store Head, National Promo dari database promo (SH Kit) yang berlaku.
+ // Kategori khusus: Discontinue & Statement dari daftar di Atur (bisa diisi otomatis dari report PERF HO), National Promo dari database promo (SH Kit) yang berlaku.
  // Lalu PLC (bulan sekarang - bulan masuk) x Sell Through (terjual ÷ total barang masuk); Dead Stock = PLC > 4 bulan & tidak terjual 4 bulan terakhir
  const nonProduk=o=>/^98/.test(String(o.g))||/paper ?bag|papper bag|packing w[ae]b/i.test(o.n||'');
  let khIdx=null;
@@ -4420,6 +4421,64 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
   return khIdx={sig,stt:mk(K.stt),dc:mk(K.dc)};
  }
  const diKh=(L,o)=>{const g=String(o.g).slice(0,9),c=String(o.c||'').trim().toUpperCase();return !!(L.g[g]||L.gc[g+'|'+c])};
+ // Report Product Performance dari HO (kolom SKU, PERF, Site): mengisi daftar Statement & Discontinue, label lain jadi pembanding hasil Hub
+ const HO_SITE='7014';
+ const hoTierOf=v=>{const s=norm(v);if(!s)return '';if(s==='lakusekali')return 'ls';if(s==='laku')return 'l';if(s==='cukuplaku')return 'cl';if(/^slow/.test(s))return 'sw';if(/^dead/.test(s))return 'ds';if(/^disc/.test(s))return 'dc';if(/^statem/.test(s))return 'stt';if(/^national|^promonas/.test(s))return 'np';return '?'};
+ let hoX=null;
+ function hoIdx(){
+  const H=meta.__perfHO;if(!H||!H.m)return null;if(hoX&&hoX.at===H.at)return hoX;
+  const gc={},g={};Object.keys(H.m).forEach(t=>String(H.m[t]||'').split(',').forEach(x=>{if(!x)return;const i=x.indexOf('.');if(i<0)g[x]=t;else gc[x.slice(0,i)+'|'+x.slice(i+1)]=t}));
+  return hoX={at:H.at,gc,g};
+ }
+ const hoTier=o=>{const X=hoIdx();if(!X)return '';const g=String(o.g).slice(0,9),c=String(o.c||'').trim().toUpperCase();return X.gc[g+'|'+c]||X.g[g]||''};
+ function hoHead(rows){
+  for(let i=0;i<Math.min(rows.length,30);i++){
+   const H=(rows[i]||[]).map(norm),f=re=>H.findIndex(h=>re.test(h));
+   const perf=f(/^(perf|performance|productperformance|perfstatus|kategoriperf)$/);if(perf<0)continue;
+   const sku=f(/^(sku|skucode|kodesku|article|artikel|material|genericcolor|genericwarna)$/),gen=f(/^(generic|genericcode|kodegeneric)$/);
+   if(sku<0&&gen<0)continue;
+   return {i,perf,sku,gen,col:f(/^(color|colour|warna|colorcode|kodewarna)$/),site:f(/^(site|sitecode|kodesite|plant|store|storecode|kodetoko|toko)$/),qty:f(/^(stockqty|stokqty|qty|totalqty|qtystock)$/),val:f(/^(stockvalue|stokvalue|value|nilai|nilaistok)$/)};
+  }
+  return null;
+ }
+ const hoNum=v=>typeof v==='number'?v:Number(String(v==null?'':v).replace(/[^\d-]/g,''))||0;
+ function hoCode(r,h){
+  let s=String(h.sku>=0?r[h.sku]:r[h.gen]).trim().toUpperCase();
+  if(h.sku<0&&h.col>=0&&String(r[h.col]).trim())s+='.'+String(r[h.col]).trim().toUpperCase();
+  const m=s.match(/^(\d{9})\d{0,3}(?:[\s.|_-]+([A-Z0-9][A-Z0-9 \/]*))?$/);
+  return m?(m[2]?m[1]+'.'+m[2].trim().replace(/\s+/g,' '):m[1]):'';
+ }
+ function hoDate(f){
+  const s=String(f.name||''),ok=(y,m,d)=>+m>=1&&+m<=12&&+d>=1&&+d<=31;let m=s.match(/(20\d{2})[-_.]?([01]\d)[-_.]?([0-3]\d)/);
+  if(m&&ok(m[1],m[2],m[3]))return m[1]+'-'+m[2]+'-'+m[3];
+  m=s.match(/([0-3]\d)[-_.]?([01]\d)[-_.]?(20\d{2})/);if(m&&ok(m[3],m[2],m[1]))return m[3]+'-'+m[2]+'-'+m[1];
+  const d=new Date(f.lastModified||Date.now());return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ }
+ async function hoRead(file,pick){
+  await loadXlsx();
+  const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false});
+  let best=null;
+  wb.SheetNames.forEach(n=>{const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''})||[],h=hoHead(rows);if(h&&(!best||rows.length>best.rows.length))best={rows,h}});
+  if(!best)throw new Error('Kolom PERF dan SKU tidak ditemukan. Pakai file report Product Performance dari HO.');
+  const {rows,h}=best,body=rows.slice(h.i+1),siteOf=r=>String(r[h.site]==null?'':r[h.site]).trim();
+  let site='';
+  if(h.site>=0){
+   const S={};body.forEach(r=>{const x=siteOf(r);if(x)S[x]=1});const sites=Object.keys(S).sort(),re=new RegExp('(^|\\D)'+HO_SITE+'(\\D|$)');
+   site=pick&&S[pick]?pick:sites.find(x=>re.test(x)||/solo ?baru/i.test(x))||'';
+   if(!site)return {needSite:1,sites};
+  }
+  const out={f:file.name,d:hoDate(file),site,at:Date.now(),n:0,x:0,t:{},m:{}},M={},seen={};
+  TIERS.forEach(t=>{out.t[t[0]]=[0,0,0];M[t[0]]=[]});
+  body.forEach(r=>{
+   if(site&&siteOf(r)!==site)return;
+   const code=hoCode(r,h),t=code?hoTierOf(r[h.perf]):'';if(!t)return;
+   out.n++;if(t==='?'){out.x++;return}
+   if(!seen[code]){seen[code]=t;M[t].push(code);out.t[t][2]++}
+   const k=seen[code];out.t[k][0]+=h.qty>=0?hoNum(r[h.qty]):0;out.t[k][1]+=h.val>=0?hoNum(r[h.val]):0;
+  });
+  TIERS.forEach(t=>{if(M[t[0]].length)out.m[t[0]]=M[t[0]].join(',')});
+  out.stt=M.stt;out.dc=M.dc;return out;
+ }
  function tier(o,c){
   if(o.stock<=0||nonProduk(o))return '';
   const K=khusus();
@@ -4648,7 +4707,15 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
   const B=pfBasis(),V=B==='val'?val:B==='art'?cnt:pcs,sm=(ks,o)=>ks.reduce((x,k)=>x+o[k],0),vS=sm(SEHAT,V),vT=sm(SAKIT,V),vA=vS+vT,sh=vA?vS/vA:0;
   const pc0=v=>(v*100).toFixed(1).replace('.',',')+'%',share=k=>vA?pc0(V[k]/vA):'0%';
   const row=t=>`<button type="button" class="pf-row" data-list="${t[0]}"><i style="background:${t[2]}"></i><span>${t[1]}</span><em>${share(t[0])}</em><b>${nf(cnt[t[0]])}</b><small>${B==='val'?rp0(val[t[0]]):nf(pcs[t[0]])+' pcs'}</small></button>`;
-  const K=khusus(),npOn=c.np!==false,cak=pAll?pAda/pAll:0;
+  const K=khusus(),npOn=c.np!==false,cak=pAll?pAda/pAll:0,KS=(meta.__perfKhusus||{}).src,HO=meta.__perfHO;
+  let hoRow='',hoTxt='';
+  if(HO&&HO.t){
+   const bi=B==='val'?1:B==='art'?2:0,Hv={};TIERS.forEach(t=>Hv[t[0]]=(HO.t[t[0]]||[0,0,0])[bi]);
+   const hS=sm(SEHAT,Hv),hA=hS+sm(SAKIT,Hv);let a=0,bb=0;
+   R.forEach(o=>{const t=tier(o,c);if(!t)return;const h=hoTier(o);if(!h||h==='?')return;bb++;if(h===t)a++});
+   hoRow=`<button type="button" class="pf-row restock" data-list="beda"><i style="background:#7c3aed"></i><span>Beda label dengan report HO</span><b>${nf(bb-a)}</b><small>dari ${nf(bb)} artikel</small></button>`;
+   hoTxt=`<p class="hint pf-hocmp"><b>Report HO ${tgl(HO.d)} ${String(HO.d||'').slice(0,4)}${HO.site?' · site '+esc(HO.site):''}</b>: Barang Sehat ${hA?pc0(hS/hA):'-'} di report, ${pc0(sh)} hitungan Hub (${B==='val'?'value':B==='art'?'artikel':'qty'}). Label sama untuk ${nf(a)} dari ${nf(bb)} artikel${bb?' ('+pc0(a/bb)+')':''}. Tanggal stok di report bisa berbeda dengan inventory Hub.</p>`;
+  }
   $id('pfBody').innerHTML=`<div class="pf-health">
     <div class="pf-donut">${donut(vS,vT)}<div class="pf-dc"><b>${pc0(sh)}</b><span>sehat</span></div></div>
     <div class="pf-hl">
@@ -4659,8 +4726,8 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
    </div>
    <div class="pf-rows"><p class="pf-gh ok">Barang Sehat</p>${TIERS.filter(t=>SEHAT.includes(t[0])).map(row).join('')}<p class="pf-gh bad">Barang Tidak Sehat</p>${TIERS.filter(t=>SAKIT.includes(t[0])).map(row).join('')}
    <p class="hint pf-bn">%BS = stok barang sehat ÷ total stok, dihitung dari ${B==='val'?'nilai stok (qty × harga artikel)':B==='art'?'jumlah artikel (generic-warna)':'qty (pcs) stok toko + gudang'}.${B==='val'&&cak<.995?' Harga dari katalog ada untuk '+pc0(cak)+' qty; sisanya belum ikut dihitung.':''}</p>
-   <button type="button" class="pf-row restock" data-list="rs"><i style="background:#2f80ed"></i><span>Laku tapi stok habis</span><b>${nf(rs.length)}</b><small>perlu restock</small></button></div>
-   <p class="hint">PLC = bulan sekarang − bulan barang pertama masuk. Sell through = terjual ÷ total barang yang pernah masuk (riwayat STO Inbound); bila riwayat masuk belum lengkap: terjual ÷ (terjual + stok). Dead Stock = PLC lebih dari ${c.plc} bulan dan tidak terjual 4 bulan terakhir. ${npOn?'National Promo = ada di promo nasional yang berlaku (database promo SH Kit). ':''}Statement ${nf(K.stt.n)} & Discontinue ${nf(K.dc.n)} kode dari daftar di Atur. <button type="button" class="pf-lnk" id="pfRule">Lihat aturan</button></p>
+   <button type="button" class="pf-row restock" data-list="rs"><i style="background:#2f80ed"></i><span>Laku tapi stok habis</span><b>${nf(rs.length)}</b><small>perlu restock</small></button>${hoRow}</div>${hoTxt}
+   <p class="hint">PLC = bulan sekarang − bulan barang pertama masuk. Sell through = terjual ÷ total barang yang pernah masuk (riwayat STO Inbound); bila riwayat masuk belum lengkap: terjual ÷ (terjual + stok). Dead Stock = PLC lebih dari ${c.plc} bulan dan tidak terjual 4 bulan terakhir. ${npOn?'National Promo = ada di promo nasional yang berlaku (database promo SH Kit). ':''}Statement ${nf(K.stt.n)} & Discontinue ${nf(K.dc.n)} kode dari ${KS?'report HO '+tgl(KS.d)+' (Atur)':'daftar di Atur'}. <button type="button" class="pf-lnk" id="pfRule">Lihat aturan</button></p>
    ${miss?`<p class="hint" style="color:var(--amber)">Masih perkiraan: PLC dari awal data penjualan, sell through dari penjualan 90 hari${R.some(o=>o.noSale90)?', dead stock dari 90 hari tanpa penjualan (pasang Inventory.gs v2.1 agar 4 bulan)':''}. Pasang <b>Performa.gs</b> di Apps Script agar PLC & sell through dihitung sejak barang masuk.</p>`:kira?`<p class="hint">${tx?`Barang masuk dari SKU transaction history ${tgl(plc.txFrom)} ${String(plc.txFrom).slice(0,4)} – ${tgl(plc.txTo)}. `:''}${kira?nf(kira)+' produk ditandai ≥ karena sudah ada sebelum '+(tx?'awal data transaksi':'data penjualan '+tgl(plc.salesStart))+'.':''}</p>`:''}
    ${!miss&&!tx?`<p class="hint" style="color:var(--amber)">Upload <b>SKU Transaction History</b> (lewat ⇪ Upload di Kepatuhan Display) agar tanggal barang masuk akurat.</p>`:''}`;
  };
@@ -4674,11 +4741,11 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
 
  /* --- daftar produk --- */
  function item(o,kind,c){
-  const t=TIERS.find(x=>x[0]===tier(o,c)),on=kind==='todo'&&moved().includes(o.k),price=o.promo>0?o.promo:o.price;
+  const t=TIERS.find(x=>x[0]===tier(o,c)),on=kind==='todo'&&moved().includes(o.k),price=o.promo>0?o.promo:o.price,ht=kind!=='todo'?hoTier(o):'',hn=ht&&TIERS.find(x=>x[0]===ht);
   return `<div class="iv-it${on?' done':''}" data-k="${esc(o.k)}"><span class="iv-img">${o.img?`<img loading="lazy" referrerpolicy="no-referrer" src="${esc(o.img)}" alt="">`:'🏷️'}</span>
    <span class="iv-tx"><b>${esc(o.n)}</b><small>${esc(o.c)} · ${esc(o.l4||o.l3||'-')} · ${esc(o.g)}</small>
    <small>Stok S ${nf(o.s)} · W ${nf(o.w)} · terjual 30h ${nf(o.q30)}${o.last?' · terakhir '+tgl(o.last):''}</small>
-   ${o.stock>0&&kind!=='todo'?`<small>PLC ${o.plc==null?'?':(o.plcKira?'≥':'')+Math.floor(o.plc)} bln${o.masuk?' (masuk '+tgl(o.masuk)+')':''} · ST ${pc(o.stL)} (terjual ${nf(o.tq)} ${o.rq>o.tq+o.stock?'dari '+nf(o.rq)+' pcs masuk':'sejak masuk'})${o.noSale&&o.plc>c.plc?' · 4 bln tanpa penjualan':o.tq<=0?' · belum terjual':''}${o.np?' · promo: '+esc(o.np):''}</small>`:''}
+   ${o.stock>0&&kind!=='todo'?`<small>PLC ${o.plc==null?'?':(o.plcKira?'≥':'')+Math.floor(o.plc)} bln${o.masuk?' (masuk '+tgl(o.masuk)+')':''} · ST ${pc(o.stL)} (terjual ${nf(o.tq)} ${o.rq>o.tq+o.stock?'dari '+nf(o.rq)+' pcs masuk':'sejak masuk'})${o.noSale&&o.plc>c.plc?' · 4 bln tanpa penjualan':o.tq<=0?' · belum terjual':''}${o.np?' · promo: '+esc(o.np):''}${hn?' · report HO: '+hn[1]:''}</small>`:''}
    ${kind==='todo'&&o.bw?`<small class="iv-bin">📍 ${esc(o.bw)}</small>`:''}${kind!=='todo'&&o.bs?`<small>Selling area: ${esc(o.bs)}</small>`:''}
    ${price?`<small>${rp(price)}${o.promo>0&&o.price>o.promo?` <s>${rp(o.price)}</s>`:''}</small>`:''}
    ${kind!=='todo'&&t?`<span class="iv-tag" style="background:${t[2]}">${t[1]}</span>`:''}</span>
@@ -4688,6 +4755,7 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
   const c=cfg();
   if(kind==='todo')return todo();
   if(kind==='rs')return restock();
+  if(kind==='beda')return R.filter(o=>{const t=tier(o,c),h=t&&hoTier(o);return h&&h!=='?'&&h!==t}).sort((a,b)=>b.stock-a.stock);
   const L=R.filter(o=>tier(o,c)===kind);
   return kind==='ls'||kind==='l'?L.sort((a,b)=>b.stL-a.stL||b.q30-a.q30):L.sort((a,b)=>b.stock-a.stock);
  }
@@ -4737,10 +4805,10 @@ thead{display:table-header-group}tr{page-break-inside:avoid}
  }
  window.ofaIvPdf=()=>{list=list&&list.kind==='todo'?list:{kind:'todo',q:'',cat:'',n:PAGE};return ivPdf()};
  function openList(kind){
-  const titles={todo:'Belum dipajang',rs:'Laku tapi stok habis'},t=TIERS.find(x=>x[0]===kind);
+  const titles={todo:'Belum dipajang',rs:'Laku tapi stok habis',beda:'Beda dengan report HO'},t=TIERS.find(x=>x[0]===kind);
   list={kind,q:'',cat:'',n:PAGE};
   openModal(titles[kind]||(t?t[1]:'Produk'),`<div class="iv-list">
-   ${kind==='todo'?'<p class="hint" style="margin:0 0 8px">Produk ini punya stok di gudang (W) tapi tidak ada di selling area (S). Ambil dari bin yang tertera, pajang, lalu centang. Persentase resmi diperbarui saat inventory diupload ulang.</p>':''}
+   ${kind==='todo'?'<p class="hint" style="margin:0 0 8px">Produk ini punya stok di gudang (W) tapi tidak ada di selling area (S). Ambil dari bin yang tertera, pajang, lalu centang. Persentase resmi diperbarui saat inventory diupload ulang.</p>':''}${kind==='beda'?'<p class="hint" style="margin:0 0 8px">Label berwarna = hitungan Hub dari inventory terbaru. <b>Report HO</b> = kolom PERF di report yang diupload. Perbedaan bisa karena tanggal stok berbeda, data barang masuk belum lengkap, atau batas persen per kategori di HO.</p>':''}
    <div class="iv-tools"><input class="in" id="ivQ" type="search" placeholder="Cari nama, warna, kode, bin…">${kind==='todo'?'<button type="button" class="btn ghost" id="ivPdf">🖨 Cetak / PDF</button>':''}</div>
    <div class="dp-chips" id="ivCats"></div>
    <p class="hint" id="ivCnt" style="margin:8px 0 0"></p><div id="ivItems"></div></div>`);
@@ -4778,11 +4846,32 @@ thead{display:table-header-group}tr{page-break-inside:avoid}
     <label class="pf-np"><input type="checkbox" id="pfNp" ${c.np!==false?'checked':''}> Barang di promo nasional yang berlaku (database promo SH Kit) dihitung <b>National Promo</b></label>
     ${ta('pfStt','Daftar Statement (Barang Sehat)',KH.stt,'Satu kode per baris: generic 910000059 atau generic.warna 910000059.BLU')}
     ${ta('pfDc','Daftar Discontinue (Barang Tidak Sehat)',KH.dc,'Satu kode per baris. Bisa tempel langsung dari kolom Excel')}
+    <div class="pf-ho"><b>Isi otomatis dari report HO</b>
+     <small>Pilih file Excel Product Performance dari HO yang punya kolom SKU, PERF, dan Site, seperti Contoh Report di materi. Hub mengambil baris site ${HO_SITE}: label Statement dan Discontinue mengisi daftar di atas, label lainnya dipakai sebagai pembanding hasil Hub.</small>
+     ${meta.__perfHO?`<small>Report terpasang: ${esc(meta.__perfHO.f)} · ${tgl(meta.__perfHO.d)} ${String(meta.__perfHO.d||'').slice(0,4)} · ${nf(meta.__perfHO.n)} baris</small>`:''}
+     <div class="pf-hob"><button class="btn ghost" type="button" id="pfHoBtn">⇪ Pilih file report</button>${meta.__perfHO?'<button class="btn ghost" type="button" id="pfHoDel">Hapus report</button>':''}</div>
+     <input type="file" id="pfHoFile" accept=".xlsx,.xls,.xlsm,.csv" hidden>
+     <p class="hint" id="pfHoMsg"></p></div>
     <div id="pfPrev">${aturan(c)}</div>
     <p class="hint" id="pfErr" style="color:#e5484d;min-height:1em"></p>
     <div class="row"><button class="btn" type="button" id="pfSave">Simpan</button><button class="btn ghost" type="button" id="pfReset">Pakai parameter awal</button></div>`);
    const read=()=>{const v={};document.querySelectorAll('[data-cfg]').forEach(i=>v[i.dataset.cfg]=Number(i.value));return v};
    document.querySelectorAll('[data-cfg]').forEach(i=>i.addEventListener('input',()=>{const v=Object.assign({},c,read());$id('pfPrev').innerHTML=aturan(v)}));
+   let hoNew=null,hoDel=false,hoFile=null;
+   const hoMsg=(t,bad)=>{const m=$id('pfHoMsg');if(!m)return;m.innerHTML=t;m.style.color=bad?'#e5484d':''};
+   const hoGo=async pick=>{
+    hoMsg('Membaca report…');
+    try{
+     const r=await hoRead(hoFile,pick);
+     if(r.needSite){hoMsg(`Tidak ada baris site ${HO_SITE} di file ini. Pilih site yang dipakai: <select class="in" id="pfHoSite">${r.sites.slice(0,80).map(x=>`<option>${esc(x)}</option>`).join('')}</select> <button class="btn ghost" type="button" id="pfHoPick">Pakai</button>`,true);const pk=$id('pfHoPick');if(pk)pk.onclick=()=>hoGo($id('pfHoSite').value);return}
+     if(!r.n){hoMsg('Tidak ada baris dengan kode SKU dan PERF yang terbaca'+(r.site?' untuk site '+esc(r.site):'')+'.',true);return}
+     hoNew=r;hoDel=false;$id('pfStt').value=r.stt.join('\n');$id('pfDc').value=r.dc.join('\n');
+     hoMsg(`<b>${esc(r.f)}</b>: ${nf(r.n)} baris${r.site?' site '+esc(r.site):''} · ${nf(r.stt.length)} Statement · ${nf(r.dc.length)} Discontinue${r.x?' · '+nf(r.x)+' label tidak dikenal dilewati':''}. Daftar di atas sudah diganti. Periksa lalu klik <b>Simpan</b>, atau tutup tanpa menyimpan untuk membatalkan.`);
+    }catch(e){hoMsg('Gagal membaca report: '+esc(e&&e.message||e),true)}
+   };
+   $id('pfHoBtn').onclick=()=>$id('pfHoFile').click();
+   $id('pfHoFile').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;hoFile=f;hoGo('')};
+   const hd=$id('pfHoDel');if(hd)hd.onclick=()=>{hoDel=true;hoNew=null;hoMsg('Report HO dihapus saat Simpan. Daftar Statement & Discontinue tetap seperti yang tertulis di atas.')};
    const kode=id=>{const out=[],bad=[];String($id(id).value||'').split(/[\n;,]+/).forEach(l=>{const t=l.split('\t')[0].trim().toUpperCase();if(!t)return;if(/^\d{9}\d{0,3}(?:[\s.|_-]+[A-Z0-9][A-Z0-9 /]*)?$/.test(t))out.push(t.replace(/\s+/g,' '));else bad.push(t)});return {out:[...new Set(out)],bad}};
    $id('pfSave').onclick=()=>{
     const v=read();
@@ -4790,7 +4879,10 @@ thead{display:table-header-group}tr{page-break-inside:avoid}
     const st=kode('pfStt'),dc=kode('pfDc'),bad=st.bad.concat(dc.bad);
     if(bad.length){$id('pfErr').textContent='Kode tidak dikenali: '+bad.slice(0,3).join(', ')+(bad.length>3?' …':'')+'. Pakai generic 9 digit, SKU, atau generic.warna.';return}
     v.np=$id('pfNp').checked;meta.__perfCfg2=v;
-    if(st.out.length||dc.out.length)meta.__perfKhusus={stt:st.out,dc:dc.out,at:Date.now()};else delete meta.__perfKhusus;
+    const old=meta.__perfKhusus||{},sama=JSON.stringify(st.out)===JSON.stringify(old.stt||[])&&JSON.stringify(dc.out)===JSON.stringify(old.dc||[]);
+    const src=hoNew?{f:hoNew.f,d:hoNew.d}:sama&&!hoDel?old.src:null;
+    if(st.out.length||dc.out.length){meta.__perfKhusus={stt:st.out,dc:dc.out,at:Date.now()};if(src)meta.__perfKhusus.src=src}else delete meta.__perfKhusus;
+    if(hoNew){const {stt,dc,...H}=hoNew;meta.__perfHO=H}else if(hoDel)delete meta.__perfHO;
     ls.set('ofa_meta',meta);close();renderInv();
    };
    $id('pfReset').onclick=()=>{delete meta.__perfCfg2;ls.set('ofa_meta',meta);close();renderInv()};
