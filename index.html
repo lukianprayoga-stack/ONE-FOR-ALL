@@ -2496,6 +2496,9 @@ div.dp-empty{border:2px dashed var(--line);background:var(--bg);border-radius:18
 }
 .hx-sdcari{display:none}
 @media(min-width:1100px){.side .hx-sdcari{display:flex}}
+.pf-np{display:flex;gap:8px;align-items:flex-start;margin:12px 0 4px;font-size:13px;line-height:1.45}.pf-np input{margin-top:3px;width:18px;height:18px;flex:none}
+.pf-kh{display:block;margin-top:10px}.pf-kh span{display:block;margin-bottom:4px;font-size:12.5px;font-weight:700;color:var(--mut)}.pf-kh textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13px;resize:vertical;min-height:68px}
+.pf-tbl+.pf-tbl{margin-top:8px}
 </style>
 <script src="shared/babc.js?v=6"></script><script src="shared/kas.js?v=1"></script><script src="shared/budget.js?v=1"></script><script src="shared/promo.js?v=4"></script><script src="shared/lembur.js?v=1"></script><script src="shared/na.js?v=1"></script><script src="shared/iklan.js?v=1"></script>
 <script>
@@ -4375,17 +4378,19 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
  const box=document.getElementById('inv');if(!box)return;
  const $id=i=>document.getElementById(i);
  const CACHE='ofa_inv',TARGET=.95,PAGE=40;
- // Barang Sehat = Sangat Laku, Laku, Cukup Laku; Barang Tidak Sehat = Slow, Dead Stock
- const SEHAT=['ls','l','cl'],SAKIT=['sw','ds'];
- const pfBasis=()=>{try{return localStorage.getItem('ofa_pf_basis')==='art'?'art':'pcs'}catch(e){return 'pcs'}};
+ // Product Performance (materi LADP Store Performance):
+ // Barang Sehat = Laku Sekali, Laku, Cukup Laku, Statement; Barang Tidak Sehat = Slow Moving, Dead Stock, Discontinue, National Promo
+ // %BS = total stok barang sehat ÷ total stok (per qty atau per value)
+ const SEHAT=['ls','l','cl','stt'],SAKIT=['sw','ds','dc','np'];
+ const pfBasis=()=>{try{const v=localStorage.getItem('ofa_pf_basis');return v==='art'||v==='val'?v:'pcs'}catch(e){return 'pcs'}};
  function donut(a,b){
   const t=a+b,r=40,C=2*Math.PI*r,pa=t?a/t:0,la=C*pa;
   const seg=(len,off,col)=>len>0?`<circle cx="50" cy="50" r="${r}" fill="none" stroke="${col}" stroke-width="16" stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 50 50)"/>`:'';
   const gap=a>0&&b>0?1.2:0;
   return `<svg viewBox="0 0 100 100" role="img" aria-label="Barang sehat ${Math.round(pa*100)} persen"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--line)" stroke-width="16"/>${seg(la-gap,gap/2,'#16a34a')}${seg(C-la-gap,la+gap/2,'#dc2626')}</svg>`;
  }
- const TIERS=[['ls','Sangat Laku','#15803d'],['l','Laku','#22c55e'],['cl','Cukup Laku','#eab308'],['sw','Slow','#f97316'],['ds','Dead Stock','#dc2626']];
- const DEF={b1:70,b2:50,b3:30,plc:4};
+ const TIERS=[['ls','Laku Sekali','#15803d'],['l','Laku','#22c55e'],['cl','Cukup Laku','#eab308'],['stt','Statement','#0ea5e9'],['sw','Slow Moving','#f97316'],['ds','Dead Stock','#dc2626'],['dc','Discontinue','#64748b'],['np','National Promo','#a855f7']];
+ const DEF={b1:70,b2:50,b3:30,plc:4,np:true};
  const PK='ofa_plc';let plc=null;try{plc=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){plc=null}
  const NEED=['SKU Name','SKU Code','Generic Code','Bin Code','Zone Code','MC LV 2','MC LV 3','MC LV 4','Brand','Bin Category','Total Qty'];
  const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
@@ -4405,15 +4410,29 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
   const j=await r.json();if(!j.ok)throw new Error(j.error||'Gagal memuat');return j.result;
  }
  const cfg=()=>Object.assign({},DEF,meta.__perfCfg2||{});
- // PLC (bulan sejak masuk toko) x Sell Through (terjual sejak masuk / (terjual + stok)); Dead Stock = PLC > 4 bulan & tidak terjual 4 bulan terakhir
+ // Kategori khusus: Discontinue & Statement dari daftar Store Head, National Promo dari database promo (SH Kit) yang berlaku.
+ // Lalu PLC (bulan sekarang - bulan masuk) x Sell Through (terjual ÷ total barang masuk); Dead Stock = PLC > 4 bulan & tidak terjual 4 bulan terakhir
+ const nonProduk=o=>/^98/.test(String(o.g))||/paper ?bag|papper bag|packing w[ae]b/i.test(o.n||'');
+ let khIdx=null;
+ function khusus(){
+  const K=meta.__perfKhusus||{},sig=JSON.stringify(K);if(khIdx&&khIdx.sig===sig)return khIdx;
+  const mk=a=>{const g={},gc={};(a||[]).forEach(x=>{const m=String(x).trim().toUpperCase().match(/^(\d{9})\d{0,3}(?:[\s.|_-]+([A-Z0-9][A-Z0-9 /]*))?$/);if(!m)return;if(m[2])gc[m[1]+'|'+m[2].trim()]=1;else g[m[1]]=1});return {g,gc,n:Object.keys(g).length+Object.keys(gc).length}};
+  return khIdx={sig,stt:mk(K.stt),dc:mk(K.dc)};
+ }
+ const diKh=(L,o)=>{const g=String(o.g).slice(0,9),c=String(o.c||'').trim().toUpperCase();return !!(L.g[g]||L.gc[g+'|'+c])};
  function tier(o,c){
-  if(o.stock<=0)return '';
+  if(o.stock<=0||nonProduk(o))return '';
+  const K=khusus();
+  if(diKh(K.dc,o))return 'dc';
+  if(c.np!==false&&o.np)return 'np';
+  if(diKh(K.stt,o))return 'stt';
   const st=o.stL*100,muda=o.plc!=null&&o.plc<=c.plc;
   if(!muda&&o.noSale)return 'ds';
   if(muda)return st>=c.b2?'ls':st>c.b3?'l':'cl';
   return st>=c.b1?'ls':st>=c.b2?'l':st>c.b3?'cl':'sw';
  }
- const mdiff=(a,b)=>{const p=String(a).split('-').map(Number),q=String(b).split('-').map(Number);if(p.length<3||q.length<3)return 0;return Math.max(0,(Date.UTC(q[0],q[1]-1,q[2])-Date.UTC(p[0],p[1]-1,p[2]))/(864e5*30.4375))};
+ // PLC month = Current Month - Good Receipt Month (bulan kalender, sesuai materi)
+ const mdiff=(a,b)=>{const p=String(a).split('-').map(Number),q=String(b).split('-').map(Number);if(p.length<2||q.length<2||!p[0]||!q[0])return 0;return Math.max(0,(q[0]*12+q[1])-(p[0]*12+p[1]))};
  function enrich(){
   const P=plc&&plc.items?plc:null,map={};
   if(P){const F=P.fields;P.items.forEach(a=>{const o={};F.forEach((f,i)=>o[f]=a[i]);map[o.k]=o})}
@@ -4431,11 +4450,15 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
     if(P.salesStart&&start<=P.salesStart)kira=true;
     if(!P.txFrom&&x.awal&&!x.f1)kira=true;
     o.plcKira=kira;o.plc=mdiff(start,ref);o.tq=Math.max(0,x.tq||0);o.q4=x.q4||0;o.noSale=o.q4<=0;o.since=start;o.masuk=x.fi&&x.fi===start?x.fi:'';
+    // total barang masuk (STO Inbound) hanya dipakai bila barang tercatat masuk sejak awal data transaksi
+    o.rq=!kira&&x.fi&&Number(x.rq)>0?Number(x.rq):0;
    }else{
-    // belum ada data PLC: perkiraan dari 90 hari terakhir
-    o.plc=P?mdiff(P.salesStart||ref,ref):null;o.plcKira=true;o.tq=Math.max(0,o.q90||0);o.q4=o.q90||0;o.noSale=!(o.q90>0);o.since='';
+    // belum ada data PLC: perkiraan. Dead stock pakai penjualan 4 bulan bila Inventory.gs v2.1 sudah dipasang, selain itu 90 hari
+    const q4m=o.q4m!=null&&o.q4m!==''?Number(o.q4m)||0:null;
+    o.plc=P?mdiff(P.salesStart||ref,ref):null;o.plcKira=true;o.tq=Math.max(0,o.q90||0);o.q4=q4m!=null?q4m:(o.q90||0);o.noSale=!(o.q4>0);o.noSale90=q4m==null;o.since='';o.rq=0;
    }
-   o.stL=(o.tq+o.stock)>0?o.tq/(o.tq+o.stock):0;
+   // Sell through = terjual ÷ total stok yang pernah masuk ke toko; bila riwayat masuk belum lengkap: terjual ÷ (terjual + stok)
+   const den=Math.max(o.rq||0,o.tq+o.stock);o.stL=den>0?Math.min(1,o.tq/den):0;
  }
  async function loadPlc(force){
   if(!configured()||!localStorage.getItem('salesTrackingPin'))return;
@@ -4461,9 +4484,9 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
  const restock=()=>R.filter(o=>o.stock<=0&&o.q30>0).sort((a,b)=>b.q30-a.q30);
  window.ofaPerfSnap=function(){
   if(!data||!data.summary||!R)return null;
-  const c=cfg(),cnt={},pcs={};TIERS.forEach(t=>{cnt[t[0]]=0;pcs[t[0]]=0});R.forEach(o=>{const t=tier(o,c);if(t){cnt[t]++;pcs[t]+=o.stock}});
-  const s=data.summary,sm=(ks,o)=>ks.reduce((x,k)=>x+o[k],0),tp=sm(SEHAT,pcs)+sm(SAKIT,pcs),ta=sm(SEHAT,cnt)+sm(SAKIT,cnt);
-  return {date:data.meta&&data.meta.date,pcs,sehatPcs:tp?sm(SEHAT,pcs)/tp:0,sehatArt:ta?sm(SEHAT,cnt)/ta:0,gp:s.genericTotal?s.genericDisplayed/s.genericTotal:0,cp:s.colorTotal?s.colorDisplayed/s.colorTotal:0,todo:todo().length,cnt,restock:restock().length};
+  const c=cfg(),cnt={},pcs={},val={};TIERS.forEach(t=>{cnt[t[0]]=0;pcs[t[0]]=0;val[t[0]]=0});R.forEach(o=>{const t=tier(o,c);if(t){cnt[t]++;pcs[t]+=o.stock;val[t]+=o.stock*(Number(o.price)||0)}});
+  const s=data.summary,sm=(ks,o)=>ks.reduce((x,k)=>x+o[k],0),tp=sm(SEHAT,pcs)+sm(SAKIT,pcs),ta=sm(SEHAT,cnt)+sm(SAKIT,cnt),tv=sm(SEHAT,val)+sm(SAKIT,val);
+  return {date:data.meta&&data.meta.date,pcs,val,sehatPcs:tp?sm(SEHAT,pcs)/tp:0,sehatArt:ta?sm(SEHAT,cnt)/ta:0,sehatVal:tv?sm(SEHAT,val)/tv:null,gp:s.genericTotal?s.genericDisplayed/s.genericTotal:0,cp:s.colorTotal?s.colorDisplayed/s.colorTotal:0,todo:todo().length,cnt,restock:restock().length};
  };
  // Performa satu produk (generic|warna) untuk Cek Stok: kategori PLC x sell through + riwayat jual
  const normC=v=>{v=String(v||'').trim().toUpperCase();return v==='-'?'':v};
@@ -4615,28 +4638,30 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
   $id('ivBody').innerHTML=`${window.ofaDsrWarn(m.dsrBroken)}<div class="iv-grid">${tile('By generic',gp,s.genericDisplayed,s.genericTotal)}${tile('By color',cp,s.colorDisplayed,s.colorTotal)}</div>
    ${trend?`<p class="iv-trend">${trend}</p>`:''}
    <button type="button" class="iv-todo ${T.length?'':'ok'}" data-list="todo"><b>${nf(T.length)}</b><span>${T.length?'warna masih di gudang, belum dipajang':'Semua warna yang ada stoknya sudah dipajang'}<small>${T.length?(done?done+' sudah ditandai dipindah · ':'')+'Lihat daftar & lokasi bin →':''}</small></span></button>`;
-  const c=cfg(),cnt={},pcs={};TIERS.forEach(t=>{cnt[t[0]]=0;pcs[t[0]]=0});
-  R.forEach(o=>{const t=tier(o,c);if(t){cnt[t]++;pcs[t]+=o.stock}});
+  const c=cfg(),cnt={},pcs={},val={};TIERS.forEach(t=>{cnt[t[0]]=0;pcs[t[0]]=0;val[t[0]]=0});
+  let pAda=0,pAll=0;R.forEach(o=>{const t=tier(o,c);if(t){cnt[t]++;pcs[t]+=o.stock;const h=Number(o.price)||0;val[t]+=o.stock*h;pAll+=o.stock;if(h>0)pAda+=o.stock}});
+  const rp0=v=>v>=1e9?'Rp'+(v/1e9).toFixed(2).replace('.',',')+' M':v>=1e6?'Rp'+(v/1e6).toFixed(1).replace('.',',')+' jt':rp(v);
   const tot=TIERS.reduce((a,t)=>a+cnt[t[0]],0),rs=restock();
   $id('pfSub').textContent=nf(tot)+' generic-warna · PLC × sell through';
   if(window.renderSSR)window.renderSSR();
   const kira=R.filter(o=>o.stock>0&&o.plcKira).length,miss=!plc||!plc.items,tx=plc&&plc.txFrom;
-  const B=pfBasis(),V=B==='pcs'?pcs:cnt,sm=(ks,o)=>ks.reduce((x,k)=>x+o[k],0),vS=sm(SEHAT,V),vT=sm(SAKIT,V),vA=vS+vT,sh=vA?vS/vA:0;
+  const B=pfBasis(),V=B==='val'?val:B==='art'?cnt:pcs,sm=(ks,o)=>ks.reduce((x,k)=>x+o[k],0),vS=sm(SEHAT,V),vT=sm(SAKIT,V),vA=vS+vT,sh=vA?vS/vA:0;
   const pc0=v=>(v*100).toFixed(1).replace('.',',')+'%',share=k=>vA?pc0(V[k]/vA):'0%';
-  const row=t=>`<button type="button" class="pf-row" data-list="${t[0]}"><i style="background:${t[2]}"></i><span>${t[1]}</span><em>${share(t[0])}</em><b>${nf(cnt[t[0]])}</b><small>${nf(pcs[t[0]])} pcs</small></button>`;
+  const row=t=>`<button type="button" class="pf-row" data-list="${t[0]}"><i style="background:${t[2]}"></i><span>${t[1]}</span><em>${share(t[0])}</em><b>${nf(cnt[t[0]])}</b><small>${B==='val'?rp0(val[t[0]]):nf(pcs[t[0]])+' pcs'}</small></button>`;
+  const K=khusus(),npOn=c.np!==false,cak=pAll?pAda/pAll:0;
   $id('pfBody').innerHTML=`<div class="pf-health">
     <div class="pf-donut">${donut(vS,vT)}<div class="pf-dc"><b>${pc0(sh)}</b><span>sehat</span></div></div>
     <div class="pf-hl">
-     <div class="pf-seg" role="group" aria-label="Dasar persentase"><button type="button" data-pfb="pcs" class="${B==='pcs'?'on':''}">Pcs stok</button><button type="button" data-pfb="art" class="${B==='art'?'on':''}">Artikel</button></div>
-     <div class="pf-hg ok"><i></i><div><b>Barang Sehat <em>${pc0(sh)}</em></b><small>${nf(sm(SEHAT,pcs))} pcs · ${nf(sm(SEHAT,cnt))} artikel</small></div></div>
-     <div class="pf-hg bad"><i></i><div><b>Barang Tidak Sehat <em>${pc0(vA?1-sh:0)}</em></b><small>${nf(sm(SAKIT,pcs))} pcs · ${nf(sm(SAKIT,cnt))} artikel</small></div></div>
+     <div class="pf-seg" role="group" aria-label="Dasar persentase"><button type="button" data-pfb="pcs" class="${B==='pcs'?'on':''}">Qty</button><button type="button" data-pfb="val" class="${B==='val'?'on':''}">Value</button><button type="button" data-pfb="art" class="${B==='art'?'on':''}">Artikel</button></div>
+     <div class="pf-hg ok"><i></i><div><b>Barang Sehat <em>${pc0(sh)}</em></b><small>${nf(sm(SEHAT,pcs))} pcs · ${rp0(sm(SEHAT,val))} · ${nf(sm(SEHAT,cnt))} artikel</small></div></div>
+     <div class="pf-hg bad"><i></i><div><b>Barang Tidak Sehat <em>${pc0(vA?1-sh:0)}</em></b><small>${nf(sm(SAKIT,pcs))} pcs · ${rp0(sm(SAKIT,val))} · ${nf(sm(SAKIT,cnt))} artikel</small></div></div>
     </div>
    </div>
    <div class="pf-rows"><p class="pf-gh ok">Barang Sehat</p>${TIERS.filter(t=>SEHAT.includes(t[0])).map(row).join('')}<p class="pf-gh bad">Barang Tidak Sehat</p>${TIERS.filter(t=>SAKIT.includes(t[0])).map(row).join('')}
-   <p class="hint pf-bn">Persentase dihitung dari ${B==='pcs'?'jumlah pcs stok':'jumlah artikel (generic-warna)'}; artikel = generic-warna, pcs = stok toko + gudang.</p>
+   <p class="hint pf-bn">%BS = stok barang sehat ÷ total stok, dihitung dari ${B==='val'?'nilai stok (qty × harga artikel)':B==='art'?'jumlah artikel (generic-warna)':'qty (pcs) stok toko + gudang'}.${B==='val'&&cak<.995?' Harga dari katalog ada untuk '+pc0(cak)+' qty; sisanya belum ikut dihitung.':''}</p>
    <button type="button" class="pf-row restock" data-list="rs"><i style="background:#2f80ed"></i><span>Laku tapi stok habis</span><b>${nf(rs.length)}</b><small>perlu restock</small></button></div>
-   <p class="hint">PLC = umur produk di toko sejak pertama masuk. Sell through = terjual sejak masuk ÷ (terjual + stok). Dead Stock = PLC lebih dari ${c.plc} bulan dan tidak terjual 4 bulan terakhir. <button type="button" class="pf-lnk" id="pfRule">Lihat aturan</button></p>
-   ${miss?`<p class="hint" style="color:var(--amber)">Masih perkiraan dari penjualan 90 hari terakhir. Pasang <b>Performa.gs</b> di Apps Script agar PLC & sell through dihitung sejak barang masuk.</p>`:kira?`<p class="hint">${tx?`Barang masuk dari SKU transaction history ${tgl(plc.txFrom)} ${String(plc.txFrom).slice(0,4)} – ${tgl(plc.txTo)}. `:''}${kira?nf(kira)+' produk ditandai ≥ karena sudah ada sebelum '+(tx?'awal data transaksi':'data penjualan '+tgl(plc.salesStart))+'.':''}</p>`:''}
+   <p class="hint">PLC = bulan sekarang − bulan barang pertama masuk. Sell through = terjual ÷ total barang yang pernah masuk (riwayat STO Inbound); bila riwayat masuk belum lengkap: terjual ÷ (terjual + stok). Dead Stock = PLC lebih dari ${c.plc} bulan dan tidak terjual 4 bulan terakhir. ${npOn?'National Promo = ada di promo nasional yang berlaku (database promo SH Kit). ':''}Statement ${nf(K.stt.n)} & Discontinue ${nf(K.dc.n)} kode dari daftar di Atur. <button type="button" class="pf-lnk" id="pfRule">Lihat aturan</button></p>
+   ${miss?`<p class="hint" style="color:var(--amber)">Masih perkiraan: PLC dari awal data penjualan, sell through dari penjualan 90 hari${R.some(o=>o.noSale90)?', dead stock dari 90 hari tanpa penjualan (pasang Inventory.gs v2.1 agar 4 bulan)':''}. Pasang <b>Performa.gs</b> di Apps Script agar PLC & sell through dihitung sejak barang masuk.</p>`:kira?`<p class="hint">${tx?`Barang masuk dari SKU transaction history ${tgl(plc.txFrom)} ${String(plc.txFrom).slice(0,4)} – ${tgl(plc.txTo)}. `:''}${kira?nf(kira)+' produk ditandai ≥ karena sudah ada sebelum '+(tx?'awal data transaksi':'data penjualan '+tgl(plc.salesStart))+'.':''}</p>`:''}
    ${!miss&&!tx?`<p class="hint" style="color:var(--amber)">Upload <b>SKU Transaction History</b> (lewat ⇪ Upload di Kepatuhan Display) agar tanggal barang masuk akurat.</p>`:''}`;
  };
  window.ofaInvBrief=function(){
@@ -4653,7 +4678,7 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
   return `<div class="iv-it${on?' done':''}" data-k="${esc(o.k)}"><span class="iv-img">${o.img?`<img loading="lazy" referrerpolicy="no-referrer" src="${esc(o.img)}" alt="">`:'🏷️'}</span>
    <span class="iv-tx"><b>${esc(o.n)}</b><small>${esc(o.c)} · ${esc(o.l4||o.l3||'-')} · ${esc(o.g)}</small>
    <small>Stok S ${nf(o.s)} · W ${nf(o.w)} · terjual 30h ${nf(o.q30)}${o.last?' · terakhir '+tgl(o.last):''}</small>
-   ${o.stock>0&&kind!=='todo'?`<small>PLC ${o.plc==null?'?':(o.plcKira?'≥':'')+Math.floor(o.plc)} bln${o.masuk?' (masuk '+tgl(o.masuk)+')':''} · ST ${pc(o.stL)} (terjual ${nf(o.tq)} sejak masuk)${o.noSale&&o.plc>4?' · 4 bln tanpa penjualan':o.tq<=0?' · belum terjual':''}</small>`:''}
+   ${o.stock>0&&kind!=='todo'?`<small>PLC ${o.plc==null?'?':(o.plcKira?'≥':'')+Math.floor(o.plc)} bln${o.masuk?' (masuk '+tgl(o.masuk)+')':''} · ST ${pc(o.stL)} (terjual ${nf(o.tq)} ${o.rq>o.tq+o.stock?'dari '+nf(o.rq)+' pcs masuk':'sejak masuk'})${o.noSale&&o.plc>c.plc?' · 4 bln tanpa penjualan':o.tq<=0?' · belum terjual':''}${o.np?' · promo: '+esc(o.np):''}</small>`:''}
    ${kind==='todo'&&o.bw?`<small class="iv-bin">📍 ${esc(o.bw)}</small>`:''}${kind!=='todo'&&o.bs?`<small>Selling area: ${esc(o.bs)}</small>`:''}
    ${price?`<small>${rp(price)}${o.promo>0&&o.price>o.promo?` <s>${rp(o.price)}</s>`:''}</small>`:''}
    ${kind!=='todo'&&t?`<span class="iv-tag" style="background:${t[2]}">${t[1]}</span>`:''}</span>
@@ -4734,27 +4759,39 @@ thead{display:table-header-group}tr{page-break-inside:avoid}
 
  /* --- batas performa (Store Head) --- */
  function aturan(c){
-  const r=(a,b,t)=>`<tr><td>${a}</td><td>${b}</td><td><span class="pf-tg" style="background:${TIERS.find(x=>x[0]===t)[2]}">${TIERS.find(x=>x[0]===t)[1]}</span></td></tr>`;
-  return `<table class="pf-tbl"><thead><tr><th>PLC</th><th>Sell through</th><th>Performance</th></tr></thead><tbody>
+  const tg=t=>`<span class="pf-tg" style="background:${TIERS.find(x=>x[0]===t)[2]}">${TIERS.find(x=>x[0]===t)[1]}</span>`;
+  const r=(a,b,t)=>`<tr><td>${a}</td><td>${b}</td><td>${tg(t)}</td></tr>`,r2=(a,t)=>`<tr><td colspan="2">${a}</td><td>${tg(t)}</td></tr>`;
+  return `<table class="pf-tbl"><thead><tr><th colspan="2">Dicek lebih dulu</th><th>Performance</th></tr></thead><tbody>
+   ${r2('Ada di daftar Discontinue','dc')}${c.np!==false?r2('Ada di promo nasional yang berlaku (database promo SH Kit, selain Bazaar &amp; FS)','np'):''}${r2('Ada di daftar Statement','stt')}</tbody></table>
+   <table class="pf-tbl"><thead><tr><th>PLC</th><th>Sell through</th><th>Performance</th></tr></thead><tbody>
    ${r('≤ '+c.plc+' bln','≥ '+c.b2+'%','ls')}${r('≤ '+c.plc+' bln','> '+c.b3+'% & < '+c.b2+'%','l')}${r('≤ '+c.plc+' bln','≤ '+c.b3+'%','cl')}
    ${r('> '+c.plc+' bln','≥ '+c.b1+'%','ls')}${r('> '+c.plc+' bln','≥ '+c.b2+'% & < '+c.b1+'%','l')}${r('> '+c.plc+' bln','> '+c.b3+'% & < '+c.b2+'%','cl')}${r('> '+c.plc+' bln','≤ '+c.b3+'%','sw')}
    ${r('> '+c.plc+' bln','No sale 4 bulan terakhir','ds')}</tbody></table>`;
  }
- document.addEventListener('click',e=>{if(e.target.closest('#pfRule'))openModal('Parameter Performance',`${aturan(cfg())}<p class="hint">Contoh: produk masuk 9 bulan lalu, terjual 81 dari 100 pcs (ST 81%) → <b>Sangat Laku</b>. Produk masuk 20 bulan lalu, ST 21%, tidak terjual 4 bulan terakhir → <b>Dead Stock</b>.</p>`)});
+ document.addEventListener('click',e=>{if(e.target.closest('#pfRule'))openModal('Parameter Performance',`${aturan(cfg())}<p class="hint">PLC = bulan sekarang − bulan barang masuk (Good Receipt). Sell through = terjual ÷ total stok yang pernah masuk ke toko. Barang Sehat = Laku Sekali, Laku, Cukup Laku, Statement. Barang Tidak Sehat = Slow Moving, Dead Stock, Discontinue, National Promo.</p><p class="hint">Contoh materi: jaket masuk Jan 2021 dengan ST 81% → <b>Laku Sekali</b>. Masuk Feb 2021, ST 21%, tidak terjual 4 bulan terakhir → <b>Dead Stock</b>.</p>`)});
  $id('pfCfg').onclick=()=>{
   const open=()=>{
    const c=cfg(),f=(k,l)=>`<label class="pf-cf"><span>${l}</span><input class="in" type="number" min="0" max="100" step="1" data-cfg="${k}" value="${c[k]}"></label>`;
-   openModal('Parameter Performance',`<p class="hint" style="margin:0 0 10px">Kategori dari PLC (bulan sejak masuk toko) dan sell through sejak masuk.</p>
-    <div class="pf-cfg2">${f('plc','Batas PLC produk baru (bulan)')}${f('b1','Sangat Laku, ST ≥ (%)')}${f('b2','Laku, ST ≥ (%)')}${f('b3','Slow/Cukup Laku, ST ≤ (%)')}</div>
+   const KH=meta.__perfKhusus||{},ta=(id,l,a,ph)=>`<label class="pf-cf pf-kh"><span>${l}</span><textarea class="in" id="${id}" rows="3" placeholder="${ph}">${esc((a||[]).join('\n'))}</textarea></label>`;
+   openModal('Parameter Performance',`<p class="hint" style="margin:0 0 10px">Kategori dari PLC (bulan sejak masuk toko) dan sell through sejak masuk, sesuai materi Store Performance.</p>
+    <div class="pf-cfg2">${f('plc','Batas PLC produk baru (bulan)')}${f('b1','Laku Sekali, ST ≥ (%)')}${f('b2','Laku, ST ≥ (%)')}${f('b3','Slow/Cukup Laku, ST ≤ (%)')}</div>
+    <label class="pf-np"><input type="checkbox" id="pfNp" ${c.np!==false?'checked':''}> Barang di promo nasional yang berlaku (database promo SH Kit) dihitung <b>National Promo</b></label>
+    ${ta('pfStt','Daftar Statement (Barang Sehat)',KH.stt,'Satu kode per baris: generic 910000059 atau generic.warna 910000059.BLU')}
+    ${ta('pfDc','Daftar Discontinue (Barang Tidak Sehat)',KH.dc,'Satu kode per baris. Bisa tempel langsung dari kolom Excel')}
     <div id="pfPrev">${aturan(c)}</div>
     <p class="hint" id="pfErr" style="color:#e5484d;min-height:1em"></p>
     <div class="row"><button class="btn" type="button" id="pfSave">Simpan</button><button class="btn ghost" type="button" id="pfReset">Pakai parameter awal</button></div>`);
    const read=()=>{const v={};document.querySelectorAll('[data-cfg]').forEach(i=>v[i.dataset.cfg]=Number(i.value));return v};
    document.querySelectorAll('[data-cfg]').forEach(i=>i.addEventListener('input',()=>{const v=Object.assign({},c,read());$id('pfPrev').innerHTML=aturan(v)}));
+   const kode=id=>{const out=[],bad=[];String($id(id).value||'').split(/[\n;,]+/).forEach(l=>{const t=l.split('\t')[0].trim().toUpperCase();if(!t)return;if(/^\d{9}\d{0,3}(?:[\s.|_-]+[A-Z0-9][A-Z0-9 /]*)?$/.test(t))out.push(t.replace(/\s+/g,' '));else bad.push(t)});return {out:[...new Set(out)],bad}};
    $id('pfSave').onclick=()=>{
     const v=read();
-    if(!(v.plc>=1&&v.plc<=36)||[v.b1,v.b2,v.b3].some(x=>!isFinite(x)||x<0||x>100)||!(v.b1>v.b2&&v.b2>v.b3)){$id('pfErr').textContent='PLC 1–36 bulan; persen 0–100 dan Sangat Laku > Laku > Cukup Laku.';return}
-    meta.__perfCfg2=v;ls.set('ofa_meta',meta);close();renderInv();
+    if(!(v.plc>=1&&v.plc<=36)||[v.b1,v.b2,v.b3].some(x=>!isFinite(x)||x<0||x>100)||!(v.b1>v.b2&&v.b2>v.b3)){$id('pfErr').textContent='PLC 1–36 bulan; persen 0–100 dan Laku Sekali > Laku > Cukup Laku.';return}
+    const st=kode('pfStt'),dc=kode('pfDc'),bad=st.bad.concat(dc.bad);
+    if(bad.length){$id('pfErr').textContent='Kode tidak dikenali: '+bad.slice(0,3).join(', ')+(bad.length>3?' …':'')+'. Pakai generic 9 digit, SKU, atau generic.warna.';return}
+    v.np=$id('pfNp').checked;meta.__perfCfg2=v;
+    if(st.out.length||dc.out.length)meta.__perfKhusus={stt:st.out,dc:dc.out,at:Date.now()};else delete meta.__perfKhusus;
+    ls.set('ofa_meta',meta);close();renderInv();
    };
    $id('pfReset').onclick=()=>{delete meta.__perfCfg2;ls.set('ofa_meta',meta);close();renderInv()};
   };
@@ -5093,7 +5130,7 @@ thead{display:table-header-group}tr{page-break-inside:avoid}
   if(!q.trim()){box.innerHTML='<p class="dp-empty">Ketik nama produk (contoh: <b>pinch blk 42</b>), kode SKU/generic, atau tekan <b>📷 Scan</b> untuk membaca barcode label.</p>';return}
   const R=find(q);
   const sum=(()=>{if(R.length<2||!window.ofaPerfOf)return '';const c={};let n=0;R.forEach(r=>{const P=window.ofaPerfOf(r.o.g,r.o.c,r.o.stock);if(P&&P.t){c[P.label]=(c[P.label]||0)+1;n++}});
-   return n?'<p class="ck-psum">'+['Sangat Laku','Laku','Cukup Laku','Slow','Dead Stock'].filter(k=>c[k]).map(k=>esc(k)+' <b>'+c[k]+'</b>').join(' · ')+'</p>':''})();
+   return n?'<p class="ck-psum">'+['Laku Sekali','Laku','Cukup Laku','Statement','Slow Moving','Dead Stock','Discontinue','National Promo'].filter(k=>c[k]).map(k=>esc(k)+' <b>'+c[k]+'</b>').join(' · ')+'</p>':''})();
   box.innerHTML=R.length?sum+R.slice(0,30).map(card).join('')+(R.length>30?`<p class="hint">${nf(R.length-30)} produk lain cocok. Perjelas pencarian.</p>`:''):`<p class="dp-empty">Tidak ada produk yang cocok dengan "<b>${esc(q)}</b>".</p>`;
  }
  function stopCam(){
