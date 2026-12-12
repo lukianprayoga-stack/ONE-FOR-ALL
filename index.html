@@ -415,6 +415,98 @@ textarea.in{min-height:240px;resize:vertical}
 .dp-empty{color:var(--mut);font-size:14px;line-height:1.5;padding:6px 2px}
 .kt{position:fixed;inset:0;z-index:15;background:var(--bg);overflow-y:auto;display:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .kt.open{display:block}
+/* ====== Kuis ESS ====== */
+.kz-todo,.kz-done{display:flex;gap:14px;align-items:center;margin-top:12px}
+.kz-todo b,.kz-done b{display:block;font-size:15px;color:var(--title);line-height:1.35}
+.kz-todo p,.kz-done p{margin:3px 0 0;font-size:12.5px;color:var(--mut);line-height:1.4}
+.kz-q{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:24px;color:#fff;background:linear-gradient(135deg,var(--g-promo),var(--so))}
+.kz-q.big{width:64px;height:64px;font-size:34px;border-radius:20px;margin:6px auto 12px}
+.kz-score{flex:none;width:58px;height:58px;border-radius:50%;display:flex;align-items:baseline;justify-content:center;padding-top:14px;background:var(--panel);box-shadow:inset 0 0 0 3px var(--kb)}
+.kz-score b{font-size:22px;color:var(--title);display:inline}.kz-score small{font-size:12px;color:var(--mut)}
+.kz-score.full{box-shadow:inset 0 0 0 3px var(--g-uang)}
+.kz-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.kz-chip{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--panel);color:var(--fg);border:1px solid var(--line)}
+.kz-chip.hot{background:color-mix(in srgb,var(--so) 13%,var(--panel));border-color:color-mix(in srgb,var(--so) 40%,transparent);color:var(--so);font-weight:600}
+.kz-toko{font-size:12.5px;color:var(--mut);margin-top:10px}
+.kz-lnk{background:none;border:0;color:var(--kb);font-weight:700;cursor:pointer;padding:0 2px;font:inherit;font-weight:700}
+.kz-acts{margin-top:14px;display:flex;gap:8px}.kz-acts.c{justify-content:center;margin:24px 0 8px}
+.btn.kz-go{background:var(--kb);color:#fff;box-shadow:none}
+.btn.kz-go.wide{display:block;width:100%;max-width:320px;margin:20px auto 0}
+.btn.kz-go[disabled]{opacity:.45;cursor:default}
+.kz-note{font-size:12.5px;background:var(--warn-bg);color:var(--warn-fg);border-radius:10px;padding:8px 10px;margin:10px auto 0;max-width:460px;line-height:1.45}
+.kz-skel i{display:block;height:14px;border-radius:7px;background:var(--line);margin-top:12px;animation:kzP 1.2s ease-in-out infinite}.kz-skel i:nth-child(2){width:62%}.kz-skel i:nth-child(3){width:80%}.kz-skel.big i{height:20px}
+@keyframes kzP{50%{opacity:.45}}
+.kz-body{max-width:640px}
+.kz-intro{text-align:center;padding-top:14px}
+.kz-intro h2{font-size:24px;color:var(--title);letter-spacing:-.3px}
+.kz-lead{color:var(--mut);font-size:14px;margin:6px auto 0;max-width:460px;line-height:1.5}
+.kz-bab{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px}
+.kz-bab span,.kz-meta em{font-size:12px;font-style:normal;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--g-promo) 12%,transparent);color:var(--g-promo);font-weight:600}
+.kz-meta em.ul{background:color-mix(in srgb,var(--so) 15%,transparent);color:var(--so)}
+.kz-intro .kz-chips,.kz-hasil .kz-chips{justify-content:center}
+.kz-prog{display:flex;gap:6px;margin:6px 0 16px}
+.kz-prog i{flex:1;height:6px;border-radius:3px;background:var(--line);transition:background .2s}
+.kz-prog i.ok{background:var(--kb)}.kz-prog i.on{background:var(--so)}
+.kz-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--mut)}
+.kz-tanya{font-size:20px;line-height:1.4;color:var(--title);margin:12px 0 16px;letter-spacing:-.2px}
+.kz-opsi{display:grid;gap:10px}
+.kz-op{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:14px;border-radius:16px;border:1.5px solid var(--line);background:var(--panel);color:var(--fg);font:inherit;font-size:15px;line-height:1.4;cursor:pointer;transition:border-color .15s,background .15s,transform .1s}
+.kz-op i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px;background:var(--card);color:var(--mut);box-shadow:inset 0 0 0 1.5px var(--line);transition:background .15s,color .15s}
+.kz-op span{padding-top:3px}
+.kz-op:hover{border-color:color-mix(in srgb,var(--kb) 50%,var(--line))}
+.kz-op:active{transform:scale(.99)}
+.kz-op.on{border-color:var(--kb);background:color-mix(in srgb,var(--kb) 9%,var(--panel))}
+.kz-op.on i{background:var(--kb);color:#fff;box-shadow:none}
+:root[data-theme=dark] .btn.kz-go,:root[data-theme=dark] .kz-op.on i{color:#0b1530}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.kz-go,:root:not([data-theme=light]) .kz-op.on i{color:#0b1530}}
+.kz-op:focus-visible,.kz-lnk:focus-visible{outline:3px solid color-mix(in srgb,var(--kb) 45%,transparent);outline-offset:2px}
+.kz-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;position:sticky;bottom:0;padding:14px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%)}
+.kz-hasil{text-align:center;padding-top:10px}
+.kz-ring{position:relative;width:132px;height:132px;margin:4px auto 12px}
+.kz-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.kz-ring circle{fill:none;stroke-width:9}.kz-ring .t{stroke:var(--line)}.kz-ring .v{stroke:var(--kb);stroke-linecap:round;animation:kzRing .9s cubic-bezier(.2,.7,.3,1) both}
+.kz-ring.full .v{stroke:var(--g-uang)}
+@keyframes kzRing{from{stroke-dasharray:0 300}}
+.kz-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--title)}.kz-ring small{font-size:18px;color:var(--mut);margin-top:12px}
+.kz-hasil h2{font-size:20px;color:var(--title);max-width:440px;margin:0 auto;line-height:1.35}
+.kz-hasil .kz-toko{margin-top:8px}
+.kz-h{font-size:16px;color:var(--title);margin:28px 0 10px}
+.kz-rev{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.kz-rev li{background:var(--card);border-radius:16px;padding:14px;border-left:4px solid var(--g-uang)}
+.kz-rev li.s{border-left-color:var(--bad-fg)}
+.kz-rh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kz-rh em{font-size:11.5px;font-style:normal;color:var(--mut)}.kz-rh em.ul{color:var(--so);font-weight:700}
+.kz-mk{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;background:var(--g-uang)}
+.kz-rev li.s .kz-mk{background:var(--bad-fg)}
+.kz-rq{font-weight:600;margin:8px 0 6px;color:var(--fg);line-height:1.45}
+.kz-ra{font-size:13.5px;margin:4px 0;padding:6px 10px;border-radius:10px;line-height:1.4}
+.kz-ra.ok{background:var(--ok-bg);color:var(--ok-fg)}.kz-ra.no{background:var(--bad-bg);color:var(--bad-fg)}
+.kz-rx{font-size:13px;color:var(--mut);margin:8px 0 0;line-height:1.5}
+.kz-pap{list-style:none;padding:0;margin:0;background:var(--card);border-radius:16px;overflow:hidden}
+.kz-pap li{display:flex;align-items:center;gap:10px;padding:11px 14px;border-top:1px solid var(--line)}.kz-pap li:first-child{border-top:0}
+.kz-pap i{font-style:normal;width:22px;font-weight:800;color:var(--mut)}.kz-pap b{flex:1;color:var(--fg)}.kz-pap span{font-size:13px;color:var(--mut)}
+.kz-pap li.me{background:color-mix(in srgb,var(--kb) 10%,transparent)}
+.kz-mon{display:flex;align-items:center;justify-content:space-between;margin:10px 0}
+.kz-mon .kz-lnk{font-size:22px;width:34px;height:34px;border-radius:50%}.kz-mon span{width:34px}
+.kz-today{background:var(--panel);border-radius:14px;padding:12px;margin-bottom:12px;font-size:13.5px}
+.kz-sudah{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.kz-sudah span{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--ok-bg);color:var(--ok-fg)}.kz-sudah em{font-style:normal;font-weight:700}
+.kz-belum{font-size:13px;color:var(--bad-fg);margin:8px 0 0}.kz-belum.ok{color:var(--ok-fg)}
+.kz-tbl{border-radius:14px;overflow:hidden;background:var(--panel)}
+.kz-tr{display:grid;grid-template-columns:minmax(0,1.6fr) 54px minmax(0,1.3fr);gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);font-size:13.5px}
+.kz-tr.th{border-top:0;font-size:12px;color:var(--mut);font-weight:600}
+.kz-tr b{font-weight:600}.kz-tr small{display:block;font-size:11.5px;color:var(--mut)}
+.kz-bar{display:inline-block;width:56px;height:6px;border-radius:3px;background:var(--line);margin-right:8px;vertical-align:middle;overflow:hidden}
+.kz-bar u{display:block;height:100%;background:var(--kb);text-decoration:none;border-radius:3px}
+.kz-h4{font-size:14px;color:var(--title);margin:18px 0 8px}.kz-h4 small{font-weight:400;color:var(--mut);font-size:12px}
+.kz-babs{display:grid;gap:8px}
+.kz-bb{display:grid;grid-template-columns:minmax(0,1fr) 84px 40px;gap:8px;align-items:center;font-size:13px}
+.kz-bb .kz-bar{width:100%;margin:0}.kz-bb b{text-align:right;font-weight:600}.kz-bb.low u{background:var(--bad-fg)}
+.kz-sl{padding-left:18px;margin:0;display:grid;gap:10px}.kz-sl li p{margin:0 0 4px;font-size:13.5px;line-height:1.4}.kz-sl small{color:var(--mut);font-size:12px}
+.kz-det{margin-top:14px;font-size:13px}.kz-det summary{cursor:pointer;color:var(--kb);font-weight:600}.kz-det ol{padding-left:18px;margin:8px 0 0;display:grid;gap:6px}.kz-det small{color:var(--mut)}
+@media(max-width:480px){.kz-tanya{font-size:18px}.kz-op{padding:12px;font-size:14.5px}.kz-tr{grid-template-columns:minmax(0,1.4fr) 46px minmax(0,1.2fr);gap:8px}.kz-bar{width:40px}}
+@media(prefers-reduced-motion:reduce){.kz-ring .v,.kz-skel i{animation:none}.kz-op{transition:none}}
+
 body.kt-on{overflow:hidden}
 .kt-top{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:12px 16px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .kt-back{flex:none;border:0;background:var(--card);border-radius:50%;width:40px;height:40px;font-size:19px;color:var(--fg)}
@@ -2545,6 +2637,7 @@ window.SHKHOST=(()=>{const KEY={kas:'ofa_kas',bc:'ofa_bc',bcNames:'ofa_bc_names'
   <button type="button" data-sd="sdr"><span>▥</span>Sales Harian</button>
   <button type="button" data-sd="pa"><span>%</span>Analisis Promo</button>
   <button type="button" data-sd="co"><span style="font-size:10.5px;font-weight:800;letter-spacing:-.3px">Rp</span>Cash Opname</button>
+  <button type="button" data-sd="kuis"><span style="font-weight:800">?</span>Kuis ESS</button>
   <button type="button" data-sd="tools"><span>▦</span>Semua tools</button>
   <button type="button" data-sd="tim"><span>☺</span>Store Head &amp; Tim</button>
   <button type="button" data-sd="add"><span>＋</span>Tambah tool</button>
@@ -2618,6 +2711,10 @@ window.SHKHOST=(()=>{const KEY={kas:'ofa_kas',bc:'ofa_bc',bcNames:'ofa_bc_names'
         </section>
         </div>
         <div class="pg-col">
+        <section class="shift kz-card" id="kz" aria-label="Kuis ESS hari ini">
+          <div class="sh-head"><div><h3>Kuis ESS Hari Ini</h3><p id="kzSub">Materi ESS 3.0</p></div></div>
+          <div id="kzBody"></div>
+        </section>
         <section class="shift" id="shift" aria-label="Jadwal hari ini">
           <div class="sh-head"><div><h3>Jadwal Hari Ini</h3><p id="shDate"></p></div><button class="btn ghost" type="button" id="shPlan">Atur Jadwal</button></div>
           <div class="sh-groups" id="shGroups"></div>
@@ -2667,6 +2764,10 @@ window.SHKHOST=(()=>{const KEY={kas:'ofa_kas',bc:'ofa_bc',bcNames:'ofa_bc_names'
         <section class="rs co-card" id="cop" data-subg="kas" aria-label="Cash opname internal">
           <div class="sh-head"><div><h3>Cash Opname Internal</h3><p>Berita acara pemeriksaan kas</p></div></div>
           <div id="copBody"></div>
+        </section>
+        <section class="rs kzr-card" id="kzr" data-subg="tim" aria-label="Rekap kuis ESS" hidden>
+          <div class="sh-head"><div><h3>Rekap Kuis ESS</h3><p id="kzrSub">Hasil kuis harian RA</p></div></div>
+          <div id="kzrBody"></div>
         </section>
         <section class="rs" id="rp" data-subg="tim" aria-label="Rapor pengembangan RA">
           <div class="sh-head"><div><h3 id="rpTitle">Rapor Pengembangan RA</h3><p id="rpSub">Evaluasi bulanan yang dikirim ke akun masing-masing RA</p></div></div>
@@ -2850,6 +2951,10 @@ window.SHKHOST=(()=>{const KEY={kas:'ofa_kas',bc:'ofa_bc',bcNames:'ofa_bc_names'
   <div class="kt-top"><button class="kt-back" id="coBack" type="button" aria-label="Kembali">←</button><div><b>Cash Opname Internal</b><small id="coSub">Berita acara pemeriksaan kas</small></div></div>
   <div class="kt-tabs co-tabs" role="tablist"><button type="button" data-cot="baru" class="on">Opname baru</button><button type="button" data-cot="riwayat">Riwayat</button></div>
   <div class="kt-body co-body" id="coBody"></div>
+</div>
+<div class="kt kz-pg" id="kzPg" role="dialog" aria-modal="true" aria-label="Kuis ESS">
+  <div class="kt-top"><button class="kt-back" id="kzBack" type="button" aria-label="Kembali">←</button><div><b>Kuis ESS</b><small id="kzPgSub">Materi ESS 3.0</small></div></div>
+  <div class="kt-body kz-body" id="kzPgBody"></div>
 </div>
 <div class="kt" id="kt" role="dialog" aria-modal="true" aria-label="Kelola Katalog">
   <div class="kt-top"><button class="kt-back" id="ktBack" type="button" aria-label="Kembali">←</button><div><b>Kelola Katalog</b><small id="ktSub">Website katalog toko</small></div><a class="btn ghost kt-web" id="ktWeb" target="_blank" rel="noopener" hidden>Website ↗</a></div>
@@ -7340,6 +7445,7 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
   {n:'Kas',need:['kasStatus'],latest:['kasSimpan'],peran:'Cash opname internal & berita acara'},
   {n:'Sdr',need:['sdrBulan'],latest:['sdrKirim'],peran:'Sales harian (SDR) & traffic'},
   {n:'Promo',need:['promoKatalogStatus'],latest:['promoKatalogUpload'],peran:'Promo katalog website (daftar artikel promo)'},
+  {n:'Kuis',need:['kuisHari'],latest:['kuisRekap'],peran:'Kuis ESS harian RA (di atas Akun)'},
   {n:'PromoAnalisis',need:['promoAnalisis'],latest:[],peran:'Analisis promo & strategi promo (dari DSR)'},
   {n:'Akun',need:['akunStatus'],latest:['akunOnline'],flag:'akun',peran:'Login akun (di bawah semua file, kecuali BcApp)'},
   {n:'BcApp',need:['bcAppPengguna'],latest:['bcAppDbHub'],peran:'Pendaftaran, pengguna, database promo & new arrival Store Head Kit (paling bawah, di bawah Akun)'},
@@ -7780,6 +7886,197 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
  document.addEventListener('input',e=>{if(!up)return;if(e.target.id==='bdDoc')up.docTxt=e.target.value;else if(e.target.id==='bdKet')up.ket=e.target.value});
  render();load(false);
 })();
+/* ====== KUIS ESS HARIAN RA (materi ESS 3.0 / CSE Scorecard 3.0) ====== */
+(function(){
+ const pg=document.getElementById('kzPg'),card=document.getElementById('kz');if(!pg||!card)return;
+ const $id=i=>document.getElementById(i),rk=$id('kzr');
+ const configured=()=>typeof HUB_API_URL==='string'&&/^https:\/\/script\.google\.com\//.test(HUB_API_URL);
+ const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+ const BLNL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+ const esc=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const pad=n=>String(n).padStart(2,'0');
+ const hariIni=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+ const tgl=k=>{if(!k)return '';const p=String(k).split('-');return +p[2]+' '+BLN[+p[1]-1]};
+ const pc=v=>Math.round((Number(v)||0)*100)+'%';
+ const depan=n=>{const w=String(n||'').trim().split(/\s+/)[0]||'';return w?w[0].toUpperCase()+w.slice(1).toLowerCase():'RA'};
+ const toast=t=>window.ofaToast?window.ofaToast(t):null;
+ const buzz=p=>{try{if(navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate(p)}catch(e){}};
+ const pemilik=()=>window.ofaRole==='pemilik'||!window.ofaRole;
+ const HUR='ABCD';
+ const ck=()=>'ofa_kuis_'+((window.ofaAkun&&window.ofaAkun.username)||'pin');
+ let D=null,err='',busy=false,view='intro',cur=0,pilih=[],t0=0,kirim=false,R=null,rErr='',rBusy=false,rBln='';
+ try{const c=JSON.parse(localStorage.getItem(ck())||'null');if(c&&c.d&&c.d.tanggal===hariIni())D=c.d}catch(e){}
+ async function api(fn,arg){
+  const pin=localStorage.getItem('salesTrackingPin')||'';
+  const r=await fetch(HUB_API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:[Object.assign({pin},arg||{})],pin})});
+  const j=await r.json();if(!j.ok)throw new Error(j.error||'Gagal memuat');return j.result;
+ }
+ const missing=e=>/tidak dikenal/i.test(e&&e.message||'');
+ const simpan=()=>{try{localStorage.setItem(ck(),JSON.stringify({at:Date.now(),d:D}))}catch(e){}};
+ async function load(force){
+  if(!configured()||busy)return;
+  if(!force&&D&&D.tanggal===hariIni()&&D._at&&Date.now()-D._at<10*60e3)return renderAll();
+  busy=true;if(!D)renderAll();
+  try{const r=await api('kuisHari',{});r._at=Date.now();D=r;err='';simpan();if(!D.hasil&&view==='hasil')view='intro'}
+  catch(e){err=missing(e)?'missing':(e.message||'Gagal memuat')}
+  busy=false;renderAll();
+ }
+ function renderAll(){renderCard();if(pg.classList.contains('open'))renderPage();try{document.dispatchEvent(new Event('ofa:kuis'))}catch(e){}}
+
+ /* ---------- kartu di Hari Ini ---------- */
+ function chips(){
+  if(!D||!D.saya)return '';const s=D.saya,c=[];
+  if(s.beruntun>1)c.push('<span class="kz-chip hot">'+s.beruntun+' hari beruntun</span>');
+  if(s.ikut)c.push('<span class="kz-chip">Bulan ini '+s.ikut+'× · rata-rata '+pc(s.rata)+'</span>');
+  return c.length?'<div class="kz-chips">'+c.join('')+'</div>':'';
+ }
+ function tokoLine(){
+  if(!D||!D.toko||!pemilik())return '';const t=D.toko;
+  if(!t.staf)return '';
+  return '<p class="kz-toko">Tim hari ini: <b>'+t.ikut+' dari '+t.staf+' RA</b> sudah ikut'+(t.ikut?' · rata-rata '+pc(t.rata):'')+(rk?' <button type="button" class="kz-lnk" data-kz="rekap">Rekap</button>':'')+'</p>';
+ }
+ function renderCard(){
+  const el=$id('kzBody'),sub=$id('kzSub');if(!el)return;
+  if(!configured()){el.innerHTML='<p class="dp-empty">Hubungkan Hub ke Apps Script untuk memakai kuis.</p>';return}
+  if(err==='missing'){el.innerHTML=pemilik()?'<p class="dp-empty">Tempel <b>Kuis.gs</b> di Apps Script (di atas Akun), jalankan <b>kuisSetup</b> sekali, lalu Deploy → New version.</p>':'<p class="dp-empty">Kuis ESS belum aktif. Minta Store Head memasang Kuis.gs.</p>';return}
+  if(!D){el.innerHTML=err?'<p class="dp-empty">'+esc(err)+' <button type="button" class="kz-lnk" data-kz="ulang">Coba lagi</button></p>':'<div class="kz-skel"><i></i><i></i></div>';return}
+  const n=(D.soal||[]).length,bab=[...new Set((D.soal||[]).map(s=>s.bab))];
+  if(sub)sub.textContent='Materi ESS 3.0 · '+tgl(D.tanggal);
+  if(D.hasil){
+   const h=D.hasil,ok=h.benar===h.total;
+   el.innerHTML='<div class="kz-done"><div class="kz-score'+(ok?' full':'')+'"><b>'+h.benar+'</b><small>/'+h.total+'</small></div><div><b>'+(ok?'Sempurna! Semua benar.':h.benar>=h.total-1?'Hebat, hampir sempurna.':'Sudah dikerjakan. Cek pembahasannya.')+'</b><p>'+esc(bab.join(' · '))+'</p></div></div>'+chips()+tokoLine()+
+    '<div class="kz-acts"><button type="button" class="btn ghost" data-kz="buka">Lihat pembahasan</button></div>';
+   return;
+  }
+  el.innerHTML='<div class="kz-todo"><span class="kz-q" aria-hidden="true">?</span><div><b>'+n+' soal · ±2 menit</b><p>'+esc(bab.join(' · '))+'</p></div></div>'+
+   (D.coba?'<p class="kz-note">Masuk dengan PIN: boleh mencoba, tetapi hasil tidak tercatat. Masuk dengan akun agar tercatat.</p>':'')+chips()+tokoLine()+
+   '<div class="kz-acts"><button type="button" class="btn kz-go" data-kz="buka">Mulai kuis</button></div>';
+ }
+
+ /* ---------- halaman kuis ---------- */
+ function buka(){if(!D&&!err)load(true);if(D&&!D.hasil&&view!=='soal'){view='intro'}if(D&&D.hasil)view='hasil';pg.classList.add('open');document.body.classList.add('kt-on');pg.scrollTop=0;sideOn(true);renderPage()}
+ function tutup(){pg.classList.remove('open');if(!document.querySelector('.kt.open'))document.body.classList.remove('kt-on');sideOn(false)}
+ function sideOn(o){const s=$id('side');if(!s)return;const b=s.querySelector('[data-sd="kuis"]');if(b)b.classList.toggle('on',o);s.classList.toggle('kt-open',o||!!document.querySelector('.kt.open'))}
+ window.ofaOpenKuis=buka;
+ function renderPage(){
+  const el=$id('kzPgBody'),sub=$id('kzPgSub');
+  if(sub)sub.textContent='Materi ESS 3.0'+(D?' · '+tgl(D.tanggal):'');
+  if(err==='missing'){el.innerHTML='<p class="dp-empty">Kuis ESS belum aktif di server. Tempel <b>Kuis.gs</b> lalu Deploy → New version.</p>';return}
+  if(!D){el.innerHTML=err?'<p class="dp-empty">'+esc(err)+'</p>':'<div class="kz-skel big"><i></i><i></i><i></i></div>';return}
+  if(D.hasil)return drawHasil(el);
+  if(view==='soal')return drawSoal(el);
+  drawIntro(el);
+ }
+ function drawIntro(el){
+  const S=D.soal||[],bab=[...new Set(S.map(s=>s.bab))],ul=S.some(s=>s.ulang);
+  el.innerHTML='<div class="kz-intro"><span class="kz-q big" aria-hidden="true">?</span><h2>Kuis ESS hari ini</h2>'+
+   '<p class="kz-lead">'+S.length+' soal pilihan ganda dari standar layanan ESS 3.0. Jawab semua, lalu lihat pembahasannya.</p>'+
+   '<div class="kz-bab">'+bab.map(b=>'<span>'+esc(b)+'</span>').join('')+'</div>'+
+   (ul?'<p class="kz-note">1 soal adalah <b>ulangan</b>: materi yang paling sering salah di toko 30 hari terakhir.</p>':'')+
+   (D.coba?'<p class="kz-note">Masuk dengan PIN: hasil tidak tercatat.</p>':'')+chips()+
+   '<button type="button" class="btn kz-go wide" data-kz="mulai">Mulai</button></div>';
+ }
+ function drawSoal(el){
+  const S=D.soal,s=S[cur],p=pilih[cur];
+  el.innerHTML='<div class="kz-soal"><div class="kz-prog" aria-hidden="true">'+S.map((x,i)=>'<i class="'+(i<cur?'ok':i===cur?'on':'')+'"></i>').join('')+'</div>'+
+   '<div class="kz-meta"><span>Soal '+(cur+1)+' dari '+S.length+'</span><em>'+esc(s.bab)+'</em>'+(s.ulang?'<em class="ul">Ulangan</em>':'')+'</div>'+
+   '<h2 class="kz-tanya">'+esc(s.q)+'</h2><div class="kz-opsi" role="radiogroup" aria-label="Pilihan jawaban">'+
+   s.o.map((o,i)=>'<button type="button" role="radio" aria-checked="'+(p===i)+'" class="kz-op'+(p===i?' on':'')+'" data-kzp="'+i+'"><i>'+HUR[i]+'</i><span>'+esc(o)+'</span></button>').join('')+'</div>'+
+   '<div class="kz-nav">'+(cur>0?'<button type="button" class="btn ghost" data-kz="prev">‹ Sebelumnya</button>':'<span></span>')+
+   '<button type="button" class="btn kz-go" data-kz="next"'+(p==null||kirim?' disabled':'')+'>'+(kirim?'Menilai…':cur===S.length-1?'Kirim jawaban':'Lanjut ›')+'</button></div></div>';
+ }
+ function drawHasil(el){
+  const h=D.hasil,S=D.soal||[],ok=h.benar===h.total,r=h.total?h.benar/h.total:0,C=2*Math.PI*44;
+  const pesan=ok?'Sempurna! Standar ESS sudah di luar kepala.':r>=.8?'Hebat! Tinggal sedikit lagi.':r>=.6?'Cukup baik. Pelajari pembahasan soal yang salah.':'Yuk pelajari pembahasannya, besok pasti lebih baik.';
+  const dur=h.detik?(h.detik>=60?Math.floor(h.detik/60)+' m '+(h.detik%60)+' d':h.detik+' detik'):'';
+  const pap=(D.papan||[]).slice(0,5);
+  el.innerHTML='<div class="kz-hasil"><div class="kz-ring'+(ok?' full':'')+'"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="t"/><circle cx="50" cy="50" r="44" class="v" style="stroke-dasharray:'+(C*r).toFixed(1)+' '+C.toFixed(1)+'"/></svg><b>'+h.benar+'<small>/'+h.total+'</small></b></div>'+
+   '<h2>'+esc(pesan)+'</h2>'+(dur?'<p class="kz-lead">Selesai dalam '+dur+(D.coba?' · mode coba, tidak tercatat':'')+'</p>':'')+chips()+tokoLine()+'</div>'+
+   '<h3 class="kz-h">Pembahasan</h3><ol class="kz-rev">'+S.map((s,i)=>{const d=(h.detail||[])[i]||{},b=!!d.benar;
+    return '<li class="'+(b?'b':'s')+'"><div class="kz-rh"><span class="kz-mk">'+(b?'✓':'✕')+'</span><em>'+esc(s.bab)+'</em>'+(s.ulang?'<em class="ul">Ulangan</em>':'')+'</div><p class="kz-rq">'+esc(s.q)+'</p>'+
+     (b?'<p class="kz-ra ok">'+HUR[d.kunci]+'. '+esc(s.o[d.kunci])+'</p>':'<p class="kz-ra no">Jawaban kamu: '+(d.pilih>=0?HUR[d.pilih]+'. '+esc(s.o[d.pilih]):'tidak dijawab')+'</p><p class="kz-ra ok">Benar: '+HUR[d.kunci]+'. '+esc(s.o[d.kunci])+'</p>')+
+     '<p class="kz-rx">'+esc(d.x||'')+'</p></li>'}).join('')+'</ol>'+
+   (pap.length?'<h3 class="kz-h">Papan '+BLNL[+D.tanggal.slice(5,7)-1]+'</h3><ol class="kz-pap">'+pap.map((p,i)=>'<li class="'+(p.saya?'me':'')+'"><i>'+(i+1)+'</i><b>'+esc(depan(p.nama))+(p.saya?' (kamu)':'')+'</b><span>'+p.ikut+'× · '+pc(p.rata)+'</span></li>').join('')+'</ol><p class="hint">Urutan dari jumlah hari ikut × rata-rata benar.</p>':'')+
+   '<div class="kz-acts c"><button type="button" class="btn kz-go" data-kz="tutup">Selesai</button></div>';
+ }
+ async function kirimJawaban(){
+  if(kirim)return;kirim=true;renderPage();
+  try{
+   const r=await api('kuisJawab',{tanggal:D.tanggal,jawab:pilih.slice(0,D.soal.length),detik:Math.round((Date.now()-t0)/1000)});
+   D.hasil=r.hasil;['saya','toko','papan'].forEach(k=>{if(r[k])D[k]=r[k]});D._at=Date.now();simpan();view='hasil';kirim=false;pg.scrollTop=0;renderAll();
+   const h=r.hasil;if(h&&h.benar===h.total){if(window.ofaRayakan)ofaRayakan('Kuis ESS: '+h.benar+'/'+h.total+'. Sempurna!');else buzz([15,60,30])}else buzz(20);
+   if(r.sudah)toast('Kuis hari ini sudah pernah dikerjakan. Ini hasil yang tercatat.');
+  }catch(e){kirim=false;renderPage();if(/berganti hari/.test(e.message||'')){D=null;view='intro';pilih=[];load(true)}toast(e.message||'Gagal mengirim jawaban')}
+ }
+
+ /* ---------- rekap Store Head (Laporan > Tim) ---------- */
+ async function loadRekap(force){
+  if(!rk||!configured()||rBusy||!pemilik())return;
+  const bln=rBln||hariIni().slice(0,7);if(!force&&R&&R.bulan===bln&&R._at&&Date.now()-R._at<5*60e3)return drawRekap();
+  rBusy=true;if(!R||R.bulan!==bln){R=null;drawRekap()}
+  try{R=await api('kuisRekap',{bulan:bln});R._at=Date.now();rErr=''}catch(e){rErr=missing(e)?'missing':(e.message||'Gagal memuat')}
+  rBusy=false;drawRekap();
+ }
+ function drawRekap(){
+  if(!rk)return;const el=$id('kzrBody'),sub=$id('kzrSub');rk.hidden=!pemilik();if(rk.hidden||!el)return;
+  if(rErr==='missing'){el.innerHTML='<p class="dp-empty">Tempel <b>Kuis.gs</b> di Apps Script untuk melihat rekap kuis.</p>';return}
+  if(!R){el.innerHTML=rErr?'<p class="dp-empty">'+esc(rErr)+'</p>':'<div class="kz-skel"><i></i><i></i></div>';return}
+  const p=R.bulan.split('-'),now=hariIni().slice(0,7),ini=R.bulan===now;
+  if(sub)sub.textContent='Hasil kuis harian RA · '+R.hariKuis+' hari kuis';
+  const nav='<div class="kz-mon"><button type="button" class="kz-lnk" data-kzm="-1" aria-label="Bulan sebelumnya">‹</button><b>'+BLNL[+p[1]-1]+' '+p[0]+'</b>'+(ini?'<span></span>':'<button type="button" class="kz-lnk" data-kzm="1" aria-label="Bulan berikutnya">›</button>')+'</div>';
+  const ra=R.ra||[],sudah=ra.filter(x=>x.hariIni),belum=ra.filter(x=>!x.hariIni);
+  const hari=ini?'<div class="kz-today"><b>Hari ini</b>'+(sudah.length?'<div class="kz-sudah">'+sudah.map(x=>'<span>'+esc(depan(x.nama))+' <em>'+x.hariIni.benar+'/'+x.hariIni.total+'</em></span>').join('')+'</div>':'')+(belum.length?'<p class="kz-belum">Belum ikut: '+belum.map(x=>esc(depan(x.nama))).join(', ')+'</p>':'<p class="kz-belum ok">Semua RA sudah ikut.</p>')+'</div>':'';
+  const tbl=ra.length?'<div class="kz-tbl" role="table"><div class="kz-tr th" role="row"><span role="columnheader">RA</span><span role="columnheader">Ikut</span><span role="columnheader">Rata-rata benar</span></div>'+ra.map(x=>'<div class="kz-tr" role="row"><span role="cell"><b>'+esc(x.nama)+'</b>'+(x.last?'<small>terakhir '+tgl(x.last)+'</small>':'<small>'+(ini?'belum ikut bulan ini':'tidak ikut')+'</small>')+'</span><span role="cell">'+x.ikut+(R.hariKuis?'/'+R.hariKuis:'')+'</span><span role="cell">'+(x.rata==null?'–':'<i class="kz-bar"><u style="width:'+Math.round(x.rata*100)+'%"></u></i>'+pc(x.rata))+'</span></div>').join('')+'</div>':'<p class="dp-empty">Belum ada akun RA aktif atau hasil kuis bulan ini.</p>';
+  const bab=(R.bab||[]).map(b=>Object.assign({p:b.total?b.benar/b.total:0},b)).sort((a,b)=>a.p-b.p);
+  const babH=bab.length?'<h4 class="kz-h4">Materi per bab <small>terlemah di atas</small></h4><div class="kz-babs">'+bab.map(b=>'<div class="kz-bb'+(b.p<.7?' low':'')+'"><span>'+esc(b.nama)+'</span><i class="kz-bar"><u style="width:'+Math.round(b.p*100)+'%"></u></i><b>'+pc(b.p)+'</b></div>').join('')+'</div>'+(bab[0]&&bab[0].p<.8?'<p class="hint">Bahas di briefing: <b>'+esc(bab[0].nama)+'</b> ('+pc(bab[0].p)+' benar).</p>':''):'';
+  const sl=(R.salah||[]).length?'<h4 class="kz-h4">Soal paling sering salah</h4><ol class="kz-sl">'+R.salah.map(x=>'<li><p>'+esc(x.q)+'</p><p class="kz-ra ok">'+esc(x.kunci)+'</p><small>'+esc(x.bab)+' · benar '+x.benar+' dari '+x.total+'</small></li>').join('')+'</ol>':'';
+  const sh=ini&&(R.soalHariIni||[]).length?'<details class="kz-det"><summary>Soal hari ini ('+R.soalHariIni.length+')</summary><ol>'+R.soalHariIni.map(x=>'<li>'+esc(x.q)+' <small>'+esc(x.bab)+(x.ulang?' · ulangan':'')+'</small></li>').join('')+'</ol></details>':'';
+  el.innerHTML=nav+hari+tbl+babH+sl+sh;
+ }
+ const geserBulan=d=>{const b=(rBln||hariIni().slice(0,7)).split('-').map(Number),x=new Date(b[0],b[1]-1+d,1);rBln=x.getFullYear()+'-'+pad(x.getMonth()+1);if(rBln>hariIni().slice(0,7))rBln=hariIni().slice(0,7);loadRekap(true)};
+
+ /* ---------- Perlu perhatian (dashboard Hari Ini) ---------- */
+ window.ofaKuisPerhatian=function(){
+  if(!D||err)return null;
+  if(!D.hasil&&!D.coba&&window.ofaRole==='staf')return {k:'kuis',g:'promo',t:'Kuis ESS hari ini belum dikerjakan',s:(D.soal||[]).length+' soal · ±2 menit',go:buka};
+  if(window.ofaRole==='pemilik'&&D.toko&&D.toko.staf&&D.toko.ikut<D.toko.staf&&new Date().getHours()>=12){const n=D.toko.staf-D.toko.ikut;
+   return {k:'kuis',g:'promo',t:n+' RA belum ikut kuis ESS',s:'Sudah '+D.toko.ikut+' dari '+D.toko.staf+' RA hari ini.',go:keRekap}}
+  return null;
+ };
+ function keRekap(){const b=document.querySelector('#side button[data-pg="1"]');if(b)b.click();setTimeout(()=>{if(window.ofaDeckShow)ofaDeckShow('kzr');const el=$id('kzr');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});loadRekap(false)},320)}
+
+ /* ---------- event ---------- */
+ document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-kz],[data-kzp],[data-kzm],#kzBack,.side button,.bnav button,#deckTabs button');if(!t)return;
+  if(t.matches('.side button,.bnav button,#deckTabs button')){if(t.dataset.sd==='kuis'){e.stopPropagation();buka()}else if(pg.classList.contains('open')&&!t.dataset.th)tutup();return}
+  if(t.id==='kzBack')return tutup();
+  if(t.dataset.kzm)return geserBulan(+t.dataset.kzm);
+  if(t.dataset.kzp!=null){if(kirim)return;pilih[cur]=+t.dataset.kzp;buzz(8);return drawSoal($id('kzPgBody'))}
+  const k=t.dataset.kz;
+  if(k==='buka')return buka();
+  if(k==='ulang')return load(true);
+  if(k==='rekap')return keRekap();
+  if(k==='tutup')return tutup();
+  if(k==='mulai'){view='soal';cur=0;pilih=[];t0=Date.now();pg.scrollTop=0;return renderPage()}
+  if(k==='prev'){if(cur>0)cur--;return renderPage()}
+  if(k==='next'){if(pilih[cur]==null)return;if(cur<D.soal.length-1){cur++;pg.scrollTop=0;return renderPage()}return kirimJawaban()}
+ });
+ document.addEventListener('keydown',e=>{
+  if(!pg.classList.contains('open')||view!=='soal'||!D||D.hasil||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||''))return;
+  const m={1:0,2:1,3:2,4:3,a:0,b:1,c:2,d:3}[String(e.key).toLowerCase()];
+  if(m!=null){pilih[cur]=m;drawSoal($id('kzPgBody'));e.preventDefault()}
+  else if(e.key==='Enter'&&pilih[cur]!=null){const b=pg.querySelector('[data-kz="next"]');if(b&&!b.disabled)b.click();e.preventDefault()}
+  else if(e.key==='Escape')tutup();
+ });
+ document.addEventListener('ofa:role',()=>{let c=null;try{c=JSON.parse(localStorage.getItem(ck())||'null')}catch(x){}D=c&&c.d&&c.d.tanggal===hariIni()?c.d:null;err='';load(false);if(rk){rk.hidden=!pemilik();if(pemilik())loadRekap(false)}});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!D||D.tanggal!==hariIni()))load(true)});
+ if(rk){rk.hidden=!pemilik();new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting))loadRekap(false)}).observe(rk)}
+ renderCard();setTimeout(()=>load(false),900);
+})();
+
+</script>
+<script>
 /* ====== CASH OPNAME INTERNAL (Berita Acara Pemeriksaan Kas) ====== */
 (function(){
  const pg=document.getElementById('coPg'),card=document.getElementById('cop');if(!pg)return;
@@ -11607,13 +11904,14 @@ SHKMOD.iklan(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/
   cal:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
   video:'<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3z"/>',
   rank:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.5 4M17 6h2.5a2.5 2.5 0 0 1-2.5 4"/>',
+  kuis:'<path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7l-4.5 3.5V17H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path d="M10 9a2 2 0 1 1 2.9 1.8c-.6.3-.9.7-.9 1.3v.2M12 14.3v.01"/>',
   tema:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z"/>',
   user:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
   dl:'<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>'};
  const ic=k=>'<svg class="ux-svg" viewBox="0 0 24 24" aria-hidden="true">'+(I[k]||'')+'</svg>';
  const icn=(k,g)=>'<span class="ux-ic g-'+(g||'jual')+'">'+ic(k)+'</span>';
  const PG={0:['home','jual','Hari Ini','ringkasan hari ini sales tugas jadwal tinggalan'],1:['report','jual','Laporan','laporan sales penjualan report omzet ra kategori'],2:['box','stok','Stok','stok display restock pusat inventory take out kepatuhan'],3:['bc','stok','Blind Counting','blind counting bc hitung stock opname'],4:['display','stok','Ganti Display','ganti display visual pajang'],5:['mutasi','stok','Mutasi Barang','mutasi transfer barang kirim terima'],6:['shk','promo','Store Head Kit','store head kit pengguna promo toko lain'],7:['admin','uang','Admin','admin sistem pengaturan akun tim']};
- const SD={stok:['search','stok','cek stok produk barcode'],katalog:['katalog','promo','katalog website pesanan produk'],sdr:['sdr','jual','sales harian dsr report whatsapp traffic'],pa:['promo','promo','analisis promo diskon strategi'],co:['cash','uang','cash opname kas uang setoran'],tools:['tools','mut','semua tools alat catatan kalkulator'],tim:['team','uang','store head tim anggota foto nik'],add:['plus','mut','tambah tool baru']};
+ const SD={stok:['search','stok','cek stok produk barcode'],katalog:['katalog','promo','katalog website pesanan produk'],sdr:['sdr','jual','sales harian dsr report whatsapp traffic'],pa:['promo','promo','analisis promo diskon strategi'],co:['cash','uang','cash opname kas uang setoran'],kuis:['kuis','promo','kuis ess cse layanan service standar scorecard materi ra harian'],tools:['tools','mut','semua tools alat catatan kalkulator'],tim:['team','uang','store head tim anggota foto nik'],add:['plus','mut','tambah tool baru']};
  const CARD={sdrc:'sdr',raRank:'rank',shift:'cal',vd:'video',tg:'hand',aac:'trend',tl:'rank'};
 
  /* ---------- ikon menu, tombol cari, kartu ---------- */
@@ -11648,6 +11946,7 @@ SHKMOD.iklan(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/
   try{const n=window.ofaTgBrief?ofaTgBrief().length:0;if(n)A.push({k:'hand',g:'uang',t:n+' tinggalan perlu ditindaklanjuti',s:'Jatuh tempo hari ini atau sudah lewat.',go:()=>keKartu('tg')})}catch(e){}
   try{const L=window.ofaTodayTasks?ofaTodayTasks():[],n=L.reduce((a,g)=>a+g.items.length,0);if(n)A.push({k:'task',g:'uang',t:n+' tugas hari ini belum selesai',s:L.map(g=>g.label+' '+g.items.length).join(', '),go:()=>keKartu('daily')})}catch(e){}
   try{if(pemilik()&&window.ofaShiftInfo){const {groups}=ofaShiftInfo(new Date()),n=Object.values(groups||{}).reduce((a,x)=>a+x.length,0);if(!n)A.push({k:'cal',g:'uang',t:'Jadwal hari ini belum diatur',s:'Atur shift supaya tim tahu jadwalnya.',go:()=>keKartu('shift')})}}catch(e){}
+  try{const k=window.ofaKuisPerhatian&&ofaKuisPerhatian();if(k)A.push(k)}catch(e){}
   const bd=(sel,cls)=>{const b=document.querySelector(sel),x=b&&b.querySelector(cls);return x&&!x.hidden?parseInt(x.textContent,10)||0:0};
   const mt=bd('#side [data-mtb]','.mt-bdg');if(mt)A.push({k:'mutasi',g:'stok',t:mt+' mutasi barang menunggu',s:'Buka halaman Mutasi Barang.',go:()=>keHal(5)});
   const bc=bd('#side [data-bcjb]','.bcj-bdg');if(bc)A.push({k:'bc',g:'stok',t:bc+' tugas blind counting',s:'Buka halaman Blind Counting.',go:()=>keHal(3)});
@@ -11695,6 +11994,7 @@ SHKMOD.iklan(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/
    h+='<i style="left:'+(r(1)*100).toFixed(1)+'%;width:'+(6+r(2)*6|0)+'px;height:'+(9+r(3)*8|0)+'px;background:'+K[i%K.length]+';animation:'+(i%2?'uxFall1 ':'uxFall2 ')+(1.5+r(4)*1.2).toFixed(2)+'s cubic-bezier(.2,.6,.4,1) '+(r(5)*.35).toFixed(2)+'s both"></i>'}
   w.innerHTML=h;document.body.appendChild(w);setTimeout(()=>w.remove(),3400);
  }
+ window.ofaRayakan=rayakan;
  function cekRayakan(){
   const d=window.ofaSalesData;if(!d||!d.store||document.body.dataset.pg&&document.body.dataset.pg!=='0'||root.classList.contains('gated'))return;
   const ok=k=>{try{if(localStorage.getItem(k))return false;localStorage.setItem(k,'1');return true}catch(e){return false}};
@@ -11820,6 +12120,7 @@ SHKMOD.iklan(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/
   document.addEventListener('ofa:sales',()=>{hitung();dashNanti();setTimeout(cekRayakan,1400)});
   document.addEventListener('ofa:role',()=>{dashNanti();setTimeout(()=>tour(false),1800)});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)dashNanti()});
+  document.addEventListener('ofa:kuis',dashNanti);
   setInterval(()=>{if(!document.hidden)dash()},30000);
   const mo=new MutationObserver(dashNanti);
   ['side','tgList','daily','shGroups','ktBadge'].forEach(id=>{const el=$(id);if(el)mo.observe(el,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']})});
