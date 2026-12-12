@@ -443,6 +443,17 @@ textarea.in{min-height:240px;resize:vertical}
 .kz-bab{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px}
 .kz-bab span,.kz-meta em{font-size:12px;font-style:normal;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--g-promo) 12%,transparent);color:var(--g-promo);font-weight:600}
 .kz-meta em.ul{background:color-mix(in srgb,var(--so) 15%,transparent);color:var(--so)}
+.kz-meta em.tp,.kz-bab span.tp{background:color-mix(in srgb,var(--g-uang) 14%,transparent);color:var(--g-uang)}
+.kz-rh em.tp{color:var(--g-uang);font-weight:700}
+.kz-sk{background:var(--card);border-radius:16px;padding:12px 14px;margin:12px 0 2px;display:grid;gap:8px}
+.kz-nar{margin:0;font-size:14.5px;line-height:1.5;color:var(--fg)}
+.kz-bub{max-width:88%;padding:9px 12px;border-radius:14px;font-size:14.5px;line-height:1.45;color:var(--fg)}
+.kz-bub small{display:block;font-size:11px;font-weight:700;margin-bottom:2px;color:var(--mut)}
+.kz-bub.p{justify-self:start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:4px}
+.kz-bub.r{justify-self:end;background:color-mix(in srgb,var(--kb) 14%,var(--panel));border-bottom-right-radius:4px}
+.kz-sk.sm{padding:9px 11px;margin:8px 0 2px;gap:6px;background:transparent;border:1px solid var(--line)}.kz-sk.sm .kz-nar,.kz-sk.sm .kz-bub{font-size:13px}
+.kz-tanya.sk{font-size:18px;margin-top:14px}
+.kz-opsi.dua{grid-template-columns:1fr 1fr}.kz-opsi.dua .kz-op{justify-content:center;align-items:center}
 .kz-intro .kz-chips,.kz-hasil .kz-chips{justify-content:center}
 .kz-prog{display:flex;gap:6px;margin:6px 0 16px}
 .kz-prog i{flex:1;height:6px;border-radius:3px;background:var(--line);transition:background .2s}
@@ -7903,6 +7914,9 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
  const buzz=p=>{try{if(navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate(p)}catch(e){}};
  const pemilik=()=>window.ofaRole==='pemilik'||!window.ofaRole;
  const HUR='ABCD';
+ // skenario: baris "P: …" = pelanggan, "RA: …" / "Kasir: …" = RA, lainnya = narasi
+ const skenario=(t,kecil)=>t?'<div class="kz-sk'+(kecil?' sm':'')+'">'+String(t).split('\n').map(l=>{const m=l.match(/^(P|RA|Kasir):\s*(.*)$/);if(m){const p=m[1]==='P';return '<div class="kz-bub '+(p?'p':'r')+'"><small>'+(p?'Pelanggan':esc(m[1]))+'</small><span>'+esc(m[2])+'</span></div>'}return '<p class="kz-nar">'+esc(l)+'</p>'}).join('')+'</div>':'';
+ const tipeChip=s=>s.tipe?'<em class="tp">'+esc(s.tipe)+'</em>':'';
  const ck=()=>'ofa_kuis_'+((window.ofaAkun&&window.ofaAkun.username)||'pin');
  let D=null,err='',busy=false,view='intro',cur=0,pilih=[],t0=0,kirim=false,R=null,rErr='',rBusy=false,rBln='';
  try{const c=JSON.parse(localStorage.getItem(ck())||'null');if(c&&c.d&&c.d.tanggal===hariIni())D=c.d}catch(e){}
@@ -7948,7 +7962,8 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
     '<div class="kz-acts"><button type="button" class="btn ghost" data-kz="buka">Lihat pembahasan</button></div>';
    return;
   }
-  el.innerHTML='<div class="kz-todo"><span class="kz-q" aria-hidden="true">?</span><div><b>'+n+' soal · ±2 menit</b><p>'+esc(bab.join(' · '))+'</p></div></div>'+
+  const nk=(D.soal||[]).filter(s=>s.t).length;
+  el.innerHTML='<div class="kz-todo"><span class="kz-q" aria-hidden="true">?</span><div><b>'+n+' soal · ±'+(nk?3:2)+' menit</b><p>'+(nk?nk+' soal simulasi & kasus · ':'')+esc(bab.join(' · '))+'</p></div></div>'+
    (D.coba?'<p class="kz-note">Masuk dengan PIN: boleh mencoba, tetapi hasil tidak tercatat. Masuk dengan akun agar tercatat.</p>':'')+chips()+tokoLine()+
    '<div class="kz-acts"><button type="button" class="btn kz-go" data-kz="buka">Mulai kuis</button></div>';
  }
@@ -7970,8 +7985,8 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
  function drawIntro(el){
   const S=D.soal||[],bab=[...new Set(S.map(s=>s.bab))],ul=S.some(s=>s.ulang);
   el.innerHTML='<div class="kz-intro"><span class="kz-q big" aria-hidden="true">?</span><h2>Kuis ESS hari ini</h2>'+
-   '<p class="kz-lead">'+S.length+' soal pilihan ganda dari standar layanan ESS 3.0. Jawab semua, lalu lihat pembahasannya.</p>'+
-   '<div class="kz-bab">'+bab.map(b=>'<span>'+esc(b)+'</span>').join('')+'</div>'+
+   '<p class="kz-lead">'+S.length+' soal dari standar layanan ESS 3.0'+(S.some(s=>s.t)?', termasuk '+S.filter(s=>s.t).length+' soal kasus seperti simulasi pelanggan':'')+'. Jawab semua, lalu lihat pembahasannya.</p>'+
+   '<div class="kz-bab">'+bab.map(b=>'<span>'+esc(b)+'</span>').join('')+[...new Set(S.filter(s=>s.tipe).map(s=>s.tipe))].map(t=>'<span class="tp">'+esc(t)+'</span>').join('')+'</div>'+
    (ul?'<p class="kz-note">1 soal adalah <b>ulangan</b>: materi yang paling sering salah di toko 30 hari terakhir.</p>':'')+
    (D.coba?'<p class="kz-note">Masuk dengan PIN: hasil tidak tercatat.</p>':'')+chips()+
    '<button type="button" class="btn kz-go wide" data-kz="mulai">Mulai</button></div>';
@@ -7979,8 +7994,8 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
  function drawSoal(el){
   const S=D.soal,s=S[cur],p=pilih[cur];
   el.innerHTML='<div class="kz-soal"><div class="kz-prog" aria-hidden="true">'+S.map((x,i)=>'<i class="'+(i<cur?'ok':i===cur?'on':'')+'"></i>').join('')+'</div>'+
-   '<div class="kz-meta"><span>Soal '+(cur+1)+' dari '+S.length+'</span><em>'+esc(s.bab)+'</em>'+(s.ulang?'<em class="ul">Ulangan</em>':'')+'</div>'+
-   '<h2 class="kz-tanya">'+esc(s.q)+'</h2><div class="kz-opsi" role="radiogroup" aria-label="Pilihan jawaban">'+
+   '<div class="kz-meta"><span>Soal '+(cur+1)+' dari '+S.length+'</span>'+tipeChip(s)+'<em>'+esc(s.bab)+'</em>'+(s.ulang?'<em class="ul">Ulangan</em>':'')+'</div>'+
+   skenario(s.s)+'<h2 class="kz-tanya'+(s.s?' sk':'')+'">'+esc(s.q)+'</h2><div class="kz-opsi'+(s.o.length===2?' dua':'')+'" role="radiogroup" aria-label="Pilihan jawaban">'+
    s.o.map((o,i)=>'<button type="button" role="radio" aria-checked="'+(p===i)+'" class="kz-op'+(p===i?' on':'')+'" data-kzp="'+i+'"><i>'+HUR[i]+'</i><span>'+esc(o)+'</span></button>').join('')+'</div>'+
    '<div class="kz-nav">'+(cur>0?'<button type="button" class="btn ghost" data-kz="prev">‹ Sebelumnya</button>':'<span></span>')+
    '<button type="button" class="btn kz-go" data-kz="next"'+(p==null||kirim?' disabled':'')+'>'+(kirim?'Menilai…':cur===S.length-1?'Kirim jawaban':'Lanjut ›')+'</button></div></div>';
@@ -7993,7 +8008,7 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
   el.innerHTML='<div class="kz-hasil"><div class="kz-ring'+(ok?' full':'')+'"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="t"/><circle cx="50" cy="50" r="44" class="v" style="stroke-dasharray:'+(C*r).toFixed(1)+' '+C.toFixed(1)+'"/></svg><b>'+h.benar+'<small>/'+h.total+'</small></b></div>'+
    '<h2>'+esc(pesan)+'</h2>'+(dur?'<p class="kz-lead">Selesai dalam '+dur+(D.coba?' · mode coba, tidak tercatat':'')+'</p>':'')+chips()+tokoLine()+'</div>'+
    '<h3 class="kz-h">Pembahasan</h3><ol class="kz-rev">'+S.map((s,i)=>{const d=(h.detail||[])[i]||{},b=!!d.benar;
-    return '<li class="'+(b?'b':'s')+'"><div class="kz-rh"><span class="kz-mk">'+(b?'✓':'✕')+'</span><em>'+esc(s.bab)+'</em>'+(s.ulang?'<em class="ul">Ulangan</em>':'')+'</div><p class="kz-rq">'+esc(s.q)+'</p>'+
+    return '<li class="'+(b?'b':'s')+'"><div class="kz-rh"><span class="kz-mk">'+(b?'✓':'✕')+'</span>'+(s.tipe?'<em class="tp">'+esc(s.tipe)+'</em>':'')+'<em>'+esc(s.bab)+'</em>'+(s.ulang?'<em class="ul">Ulangan</em>':'')+'</div>'+skenario(s.s,1)+'<p class="kz-rq">'+esc(s.q)+'</p>'+
      (b?'<p class="kz-ra ok">'+HUR[d.kunci]+'. '+esc(s.o[d.kunci])+'</p>':'<p class="kz-ra no">Jawaban kamu: '+(d.pilih>=0?HUR[d.pilih]+'. '+esc(s.o[d.pilih]):'tidak dijawab')+'</p><p class="kz-ra ok">Benar: '+HUR[d.kunci]+'. '+esc(s.o[d.kunci])+'</p>')+
      '<p class="kz-rx">'+esc(d.x||'')+'</p></li>'}).join('')+'</ol>'+
    (pap.length?'<h3 class="kz-h">Papan '+BLNL[+D.tanggal.slice(5,7)-1]+'</h3><ol class="kz-pap">'+pap.map((p,i)=>'<li class="'+(p.saya?'me':'')+'"><i>'+(i+1)+'</i><b>'+esc(depan(p.nama))+(p.saya?' (kamu)':'')+'</b><span>'+p.ikut+'× · '+pc(p.rata)+'</span></li>').join('')+'</ol><p class="hint">Urutan dari jumlah hari ikut × rata-rata benar.</p>':'')+
@@ -8029,8 +8044,8 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
   const tbl=ra.length?'<div class="kz-tbl" role="table"><div class="kz-tr th" role="row"><span role="columnheader">RA</span><span role="columnheader">Ikut</span><span role="columnheader">Rata-rata benar</span></div>'+ra.map(x=>'<div class="kz-tr" role="row"><span role="cell"><b>'+esc(x.nama)+'</b>'+(x.last?'<small>terakhir '+tgl(x.last)+'</small>':'<small>'+(ini?'belum ikut bulan ini':'tidak ikut')+'</small>')+'</span><span role="cell">'+x.ikut+(R.hariKuis?'/'+R.hariKuis:'')+'</span><span role="cell">'+(x.rata==null?'–':'<i class="kz-bar"><u style="width:'+Math.round(x.rata*100)+'%"></u></i>'+pc(x.rata))+'</span></div>').join('')+'</div>':'<p class="dp-empty">Belum ada akun RA aktif atau hasil kuis bulan ini.</p>';
   const bab=(R.bab||[]).map(b=>Object.assign({p:b.total?b.benar/b.total:0},b)).sort((a,b)=>a.p-b.p);
   const babH=bab.length?'<h4 class="kz-h4">Materi per bab <small>terlemah di atas</small></h4><div class="kz-babs">'+bab.map(b=>'<div class="kz-bb'+(b.p<.7?' low':'')+'"><span>'+esc(b.nama)+'</span><i class="kz-bar"><u style="width:'+Math.round(b.p*100)+'%"></u></i><b>'+pc(b.p)+'</b></div>').join('')+'</div>'+(bab[0]&&bab[0].p<.8?'<p class="hint">Bahas di briefing: <b>'+esc(bab[0].nama)+'</b> ('+pc(bab[0].p)+' benar).</p>':''):'';
-  const sl=(R.salah||[]).length?'<h4 class="kz-h4">Soal paling sering salah</h4><ol class="kz-sl">'+R.salah.map(x=>'<li><p>'+esc(x.q)+'</p><p class="kz-ra ok">'+esc(x.kunci)+'</p><small>'+esc(x.bab)+' · benar '+x.benar+' dari '+x.total+'</small></li>').join('')+'</ol>':'';
-  const sh=ini&&(R.soalHariIni||[]).length?'<details class="kz-det"><summary>Soal hari ini ('+R.soalHariIni.length+')</summary><ol>'+R.soalHariIni.map(x=>'<li>'+esc(x.q)+' <small>'+esc(x.bab)+(x.ulang?' · ulangan':'')+'</small></li>').join('')+'</ol></details>':'';
+  const sl=(R.salah||[]).length?'<h4 class="kz-h4">Soal paling sering salah</h4><ol class="kz-sl">'+R.salah.map(x=>'<li>'+skenario(x.s,1)+'<p>'+esc(x.q)+'</p><p class="kz-ra ok">'+esc(x.kunci)+'</p><small>'+(x.tipe?esc(x.tipe)+' · ':'')+esc(x.bab)+' · benar '+x.benar+' dari '+x.total+'</small></li>').join('')+'</ol>':'';
+  const sh=ini&&(R.soalHariIni||[]).length?'<details class="kz-det"><summary>Soal hari ini ('+R.soalHariIni.length+')</summary><ol>'+R.soalHariIni.map(x=>'<li>'+(x.s?esc(String(x.s).split('\n')[0])+' ':'')+esc(x.q)+' <small>'+(x.tipe?esc(x.tipe)+' · ':'')+esc(x.bab)+(x.ulang?' · ulangan':'')+'</small></li>').join('')+'</ol></details>':'';
   el.innerHTML=nav+hari+tbl+babH+sl+sh;
  }
  const geserBulan=d=>{const b=(rBln||hariIni().slice(0,7)).split('-').map(Number),x=new Date(b[0],b[1]-1+d,1);rBln=x.getFullYear()+'-'+pad(x.getMonth()+1);if(rBln>hariIni().slice(0,7))rBln=hariIni().slice(0,7);loadRekap(true)};
