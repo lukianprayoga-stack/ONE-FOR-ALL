@@ -1543,6 +1543,7 @@ i.ab-in,i.ab-out{display:inline-block;width:10px;height:10px;border-radius:3px;f
 .bcu-pit em{font-style:normal;font-size:11px;font-weight:800;padding:1px 7px;border-radius:99px;background:var(--line);margin-left:4px}.bcu-pit em.ok{background:var(--ok-bg);color:var(--ok-fg)}.bcu-pit em.bad{background:var(--bad-bg);color:var(--bad-fg)}
 .bcu-pib{display:flex;gap:10px;flex:none}
 .bcu-ps{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;opacity:.6}.bcu-ps.on{opacity:1;border-color:color-mix(in srgb,var(--blue,#1d4ed8) 45%,transparent)}
+.bcu-dc{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:12.5px;line-height:1.45;cursor:pointer}.bcu-dc input{width:17px;height:17px;margin-top:1px;flex:none}.bcu-pit em.dc{background:#64748b;color:#fff}
 .bcu-psh{display:flex;gap:10px;align-items:flex-start;cursor:pointer;margin-bottom:6px}.bcu-psh input{width:18px;height:18px;margin-top:2px;flex:none}.bcu-psh small{display:block;color:var(--mut);font-size:12px}
 .bcu-ps textarea.in,#bcuEK{min-height:64px}
 .bcu-mode{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin:4px 0}.bcu-mode label{display:flex;gap:6px;align-items:center}
@@ -4391,7 +4392,11 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
   return `<svg viewBox="0 0 100 100" role="img" aria-label="Barang sehat ${Math.round(pa*100)} persen"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--line)" stroke-width="16"/>${seg(la-gap,gap/2,'#16a34a')}${seg(C-la-gap,la+gap/2,'#dc2626')}</svg>`;
  }
  const TIERS=[['ls','Laku Sekali','#15803d'],['l','Laku','#22c55e'],['cl','Cukup Laku','#eab308'],['stt','Statement','#0ea5e9'],['sw','Slow Moving','#f97316'],['ds','Dead Stock','#dc2626'],['dc','Discontinue','#64748b'],['np','National Promo','#a855f7']];
- const DEF={b1:70,b2:50,b3:30,plc:4,np:true};
+ const DEF={b1:70,b2:50,b3:30,plc:4,np:true,cs:true};
+ // DCNP = barang Discontinue yang didiskon (promo DCNP di database promo SH Kit). Masuk Discontinue berlabel DCNP, bukan National Promo.
+ const DCNP_RE=/\bdc\s*-?\s*np\b|dcnp/i;
+ const isDcnp=o=>!!(o&&(o.dcnp||(o.np&&DCNP_RE.test(o.np))));
+ const tLabel=(o,t)=>t==='dc'&&isDcnp(o)?'DCNP':(TIERS.find(x=>x[0]===t)||[])[1]||'';
  const PK='ofa_plc';let plc=null;try{plc=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){plc=null}
  const NEED=['SKU Name','SKU Code','Generic Code','Bin Code','Zone Code','MC LV 2','MC LV 3','MC LV 4','Brand','Bin Category','Total Qty'];
  const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
@@ -4411,7 +4416,8 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
   const j=await r.json();if(!j.ok)throw new Error(j.error||'Gagal memuat');return j.result;
  }
  const cfg=()=>Object.assign({},DEF,meta.__perfCfg2||{});
- // Kategori khusus: Discontinue & Statement dari daftar di Atur (bisa diisi otomatis dari report PERF HO), National Promo dari database promo (SH Kit) yang berlaku.
+ // Kategori khusus: Discontinue & Statement dari daftar di Atur (bisa diisi otomatis dari report PERF HO) dan Creation Status DC/ST
+// Data Stock pusat; DCNP (promo DCNP SH Kit) masuk Discontinue; National Promo dari database promo (SH Kit) yang berlaku.
  // Lalu PLC (bulan sekarang - bulan masuk) x Sell Through (terjual ÷ total barang masuk); Dead Stock = PLC > 4 bulan & tidak terjual 4 bulan terakhir
  const nonProduk=o=>/^98/.test(String(o.g))||/paper ?bag|papper bag|packing w[ae]b/i.test(o.n||'');
  let khIdx=null;
@@ -4481,10 +4487,10 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
  }
  function tier(o,c){
   if(o.stock<=0||nonProduk(o))return '';
-  const K=khusus();
-  if(diKh(K.dc,o))return 'dc';
+  const K=khusus(),cs=c.cs!==false?String(o.cs||'').toUpperCase():'';
+  if(diKh(K.dc,o)||cs==='DC'||isDcnp(o))return 'dc';
   if(c.np!==false&&o.np)return 'np';
-  if(diKh(K.stt,o))return 'stt';
+  if(diKh(K.stt,o)||cs==='ST')return 'stt';
   const st=o.stL*100,muda=o.plc!=null&&o.plc<=c.plc;
   if(!muda&&o.noSale)return 'ds';
   if(muda)return st>=c.b2?'ls':st>c.b3?'l':'cl';
@@ -4565,7 +4571,7 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
   const out={q4,tq,avg:q4/4,last:h&&h.last||'',first:h&&h.f1||'',masuk:h&&h.fi||'',plcKurang:!plc||!plc.items,cfg:cf};
   if(o&&o.stock>0){
    const t=tier(o,cf),T=TIERS.find(z=>z[0]===t);
-   return Object.assign(out,{t,label:T?T[1]:'',color:T?T[2]:'',stock:o.stock,plc:o.plc,kira:o.plcKira,st:o.stL,noSale:o.noSale,cover:q4>0?o.stock/(q4/4):Infinity});
+   return Object.assign(out,{t,label:T?tLabel(o,t):'',dcnp:t==='dc'&&isDcnp(o),color:T?T[2]:'',stock:o.stock,plc:o.plc,kira:o.plcKira,st:o.stL,noSale:o.noSale,cover:q4>0?o.stock/(q4/4):Infinity});
   }
   return Object.assign(out,{t:'',stock:0,none:!h&&!o});
  };
@@ -4708,6 +4714,9 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
   const pc0=v=>(v*100).toFixed(1).replace('.',',')+'%',share=k=>vA?pc0(V[k]/vA):'0%';
   const row=t=>`<button type="button" class="pf-row" data-list="${t[0]}"><i style="background:${t[2]}"></i><span>${t[1]}</span><em>${share(t[0])}</em><b>${nf(cnt[t[0]])}</b><small>${B==='val'?rp0(val[t[0]]):nf(pcs[t[0]])+' pcs'}</small></button>`;
   const K=khusus(),npOn=c.np!==false,cak=pAll?pAda/pAll:0,KS=(meta.__perfKhusus||{}).src,HO=meta.__perfHO;
+  const csOn=c.cs!==false,nDcnp=R.filter(o=>tier(o,c)==='dc'&&isDcnp(o)).length,csAda=R.some(o=>o.cs!==undefined),nCs={DC:0,ST:0};
+  if(csOn)R.forEach(o=>{const t=tier(o,c),v=String(o.cs||'').toUpperCase();if(v==='DC'&&t==='dc'&&!isDcnp(o)&&!diKh(K.dc,o))nCs.DC++;else if(v==='ST'&&t==='stt'&&!diKh(K.stt,o))nCs.ST++});
+  const csD=data.meta&&data.meta.csDate;
   let hoRow='',hoTxt='';
   if(HO&&HO.t){
    const bi=B==='val'?1:B==='art'?2:0,Hv={};TIERS.forEach(t=>Hv[t[0]]=(HO.t[t[0]]||[0,0,0])[bi]);
@@ -4727,7 +4736,8 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
    <div class="pf-rows"><p class="pf-gh ok">Barang Sehat</p>${TIERS.filter(t=>SEHAT.includes(t[0])).map(row).join('')}<p class="pf-gh bad">Barang Tidak Sehat</p>${TIERS.filter(t=>SAKIT.includes(t[0])).map(row).join('')}
    <p class="hint pf-bn">%BS = stok barang sehat ÷ total stok, dihitung dari ${B==='val'?'nilai stok (qty × harga artikel)':B==='art'?'jumlah artikel (generic-warna)':'qty (pcs) stok toko + gudang'}.${B==='val'&&cak<.995?' Harga dari katalog ada untuk '+pc0(cak)+' qty; sisanya belum ikut dihitung.':''}</p>
    <button type="button" class="pf-row restock" data-list="rs"><i style="background:#2f80ed"></i><span>Laku tapi stok habis</span><b>${nf(rs.length)}</b><small>perlu restock</small></button>${hoRow}</div>${hoTxt}
-   <p class="hint">PLC = bulan sekarang − bulan barang pertama masuk. Sell through = terjual ÷ total barang yang pernah masuk (riwayat STO Inbound); bila riwayat masuk belum lengkap: terjual ÷ (terjual + stok). Dead Stock = PLC lebih dari ${c.plc} bulan dan tidak terjual 4 bulan terakhir. ${npOn?'National Promo = ada di promo nasional yang berlaku (database promo SH Kit). ':''}Statement ${nf(K.stt.n)} & Discontinue ${nf(K.dc.n)} kode dari ${KS?'report HO '+tgl(KS.d)+' (Atur)':'daftar di Atur'}. <button type="button" class="pf-lnk" id="pfRule">Lihat aturan</button></p>
+   <p class="hint">PLC = bulan sekarang − bulan barang pertama masuk. Sell through = terjual ÷ total barang yang pernah masuk (riwayat STO Inbound); bila riwayat masuk belum lengkap: terjual ÷ (terjual + stok). Dead Stock = PLC lebih dari ${c.plc} bulan dan tidak terjual 4 bulan terakhir. ${npOn?'National Promo = ada di promo nasional yang berlaku (database promo SH Kit), selain DCNP. ':''}Discontinue: ${nf(K.dc.n)} kode di daftar${csOn&&csAda?' + '+nf(nCs.DC)+' artikel Creation Status DC':''}${nDcnp?' + '+nf(nDcnp)+' artikel <b>DCNP</b> (promo DCNP SH Kit, dihitung tanpa diskon)':''}. Statement: ${nf(K.stt.n)} kode di daftar${csOn&&csAda?' + '+nf(nCs.ST)+' artikel Creation Status ST':''}. Daftar dari ${KS?'report HO '+tgl(KS.d)+' (Atur)':'Atur'}${csOn&&csAda?', Creation Status dari Data Stock pusat'+(csD?' '+tgl(csD):''):''}. <button type="button" class="pf-lnk" id="pfRule">Lihat aturan</button></p>
+   ${csOn&&!csAda&&R.length?'<p class="hint" style="color:var(--amber)">Pasang <b>Inventory.gs v2.2</b> agar Creation Status DC/ST dari Data Stock pusat dan promo DCNP terbaca otomatis.</p>':''}
    ${miss?`<p class="hint" style="color:var(--amber)">Masih perkiraan: PLC dari awal data penjualan, sell through dari penjualan 90 hari${R.some(o=>o.noSale90)?', dead stock dari 90 hari tanpa penjualan (pasang Inventory.gs v2.1 agar 4 bulan)':''}. Pasang <b>Performa.gs</b> di Apps Script agar PLC & sell through dihitung sejak barang masuk.</p>`:kira?`<p class="hint">${tx?`Barang masuk dari SKU transaction history ${tgl(plc.txFrom)} ${String(plc.txFrom).slice(0,4)} – ${tgl(plc.txTo)}. `:''}${kira?nf(kira)+' produk ditandai ≥ karena sudah ada sebelum '+(tx?'awal data transaksi':'data penjualan '+tgl(plc.salesStart))+'.':''}</p>`:''}
    ${!miss&&!tx?`<p class="hint" style="color:var(--amber)">Upload <b>SKU Transaction History</b> (lewat ⇪ Upload di Kepatuhan Display) agar tanggal barang masuk akurat.</p>`:''}`;
  };
@@ -4741,14 +4751,14 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
 
  /* --- daftar produk --- */
  function item(o,kind,c){
-  const t=TIERS.find(x=>x[0]===tier(o,c)),on=kind==='todo'&&moved().includes(o.k),price=o.promo>0?o.promo:o.price,ht=kind!=='todo'?hoTier(o):'',hn=ht&&TIERS.find(x=>x[0]===ht);
+  const tk=tier(o,c),t=TIERS.find(x=>x[0]===tk),dn=isDcnp(o),on=kind==='todo'&&moved().includes(o.k),price=o.promo>0?o.promo:o.price,ht=kind!=='todo'?hoTier(o):'',hn=ht&&TIERS.find(x=>x[0]===ht);
   return `<div class="iv-it${on?' done':''}" data-k="${esc(o.k)}"><span class="iv-img">${o.img?`<img loading="lazy" referrerpolicy="no-referrer" src="${esc(o.img)}" alt="">`:'🏷️'}</span>
    <span class="iv-tx"><b>${esc(o.n)}</b><small>${esc(o.c)} · ${esc(o.l4||o.l3||'-')} · ${esc(o.g)}</small>
    <small>Stok S ${nf(o.s)} · W ${nf(o.w)} · terjual 30h ${nf(o.q30)}${o.last?' · terakhir '+tgl(o.last):''}</small>
-   ${o.stock>0&&kind!=='todo'?`<small>PLC ${o.plc==null?'?':(o.plcKira?'≥':'')+Math.floor(o.plc)} bln${o.masuk?' (masuk '+tgl(o.masuk)+')':''} · ST ${pc(o.stL)} (terjual ${nf(o.tq)} ${o.rq>o.tq+o.stock?'dari '+nf(o.rq)+' pcs masuk':'sejak masuk'})${o.noSale&&o.plc>c.plc?' · 4 bln tanpa penjualan':o.tq<=0?' · belum terjual':''}${o.np?' · promo: '+esc(o.np):''}${hn?' · report HO: '+hn[1]:''}</small>`:''}
+   ${o.stock>0&&kind!=='todo'?`<small>PLC ${o.plc==null?'?':(o.plcKira?'≥':'')+Math.floor(o.plc)} bln${o.masuk?' (masuk '+tgl(o.masuk)+')':''} · ST ${pc(o.stL)} (terjual ${nf(o.tq)} ${o.rq>o.tq+o.stock?'dari '+nf(o.rq)+' pcs masuk':'sejak masuk'})${o.noSale&&o.plc>c.plc?' · 4 bln tanpa penjualan':o.tq<=0?' · belum terjual':''}${o.np&&!dn?' · promo: '+esc(o.np):''}${dn?' · DCNP (Discontinue)':''}${o.cs&&c.cs!==false?' · Creation Status '+esc(String(o.cs).toUpperCase()):''}${hn?' · report HO: '+hn[1]:''}</small>`:''}
    ${kind==='todo'&&o.bw?`<small class="iv-bin">📍 ${esc(o.bw)}</small>`:''}${kind!=='todo'&&o.bs?`<small>Selling area: ${esc(o.bs)}</small>`:''}
    ${price?`<small>${rp(price)}${o.promo>0&&o.price>o.promo?` <s>${rp(o.price)}</s>`:''}</small>`:''}
-   ${kind!=='todo'&&t?`<span class="iv-tag" style="background:${t[2]}">${t[1]}</span>`:''}</span>
+   ${kind!=='todo'&&t?`<span class="iv-tag" style="background:${t[2]}">${tLabel(o,tk)}</span>`:''}</span>
    ${kind==='todo'?`<button type="button" class="iv-chk" data-mv="${esc(o.k)}" aria-label="Tandai sudah dipajang">✓</button>`:''}</div>`;
  }
  function source(kind){
@@ -4830,7 +4840,7 @@ thead{display:table-header-group}tr{page-break-inside:avoid}
   const tg=t=>`<span class="pf-tg" style="background:${TIERS.find(x=>x[0]===t)[2]}">${TIERS.find(x=>x[0]===t)[1]}</span>`;
   const r=(a,b,t)=>`<tr><td>${a}</td><td>${b}</td><td>${tg(t)}</td></tr>`,r2=(a,t)=>`<tr><td colspan="2">${a}</td><td>${tg(t)}</td></tr>`;
   return `<table class="pf-tbl"><thead><tr><th colspan="2">Dicek lebih dulu</th><th>Performance</th></tr></thead><tbody>
-   ${r2('Ada di daftar Discontinue','dc')}${c.np!==false?r2('Ada di promo nasional yang berlaku (database promo SH Kit, selain Bazaar &amp; FS)','np'):''}${r2('Ada di daftar Statement','stt')}</tbody></table>
+   ${r2('Ada di daftar Discontinue','dc')}${c.cs!==false?r2('Creation Status <b>DC</b> di Data Stock pusat','dc'):''}${r2('Ada di promo <b>DCNP</b> SH Kit (label DCNP, diskon tidak dihitung)','dc')}${c.np!==false?r2('Ada di promo nasional yang berlaku (database promo SH Kit, selain DCNP dan Bazaar &amp; FS)','np'):''}${r2('Ada di daftar Statement','stt')}${c.cs!==false?r2('Creation Status <b>ST</b> di Data Stock pusat','stt'):''}</tbody></table>
    <table class="pf-tbl"><thead><tr><th>PLC</th><th>Sell through</th><th>Performance</th></tr></thead><tbody>
    ${r('≤ '+c.plc+' bln','≥ '+c.b2+'%','ls')}${r('≤ '+c.plc+' bln','> '+c.b3+'% & < '+c.b2+'%','l')}${r('≤ '+c.plc+' bln','≤ '+c.b3+'%','cl')}
    ${r('> '+c.plc+' bln','≥ '+c.b1+'%','ls')}${r('> '+c.plc+' bln','≥ '+c.b2+'% & < '+c.b1+'%','l')}${r('> '+c.plc+' bln','> '+c.b3+'% & < '+c.b2+'%','cl')}${r('> '+c.plc+' bln','≤ '+c.b3+'%','sw')}
@@ -4843,7 +4853,8 @@ thead{display:table-header-group}tr{page-break-inside:avoid}
    const KH=meta.__perfKhusus||{},ta=(id,l,a,ph)=>`<label class="pf-cf pf-kh"><span>${l}</span><textarea class="in" id="${id}" rows="3" placeholder="${ph}">${esc((a||[]).join('\n'))}</textarea></label>`;
    openModal('Parameter Performance',`<p class="hint" style="margin:0 0 10px">Kategori dari PLC (bulan sejak masuk toko) dan sell through sejak masuk, sesuai materi Store Performance.</p>
     <div class="pf-cfg2">${f('plc','Batas PLC produk baru (bulan)')}${f('b1','Laku Sekali, ST ≥ (%)')}${f('b2','Laku, ST ≥ (%)')}${f('b3','Slow/Cukup Laku, ST ≤ (%)')}</div>
-    <label class="pf-np"><input type="checkbox" id="pfNp" ${c.np!==false?'checked':''}> Barang di promo nasional yang berlaku (database promo SH Kit) dihitung <b>National Promo</b></label>
+    <label class="pf-np"><input type="checkbox" id="pfNp" ${c.np!==false?'checked':''}> Barang di promo nasional yang berlaku (database promo SH Kit) dihitung <b>National Promo</b>. Promo DCNP selalu masuk <b>Discontinue</b>.</label>
+    <label class="pf-np"><input type="checkbox" id="pfCs" ${c.cs!==false?'checked':''}> Pakai <b>Creation Status</b> dari Data Stock pusat: DC = Discontinue, ST = Statement</label>
     ${ta('pfStt','Daftar Statement (Barang Sehat)',KH.stt,'Satu kode per baris: generic 910000059 atau generic.warna 910000059.BLU')}
     ${ta('pfDc','Daftar Discontinue (Barang Tidak Sehat)',KH.dc,'Satu kode per baris. Bisa tempel langsung dari kolom Excel')}
     <div class="pf-ho"><b>Isi otomatis dari report HO</b>
@@ -4856,7 +4867,8 @@ thead{display:table-header-group}tr{page-break-inside:avoid}
     <p class="hint" id="pfErr" style="color:#e5484d;min-height:1em"></p>
     <div class="row"><button class="btn" type="button" id="pfSave">Simpan</button><button class="btn ghost" type="button" id="pfReset">Pakai parameter awal</button></div>`);
    const read=()=>{const v={};document.querySelectorAll('[data-cfg]').forEach(i=>v[i.dataset.cfg]=Number(i.value));return v};
-   document.querySelectorAll('[data-cfg]').forEach(i=>i.addEventListener('input',()=>{const v=Object.assign({},c,read());$id('pfPrev').innerHTML=aturan(v)}));
+   const prev=()=>{const v=Object.assign({},c,read(),{np:$id('pfNp').checked,cs:$id('pfCs').checked});$id('pfPrev').innerHTML=aturan(v)};
+   document.querySelectorAll('[data-cfg]').forEach(i=>i.addEventListener('input',prev));['pfNp','pfCs'].forEach(id=>$id(id).addEventListener('change',prev));
    let hoNew=null,hoDel=false,hoFile=null;
    const hoMsg=(t,bad)=>{const m=$id('pfHoMsg');if(!m)return;m.innerHTML=t;m.style.color=bad?'#e5484d':''};
    const hoGo=async pick=>{
@@ -4878,7 +4890,7 @@ thead{display:table-header-group}tr{page-break-inside:avoid}
     if(!(v.plc>=1&&v.plc<=36)||[v.b1,v.b2,v.b3].some(x=>!isFinite(x)||x<0||x>100)||!(v.b1>v.b2&&v.b2>v.b3)){$id('pfErr').textContent='PLC 1–36 bulan; persen 0–100 dan Laku Sekali > Laku > Cukup Laku.';return}
     const st=kode('pfStt'),dc=kode('pfDc'),bad=st.bad.concat(dc.bad);
     if(bad.length){$id('pfErr').textContent='Kode tidak dikenali: '+bad.slice(0,3).join(', ')+(bad.length>3?' …':'')+'. Pakai generic 9 digit, SKU, atau generic.warna.';return}
-    v.np=$id('pfNp').checked;meta.__perfCfg2=v;
+    v.np=$id('pfNp').checked;v.cs=$id('pfCs').checked;meta.__perfCfg2=v;
     const old=meta.__perfKhusus||{},sama=JSON.stringify(st.out)===JSON.stringify(old.stt||[])&&JSON.stringify(dc.out)===JSON.stringify(old.dc||[]);
     const src=hoNew?{f:hoNew.f,d:hoNew.d}:sama&&!hoDel?old.src:null;
     if(st.out.length||dc.out.length){meta.__perfKhusus={stt:st.out,dc:dc.out,at:Date.now()};if(src)meta.__perfKhusus.src=src}else delete meta.__perfKhusus;
@@ -8917,13 +8929,15 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
  const LOKL={semua:'Semua toko & bazaar',toko:'Toko reguler',bazaar:'Bazaar & FS'};
  const prLok=p=>['semua','toko','bazaar'].includes(p.lokasi)?p.lokasi:(t=>/all\s*store|semua\s*toko/.test(t)?'semua':/baz|bazaar|bazar|factory|\bfs\b/.test(t)?'bazaar':/toko|reguler|regular/.test(t)?'toko':'semua')([p.sheet,p.ket,p.judul].join(' ').toLowerCase());
  const lokSel=(id,v)=>`<label class="ks-f"><span>Berlaku untuk</span><select class="in" ${id}>${Object.keys(LOKL).map(k=>`<option value="${k}"${k===v?' selected':''}>${LOKL[k]}</option>`).join('')}</select></label>`;
+ // v11.0: promo DCNP (barang Discontinue yang didiskon). Promo lama tanpa tanda ditebak dari nama lembar / judul / file.
+ const PR_DC=/\bdc\s*-?\s*np\b|dcnp/i,prDc=p=>p&&(p.dcnp===true||p.dcnp===false)?p.dcnp:PR_DC.test([p&&p.sheet,p&&p.judul,p&&p.file,p&&p.ket].join(' '));
  const prPer=p=>p.mulai?tglS(p.mulai)+(p.selesai?' – '+tglS(p.selesai):''):p.selesai?'s/d '+tglS(p.selesai):'tanpa batas waktu';
  function promoHtml(){
   const m=data&&data.promo,L=prList(m),now=new Date().toISOString().slice(0,10);
   const st=p=>p.selesai&&p.selesai<now?'<em class="bad">berakhir</em>':p.mulai&&p.mulai>now?'<em>belum mulai</em>':'<em class="ok">berlaku</em>';
   return `<section class="bcu-promo"><div class="bcu-ph"><div><h4>Database promo untuk Store Head Kit</h4><p>${L.length?`<b>${nf(L.length)} promo</b> · ${nf(L.reduce((a,p)=>a+(+p.rows||0),0))} SKU<br><small>Diupload ${esc(lalu(m.at))}</small>`:'Belum ada. Upload file list promo: setiap lembar (mis. <b>SELECTED ITEM</b> untuk diskon per SKU, atau lembar <b>BUY 1 30%, BUY 2 50%</b> untuk promo bertingkat) menjadi satu promo dengan periode & keterangan sendiri.'}</p><p class="bcu-satu">Promo diskon dipakai juga untuk harga promo katalog website (Kelola Katalog).</p></div>
    <div class="bcu-pa"><button type="button" class="btn" data-bcu="pup">⇪ Upload promo</button>${L.length?'<button type="button" class="bcu-lnk" data-bcu="pdel">Hapus semua</button>':''}</div></div>
-   ${L.length?`<div class="bcu-pl">${L.map(p=>`<div class="bcu-pi"><div class="bcu-pit"><b>${esc(p.judul)}</b> ${st(p)}<small>${esc(prJenis(p))} · ${nf(p.rows)} SKU · <b>${esc(prPer(p))}</b> · ${esc(LOKL[prLok(p)])}</small>${p.ket?`<small class="bcu-pk">${esc(p.ket)}</small>`:''}${p.file?`<small>${esc(p.file)}${p.sheet?' · lembar '+esc(p.sheet):''}</small>`:''}</div><div class="bcu-pib"><button type="button" class="bcu-lnk2" data-bcu="ped" data-pid="${esc(p.id)}">Ubah</button><button type="button" class="bcu-lnk" data-bcu="pdl" data-pid="${esc(p.id)}">Hapus</button></div></div>`).join('')}</div>`:''}
+   ${L.length?`<div class="bcu-pl">${L.map(p=>`<div class="bcu-pi"><div class="bcu-pit"><b>${esc(p.judul)}</b> ${st(p)}${prDc(p)?'<em class="dc">DCNP</em>':''}<small>${esc(prJenis(p))} · ${nf(p.rows)} SKU · <b>${esc(prPer(p))}</b> · ${esc(LOKL[prLok(p)])}</small>${p.ket?`<small class="bcu-pk">${esc(p.ket)}</small>`:''}${p.file?`<small>${esc(p.file)}${p.sheet?' · lembar '+esc(p.sheet):''}</small>`:''}</div><div class="bcu-pib"><button type="button" class="bcu-lnk2" data-bcu="ped" data-pid="${esc(p.id)}">Ubah</button><button type="button" class="bcu-lnk" data-bcu="pdl" data-pid="${esc(p.id)}">Hapus</button></div></div>`).join('')}</div>`:''}
    <input type="file" id="bcuPF" accept=".xlsx,.xls,.csv" hidden><div class="iv-status" id="bcuPS"></div></section>`;
  }
  function loadX(){
@@ -8957,7 +8971,7 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
    if(hasDisc)L.forEach(r=>{let v=Number(String(r[5]).replace(',','.').replace('%',''))||0;if(v>1)v=v/100;const k=Math.round(v*100);D[k]=(D[k]||0)+1});
    // berlaku untuk: semua toko & bazaar / toko reguler / bazaar & factory store (Cek Diskon di Store Head Kit punya mode toko & bazaar)
    const tx=(name+' '+title).toLowerCase(),lok=/all\s*store|semua\s*toko/.test(tx)?'semua':/baz|bazaar|bazar|factory|\bfs\b/.test(tx)?'bazaar':/toko|reguler|regular/.test(tx)?'toko':'semua';
-   out.push({name,title,jenis:hasDisc?'disc':'tier',tier,rows:L,D,pilih:true,lok});
+   out.push({name,title,jenis:hasDisc?'disc':'tier',tier,rows:L,D,pilih:true,lok,dcnp:PR_DC.test(name+' '+title+' '+file.name)});
   }
   if(!out.length)throw new Error('Tidak ada lembar promo yang terbaca. Perlu kolom Kode/Article dan Disc/Netto (promo diskon), atau nama lembar seperti "BUY 1 30%, BUY 2 50%" (promo bertingkat).');
   return {sheets:out};
@@ -8970,20 +8984,23 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
   const bm=nm.match(/PROMO\s+(JAN|FEB|MAR|APR|MEI|MAY|JUN|JUL|AGU|AGS|AUG|SEP|OKT|OCT|NOV|DES|DEC)[A-Z]*\b/i),bln=bm?BLN_L[BL[bm[1].toUpperCase()]]:'',um=nm.match(/UP ?TO\s*(\d+)/i);
   const S=P.sheets.map((x,i)=>{
    const mx=x.jenis==='disc'?Math.max(0,...Object.keys(x.D).map(Number)):0;
-   const judul=x.jenis==='tier'?x.tier.map(t=>'Buy '+t[0]+' '+Math.round(t[1]*100)+'%').join(' · '):'Promo '+(bln?bln+' ':'')+(um?'Up To '+um[1]+'%':mx?'Up To '+mx+'%':'');
+   const judul=x.jenis==='tier'?x.tier.map(t=>'Buy '+t[0]+' '+Math.round(t[1]*100)+'%').join(' · '):(x.dcnp?'DCNP ':'Promo ')+(bln?bln+' ':'')+(um?'Up To '+um[1]+'%':mx?'Up To '+mx+'%':'');
    const ket=[x.title?x.title.replace(/^list\s+/i,'').replace(/^berlaku/i,'Berlaku'):'',x.jenis==='tier'?x.tier.map(t=>t[0]>1?'beli '+t[0]+' artikel bertingkat, '+(t[0]===2?'kedua':'semua')+' barang disc '+Math.round(t[1]*100)+'%':'Beli '+t[0]+' disc '+Math.round(t[1]*100)+'%').join('; ')+'.':''].filter(Boolean).join('. ');
    return Object.assign(x,{i,judul:judul.trim(),ket});
   });
   const card=x=>`<div class="bcu-ps${x.pilih?' on':''}" data-psi="${x.i}"><label class="bcu-psh"><input type="checkbox" data-psc${x.pilih?' checked':''}><span><b>${esc(x.name)}</b><small>${x.jenis==='tier'?'Promo bertingkat':'Diskon per SKU'} · ${nf(x.rows.length)} SKU${x.title?' · '+esc(x.title):''}</small></span></label>
    ${x.jenis==='disc'?`<div class="bcu-chips">${Object.keys(x.D).map(Number).sort((a,b)=>a-b).map(k=>`<span>${k?'Disc '+k+'%':'Tanpa disc'} · ${nf(x.D[k])}</span>`).join('')}</div>`:`<label class="ks-f"><span>Tingkat diskon (jumlah beli = diskon %)</span><input class="in" data-pst value="${esc(x.tier.map(t=>t[0]+'='+Math.round(t[1]*100)).join(', '))}"></label>`}
    <label class="ks-f"><span>Judul promo (tampil di aplikasi toko)</span><input class="in" data-psj value="${esc(x.judul)}"></label>
+   <label class="bcu-dc"><input type="checkbox" data-psd${x.dcnp?' checked':''}><span>Daftar <b>DCNP</b> (barang Discontinue yang didiskon). Di Store Head Kit tampil dengan diskonnya; di Performa Produk Hub masuk Discontinue berlabel DCNP, bukan National Promo.</span></label>
    ${lokSel('data-psl',x.lok)}
    <label class="ks-f"><span>Keterangan untuk toko (opsional)</span><textarea class="in" data-psk rows="2" maxlength="300">${esc(x.ket)}</textarea></label></div>`;
   openModal('Upload promo',`<p class="hint" style="margin:0 0 8px">${esc(file.name)} · ${nf(S.length)} lembar promo terbaca. Centang lembar yang dipakai. Promo <b>Toko reguler</b> tampil di Produk Promo toko; promo <b>Bazaar & FS</b> hanya muncul di Cek Diskon mode Bazaar.</p>
    ${S.map(card).join('')}
    <div class="row" style="gap:8px"><label class="ks-f" style="flex:1"><span>Mulai berlaku</span><input class="in" type="date" id="bcuPM" value="${ymd(nx)}"></label><label class="ks-f" style="flex:1"><span>Selesai</span><input class="in" type="date" id="bcuPE" value="${ymd(last)}"></label></div>
    <p class="hint" style="margin-top:0">Periode berlaku untuk semua lembar yang dicentang; bisa diubah per promo setelah diupload.</p>
-   <div class="bcu-mode"><label><input type="radio" name="bcuPMd" value="ganti" checked> Ganti semua promo lama</label><label><input type="radio" name="bcuPMd" value="tambah"> Tambahkan ke promo yang sudah ada</label></div>
+   <div class="bcu-mode"><label><input type="radio" name="bcuPMd" value="ganti"${S.every(x=>x.dcnp)?'':' checked'}> Ganti semua promo lama</label><label><input type="radio" name="bcuPMd" value="tambah"${S.every(x=>x.dcnp)?' checked':''}> Tambahkan ke promo yang sudah ada</label></div>
+   ${S.every(x=>x.dcnp)?'<p class="hint" style="margin-top:0">File ini hanya berisi daftar DCNP, jadi otomatis <b>ditambahkan</b> agar promo nasional yang sudah ada tidak terhapus.</p>':''}
+   ${prList(data&&data.promo).some(prDc)?`<label class="bcu-dc"><input type="checkbox" id="bcuPKeep" checked><span>Saat mengganti, <b>pertahankan daftar DCNP</b> yang sudah ada (${prList(data&&data.promo).filter(prDc).map(p=>esc(p.judul)).join(', ')}). Tidak berlaku bila lembar yang dicentang juga berisi DCNP.</span></label>`:''}
    <p class="hint">Toko yang membuka Store Head Kit otomatis memakai daftar baru. Harga promo katalog website hanya mengikuti promo diskon yang sedang berlaku.</p>
    <div class="row" style="margin-top:10px"><button class="btn" type="button" id="bcuPGo">Upload ke Store Head Kit</button></div>`);
   $id('pb').addEventListener('change',e=>{const c=e.target.closest('[data-psc]');if(c)c.closest('.bcu-ps').classList.toggle('on',c.checked)});
@@ -8991,7 +9008,7 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
    const btn=$id('bcuPGo'),mulai=$id('bcuPM').value,selesai=$id('bcuPE').value,mode=(document.querySelector('[name=bcuPMd]:checked')||{}).value||'ganti';
    const sel=S.filter(x=>{const c=document.querySelector('[data-psi="'+x.i+'"] [data-psc]');return c&&c.checked}).map(x=>{const el=document.querySelector('[data-psi="'+x.i+'"]'),t=el.querySelector('[data-pst]');
     const tier=t?[...t.value.matchAll(/(\d+)\s*[=:]\s*(\d{1,2})/g)].map(z=>[+z[1],+z[2]/100]):[];
-    return Object.assign({},x,{judul:el.querySelector('[data-psj]').value.trim()||x.judul||'Promo',ket:el.querySelector('[data-psk]').value.trim(),tier:t?tier:x.tier,lok:el.querySelector('[data-psl]').value})});
+    return Object.assign({},x,{judul:el.querySelector('[data-psj]').value.trim()||x.judul||'Promo',ket:el.querySelector('[data-psk]').value.trim(),tier:t?tier:x.tier,lok:el.querySelector('[data-psl]').value,dcnp:!!el.querySelector('[data-psd]').checked})});
    if(!sel.length)return toast('Centang minimal satu lembar promo');
    if(selesai&&mulai&&selesai<mulai)return toast('Tanggal selesai lebih awal dari tanggal mulai');
    if(sel.some(x=>x.jenis==='tier'&&!x.tier.length))return toast('Isi tingkat diskon, mis. 1=30, 2=50');
@@ -9000,12 +9017,14 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
     // pastikan server sudah v10.8 sebelum menulis apa pun (server lama akan menimpa daftar per lembar)
     try{await api('bcAppPromoAtur',{pid:'__cek'})}catch(e){if(missing(e))throw new Error('Tempel BcApp.gs v10.9 lalu deploy versi baru dulu.')}
     const CH=2000;let res=null;
-    for(let pi=0;pi<sel.length;pi++){const x=sel[pi],program={id:'p'+Date.now().toString(36)+pi,judul:x.judul,jenis:x.jenis,tier:x.tier,mulai,selesai,ket:x.ket,file:file.name,sheet:x.name,lokasi:x.lok};
+    const kp=$id('bcuPKeep'),simpanDcnp=mode==='ganti'&&!!(kp&&kp.checked)&&!sel.some(x=>x.dcnp);let lama=false;
+    for(let pi=0;pi<sel.length;pi++){const x=sel[pi],program={id:'p'+Date.now().toString(36)+pi,judul:x.judul,jenis:x.jenis,tier:x.tier,mulai,selesai,ket:x.ket,file:file.name,sheet:x.name,lokasi:x.lok,dcnp:x.dcnp};
      for(let a=0;a<x.rows.length;a+=CH){const akhir=a+CH>=x.rows.length;btn.textContent='Mengupload '+(sel.length>1?(pi+1)+'/'+sel.length+' · ':'')+nf(Math.min(a+CH,x.rows.length))+' / '+nf(x.rows.length)+'…';
-      res=await api('bcAppPromoSimpan',{start:a,rows:x.rows.slice(a,a+CH),akhir,total:x.rows.length,program,ganti:mode==='ganti'&&pi===0,final:akhir&&pi===sel.length-1});
-      if(!res||res.v!==2)throw new Error('Tempel BcApp.gs v10.9 lalu deploy versi baru dulu.')}}
+      res=await api('bcAppPromoSimpan',{start:a,rows:x.rows.slice(a,a+CH),akhir,total:x.rows.length,program,ganti:mode==='ganti'&&pi===0,simpanDcnp:simpanDcnp&&pi===0,final:akhir&&pi===sel.length-1});
+      if(!res||res.v!==2)throw new Error('Tempel BcApp.gs v10.9 lalu deploy versi baru dulu.');
+      if(akhir&&res.program&&res.program.dcnp===undefined)lama=true}}
     if(data)data.promo=res&&res.meta;close();const kt=res&&res.katalog;
-    toast('Promo diupload: '+sel.map(x=>x.judul).join(' + ')+(kt&&!kt.err?' · katalog diperbarui':''));load(true)}
+    toast(lama?'Promo diupload, tetapi tanda DCNP belum tersimpan: tempel BcApp.gs v11.0 lalu deploy versi baru.':'Promo diupload: '+sel.map(x=>x.judul).join(' + ')+(kt&&!kt.err?' · katalog diperbarui':''));load(true)}
    catch(e){btn.disabled=false;btn.textContent='Upload ke Store Head Kit';toast(e.message)}
   };
  }
@@ -9015,15 +9034,17 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
    ${p.jenis==='tier'?`<label class="ks-f"><span>Tingkat diskon (jumlah beli = diskon %)</span><input class="in" id="bcuET" value="${esc((p.tier||[]).map(t=>t[0]+'='+Math.round(t[1]*100)).join(', '))}"></label>`:''}
    <div class="row" style="gap:8px"><label class="ks-f" style="flex:1"><span>Mulai berlaku</span><input class="in" type="date" id="bcuEM" value="${esc(p.mulai||'')}"></label><label class="ks-f" style="flex:1"><span>Selesai</span><input class="in" type="date" id="bcuEE" value="${esc(p.selesai||'')}"></label></div>
    ${lokSel('id="bcuEL"',prLok(p))}
+   <label class="bcu-dc"><input type="checkbox" id="bcuED"${prDc(p)?' checked':''}><span>Daftar <b>DCNP</b> (barang Discontinue yang didiskon): di Performa Produk Hub masuk Discontinue berlabel DCNP, bukan National Promo.</span></label>
    <label class="ks-f"><span>Keterangan untuk toko</span><textarea class="in" id="bcuEK" rows="3" maxlength="300">${esc(p.ket||'')}</textarea></label>
    <p class="hint">${esc(prJenis(p))} · ${nf(p.rows)} SKU. Perubahan langsung terbaca di aplikasi toko.</p>
    <div class="row" style="margin-top:10px"><button class="btn" type="button" id="bcuEGo">Simpan</button></div>`);
   $id('bcuEGo').onclick=async()=>{
-   const btn=$id('bcuEGo'),t=$id('bcuET'),arg={pid,judul:$id('bcuEJ').value.trim(),mulai:$id('bcuEM').value,selesai:$id('bcuEE').value,ket:$id('bcuEK').value.trim(),lokasi:$id('bcuEL').value};
+   const btn=$id('bcuEGo'),t=$id('bcuET'),arg={pid,judul:$id('bcuEJ').value.trim(),mulai:$id('bcuEM').value,selesai:$id('bcuEE').value,ket:$id('bcuEK').value.trim(),lokasi:$id('bcuEL').value,dcnp:$id('bcuED').checked};
    if(t)arg.tier=[...t.value.matchAll(/(\d+)\s*[=:]\s*(\d{1,2})/g)].map(z=>[+z[1],+z[2]/100]);
    if(arg.selesai&&arg.mulai&&arg.selesai<arg.mulai)return toast('Tanggal selesai lebih awal dari tanggal mulai');
    btn.disabled=true;btn.textContent='Menyimpan…';
-   try{const r=await api('bcAppPromoAtur',arg);if(data)data.promo=r.meta;try{localStorage.setItem(CK,JSON.stringify(data))}catch(e){}close();toast('Promo disimpan');renderAll()}
+   try{const r=await api('bcAppPromoAtur',arg),q=prList(r.meta).find(x=>x.id===pid);if(data)data.promo=r.meta;try{localStorage.setItem(CK,JSON.stringify(data))}catch(e){}close();
+    toast(q&&q.dcnp===undefined&&arg.dcnp!==PR_DC.test([p.sheet,p.judul,p.file,p.ket].join(' '))?'Promo disimpan, tetapi tanda DCNP belum tersimpan: tempel BcApp.gs v11.0 lalu deploy versi baru.':'Promo disimpan');renderAll()}
    catch(e){btn.disabled=false;btn.textContent='Simpan';toast(missing(e)?'Tempel BcApp.gs v10.9 lalu deploy versi baru dulu.':e.message)}
   };
  }

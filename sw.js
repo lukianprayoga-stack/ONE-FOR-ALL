@@ -1,6 +1,6 @@
 /* Service worker ONE FOR ALL.
    Naikkan angka versi setiap kali isi aplikasi diubah agar HP mengambil versi baru. */
-const CACHE = 'ofa-v131';
+const CACHE = 'ofa-v132';
 const SHELL = [
   './',
   './index.html',
