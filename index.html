@@ -445,6 +445,7 @@ textarea.in{min-height:240px;resize:vertical}
 .kz-meta em.ul{background:color-mix(in srgb,var(--so) 15%,transparent);color:var(--so)}
 .kz-meta em.tp,.kz-bab span.tp{background:color-mix(in srgb,var(--g-uang) 14%,transparent);color:var(--g-uang)}
 .kz-rh em.tp{color:var(--g-uang);font-weight:700}
+.kz-meta em.ez,.kz-bab span.ez{background:color-mix(in srgb,var(--so) 14%,transparent);color:var(--so)}
 .kz-sk{background:var(--card);border-radius:16px;padding:12px 14px;margin:12px 0 2px;display:grid;gap:8px}
 .kz-nar{margin:0;font-size:14.5px;line-height:1.5;color:var(--fg)}
 .kz-bub{max-width:88%;padding:9px 12px;border-radius:14px;font-size:14.5px;line-height:1.45;color:var(--fg)}
@@ -7914,8 +7915,8 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
  const buzz=p=>{try{if(navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate(p)}catch(e){}};
  const pemilik=()=>window.ofaRole==='pemilik'||!window.ofaRole;
  const HUR='ABCD';
- // skenario: baris "P: …" = pelanggan, "RA: …" / "Kasir: …" = RA, lainnya = narasi
- const skenario=(t,kecil)=>t?'<div class="kz-sk'+(kecil?' sm':'')+'">'+String(t).split('\n').map(l=>{const m=l.match(/^(P|RA|Kasir):\s*(.*)$/);if(m){const p=m[1]==='P';return '<div class="kz-bub '+(p?'p':'r')+'"><small>'+(p?'Pelanggan':esc(m[1]))+'</small><span>'+esc(m[2])+'</span></div>'}return '<p class="kz-nar">'+esc(l)+'</p>'}).join('')+'</div>':'';
+ // skenario: baris "P: …" = pelanggan, "A: …" = affiliator EASAP, "RA: …" / "Kasir: …" = RA, lainnya = narasi
+ const skenario=(t,kecil)=>t?'<div class="kz-sk'+(kecil?' sm':'')+'">'+String(t).split('\n').map(l=>{const m=l.match(/^(P|A|RA|Kasir):\s*(.*)$/);if(m){const p=m[1]==='P'||m[1]==='A';return '<div class="kz-bub '+(p?'p':'r')+'"><small>'+(m[1]==='P'?'Pelanggan':m[1]==='A'?'Affiliator':esc(m[1]))+'</small><span>'+esc(m[2])+'</span></div>'}return '<p class="kz-nar">'+esc(l)+'</p>'}).join('')+'</div>':'';
  const tipeChip=s=>s.tipe?'<em class="tp">'+esc(s.tipe)+'</em>':'';
  const ck=()=>'ofa_kuis_'+((window.ofaAkun&&window.ofaAkun.username)||'pin');
  let D=null,err='',busy=false,view='intro',cur=0,pilih=[],t0=0,kirim=false,R=null,rErr='',rBusy=false,rBln='';
@@ -7955,7 +7956,7 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
   if(err==='missing'){el.innerHTML=pemilik()?'<p class="dp-empty">Tempel <b>Kuis.gs</b> di Apps Script (di atas Akun), jalankan <b>kuisSetup</b> sekali, lalu Deploy → New version.</p>':'<p class="dp-empty">Kuis ESS belum aktif. Minta Store Head memasang Kuis.gs.</p>';return}
   if(!D){el.innerHTML=err?'<p class="dp-empty">'+esc(err)+' <button type="button" class="kz-lnk" data-kz="ulang">Coba lagi</button></p>':'<div class="kz-skel"><i></i><i></i></div>';return}
   const n=(D.soal||[]).length,bab=[...new Set((D.soal||[]).map(s=>s.bab))];
-  if(sub)sub.textContent='Materi ESS 3.0 · '+tgl(D.tanggal);
+  if(sub)sub.textContent='Materi ESS 3.0'+((D.soal||[]).some(s=>s.topik)?' & EASAP':'')+' · '+tgl(D.tanggal);
   if(D.hasil){
    const h=D.hasil,ok=h.benar===h.total;
    el.innerHTML='<div class="kz-done"><div class="kz-score'+(ok?' full':'')+'"><b>'+h.benar+'</b><small>/'+h.total+'</small></div><div><b>'+(ok?'Sempurna! Semua benar.':h.benar>=h.total-1?'Hebat, hampir sempurna.':'Sudah dikerjakan. Cek pembahasannya.')+'</b><p>'+esc(bab.join(' · '))+'</p></div></div>'+chips()+tokoLine()+
@@ -7975,7 +7976,7 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
  window.ofaOpenKuis=buka;
  function renderPage(){
   const el=$id('kzPgBody'),sub=$id('kzPgSub');
-  if(sub)sub.textContent='Materi ESS 3.0'+(D?' · '+tgl(D.tanggal):'');
+  if(sub)sub.textContent='Materi ESS 3.0'+(D&&(D.soal||[]).some(s=>s.topik)?' & EASAP':'')+(D?' · '+tgl(D.tanggal):'');
   if(err==='missing'){el.innerHTML='<p class="dp-empty">Kuis ESS belum aktif di server. Tempel <b>Kuis.gs</b> lalu Deploy → New version.</p>';return}
   if(!D){el.innerHTML=err?'<p class="dp-empty">'+esc(err)+'</p>':'<div class="kz-skel big"><i></i><i></i><i></i></div>';return}
   if(D.hasil)return drawHasil(el);
@@ -7985,8 +7986,8 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
  function drawIntro(el){
   const S=D.soal||[],bab=[...new Set(S.map(s=>s.bab))],ul=S.some(s=>s.ulang);
   el.innerHTML='<div class="kz-intro"><span class="kz-q big" aria-hidden="true">?</span><h2>Kuis ESS hari ini</h2>'+
-   '<p class="kz-lead">'+S.length+' soal dari standar layanan ESS 3.0'+(S.some(s=>s.t)?', termasuk '+S.filter(s=>s.t).length+' soal kasus seperti simulasi pelanggan':'')+'. Jawab semua, lalu lihat pembahasannya.</p>'+
-   '<div class="kz-bab">'+bab.map(b=>'<span>'+esc(b)+'</span>').join('')+[...new Set(S.filter(s=>s.tipe).map(s=>s.tipe))].map(t=>'<span class="tp">'+esc(t)+'</span>').join('')+'</div>'+
+   '<p class="kz-lead">'+S.length+' soal dari standar layanan ESS 3.0'+(S.some(s=>s.topik)?' dan program EASAP':'')+(S.some(s=>s.t)?', termasuk '+S.filter(s=>s.t).length+' soal kasus seperti simulasi pelanggan':'')+'. Jawab semua, lalu lihat pembahasannya.</p>'+
+   '<div class="kz-bab">'+bab.map(b=>'<span'+(/^EASAP/.test(b)?' class="ez"':'')+'>'+esc(b)+'</span>').join('')+[...new Set(S.filter(s=>s.tipe).map(s=>s.tipe))].map(t=>'<span class="tp">'+esc(t)+'</span>').join('')+'</div>'+
    (ul?'<p class="kz-note">1 soal adalah <b>ulangan</b>: materi yang paling sering salah di toko 30 hari terakhir.</p>':'')+
    (D.coba?'<p class="kz-note">Masuk dengan PIN: hasil tidak tercatat.</p>':'')+chips()+
    '<button type="button" class="btn kz-go wide" data-kz="mulai">Mulai</button></div>';
@@ -7994,7 +7995,7 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
  function drawSoal(el){
   const S=D.soal,s=S[cur],p=pilih[cur];
   el.innerHTML='<div class="kz-soal"><div class="kz-prog" aria-hidden="true">'+S.map((x,i)=>'<i class="'+(i<cur?'ok':i===cur?'on':'')+'"></i>').join('')+'</div>'+
-   '<div class="kz-meta"><span>Soal '+(cur+1)+' dari '+S.length+'</span>'+tipeChip(s)+'<em>'+esc(s.bab)+'</em>'+(s.ulang?'<em class="ul">Ulangan</em>':'')+'</div>'+
+   '<div class="kz-meta"><span>Soal '+(cur+1)+' dari '+S.length+'</span>'+tipeChip(s)+'<em'+(s.topik?' class="ez"':'')+'>'+esc(s.bab)+'</em>'+(s.ulang?'<em class="ul">Ulangan</em>':'')+'</div>'+
    skenario(s.s)+'<h2 class="kz-tanya'+(s.s?' sk':'')+'">'+esc(s.q)+'</h2><div class="kz-opsi'+(s.o.length===2?' dua':'')+'" role="radiogroup" aria-label="Pilihan jawaban">'+
    s.o.map((o,i)=>'<button type="button" role="radio" aria-checked="'+(p===i)+'" class="kz-op'+(p===i?' on':'')+'" data-kzp="'+i+'"><i>'+HUR[i]+'</i><span>'+esc(o)+'</span></button>').join('')+'</div>'+
    '<div class="kz-nav">'+(cur>0?'<button type="button" class="btn ghost" data-kz="prev">‹ Sebelumnya</button>':'<span></span>')+
@@ -8017,11 +8018,11 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
  async function kirimJawaban(){
   if(kirim)return;kirim=true;renderPage();
   try{
-   const r=await api('kuisJawab',{tanggal:D.tanggal,jawab:pilih.slice(0,D.soal.length),detik:Math.round((Date.now()-t0)/1000)});
-   D.hasil=r.hasil;['saya','toko','papan'].forEach(k=>{if(r[k])D[k]=r[k]});D._at=Date.now();simpan();view='hasil';kirim=false;pg.scrollTop=0;renderAll();
+   const r=await api('kuisJawab',{tanggal:D.tanggal,ids:D.soal.map(s=>s.id),jawab:pilih.slice(0,D.soal.length),detik:Math.round((Date.now()-t0)/1000)});
+   if(r.soal)D.soal=r.soal;D.hasil=r.hasil;['saya','toko','papan'].forEach(k=>{if(r[k])D[k]=r[k]});D._at=Date.now();simpan();view='hasil';kirim=false;pg.scrollTop=0;renderAll();
    const h=r.hasil;if(h&&h.benar===h.total){if(window.ofaRayakan)ofaRayakan('Kuis ESS: '+h.benar+'/'+h.total+'. Sempurna!');else buzz([15,60,30])}else buzz(20);
    if(r.sudah)toast('Kuis hari ini sudah pernah dikerjakan. Ini hasil yang tercatat.');
-  }catch(e){kirim=false;renderPage();if(/berganti hari/.test(e.message||'')){D=null;view='intro';pilih=[];load(true)}toast(e.message||'Gagal mengirim jawaban')}
+  }catch(e){kirim=false;renderPage();if(/berganti hari|diperbarui/.test(e.message||'')){D=null;view='intro';pilih=[];load(true)}toast(e.message||'Gagal mengirim jawaban')}
  }
 
  /* ---------- rekap Store Head (Laporan > Tim) ---------- */
