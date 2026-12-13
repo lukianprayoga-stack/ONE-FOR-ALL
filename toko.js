@@ -6,7 +6,9 @@
 (function () {
   var DAFTAR = {
     '7014': {nama: 'EIGER Store Soekarno Solo Baru', pendek: 'EIGER Solo Baru',
-      api: 'https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iWJ__7MoJRCP7y7jrtOfGMerTFef5hY2zZZfSCZ27dugMZ1C/exec'}
+      api: 'https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iWJ__7MoJRCP7y7jrtOfGMerTFef5hY2zZZfSCZ27dugMZ1C/exec'},
+    '2423': {nama: 'EIGER Adventure Store Mojosongo Solo', pendek: 'EAS Mojosongo',
+      api: 'https://script.google.com/macros/s/AKfycbxtcwOq0_kqmHYFnVcVVvwxQuIteV0BMmMd3PyRE2I8dvsyn-0f8nymqg41AZKM7beZOQ/exec'}
   };
   var UTAMA = '7014', SIMPAN = 'ofa_simpan_', ls = null;
   // Kunci milik satu toko: semua 'ofa_*' + PIN. Yang tetap ikut perangkat: tema, data peminta (halaman minta),
