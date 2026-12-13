@@ -27,26 +27,48 @@
   }
   var dari = get('ofa_toko') || UTAMA;                      // perangkat lama belum punya ofa_toko: datanya milik toko utama
   var ke = minta && DAFTAR[minta] ? minta : (DAFTAR[dari] ? dari : UTAMA);
-  // Pindah toko di perangkat yang sama: simpan data lokal toko lama, pulihkan data toko tujuan.
-  // Data lokal (sesi masuk, cache, pengaturan, data upah di perangkat) tidak pernah terbawa ke toko lain.
+  // Pindah toko di perangkat yang sama: data lokal toko lama disimpan sebagai ofa_simpan_<site>|<kunci>,
+  // data toko tujuan dipulihkan. Tiap nilai DIPINDAH (hapus lalu tulis), bukan digandakan, jadi tidak butuh
+  // ruang tambahan walaupun data Hub di perangkat besar. Data lokal tidak pernah terbawa ke toko lain.
+  var SEP = '|';
+  var pindah = function (a, b) {               // pindahkan satu nilai dari kunci a ke kunci b
+    var v = ls.getItem(a);
+    if (v === null) return false;
+    ls.removeItem(a);
+    try { ls.setItem(b, v); } catch (e) { ls.setItem(a, v); throw e; }   // ruang a baru saja kosong: pasti muat
+    return true;
+  };
+  var kunci = function (cek) { var out = [], i, k; for (i = 0; i < ls.length; i++) { k = ls.key(i); if (cek(k)) out.push(k); } return out; };
   if (ls && dari !== ke) {
+    var simpanDari = SIMPAN + dari + SEP, simpanKe = SIMPAN + ke + SEP, pergi = [], balik = [], j;
     try {
-      var data = {}, k, i;
-      for (i = ls.length - 1; i >= 0; i--) { k = ls.key(i); if (milikToko(k)) data[k] = ls.getItem(k); }
-      ls.setItem(SIMPAN + dari, JSON.stringify(data));
-      for (k in data) ls.removeItem(k);
-      var lama = JSON.parse(ls.getItem(SIMPAN + ke) || '{}');
-      for (k in lama) if (milikToko(k)) ls.setItem(k, lama[k]);
-      ls.removeItem(SIMPAN + ke);
-      try { var ss = window.sessionStorage; for (i = ss.length - 1; i >= 0; i--) { k = ss.key(i); if (k && (k.indexOf('ofa_') === 0 || k.indexOf('hx_') === 0)) ss.removeItem(k); } } catch (x) {}
+      kunci(milikToko).forEach(function (k) { if (pindah(k, simpanDari + k)) pergi.push(k); });
+      // format lama (satu blok JSON per toko), bila ada
+      var lama = null; try { lama = JSON.parse(ls.getItem(SIMPAN + ke) || 'null'); } catch (x) { lama = null; }
+      if (lama) { for (var lk in lama) if (milikToko(lk)) ls.setItem(simpanKe + lk, lama[lk]); ls.removeItem(SIMPAN + ke); }
+      kunci(function (k) { return !!k && k.indexOf(simpanKe) === 0; }).forEach(function (k) {
+        var asli = k.slice(simpanKe.length);
+        if (milikToko(asli) && pindah(k, asli)) balik.push(asli); else ls.removeItem(k);
+      });
+      try { var ss = window.sessionStorage; for (j = ss.length - 1; j >= 0; j--) { var sk = ss.key(j); if (sk && (sk.indexOf('ofa_') === 0 || sk.indexOf('hx_') === 0)) ss.removeItem(sk); } } catch (x) {}
     } catch (e) {
-      try { ls.removeItem(SIMPAN + dari); } catch (x) {}
-      ke = dari in DAFTAR ? dari : UTAMA;
-      window.OFA_TOKO_GAGAL = 'Ruang penyimpanan HP penuh, jadi belum bisa pindah toko. Kosongkan sebagian penyimpanan lalu buka lagi tautannya.';
+      // batalkan: kembalikan semuanya seperti semula
+      try { balik.forEach(function (k) { pindah(k, simpanKe + k); }); } catch (x) {}
+      try { pergi.forEach(function (k) { pindah(simpanDari + k, k); }); } catch (x) {}
+      ke = DAFTAR[dari] ? dari : UTAMA;
+      window.OFA_TOKO_GAGAL = 'Ruang penyimpanan browser penuh, jadi belum bisa pindah toko. Data toko ini tetap aman.';
     }
   }
   try { ls && ls.setItem('ofa_toko', ke); } catch (e) {}
   window.OFA_TOKO_DAFTAR = DAFTAR;
   window.OFA_TOKO = {site: ke, nama: DAFTAR[ke].nama, pendek: DAFTAR[ke].pendek, api: DAFTAR[ke].api, utama: ke === UTAMA};
   window.ofaTokoLabel = function () { return window.OFA_TOKO.nama + ' (' + window.OFA_TOKO.site + ')'; };
+  // toko yang punya sesi PEMILIK di perangkat ini (aktif atau tersimpan): pindah toko hanya untuk pemilik
+  var pemilikDi = [];
+  var cekSesi = function (raw, site) {
+    try { var x = JSON.parse(raw || 'null'); if (x && x.token && x.akun && x.akun.peran === 'pemilik' && !(x.exp && x.exp < Date.now())) pemilikDi.push(site); } catch (e) {}
+  };
+  cekSesi(get('ofa_sesi'), ke);
+  for (var sd in DAFTAR) if (sd !== ke) cekSesi(get(SIMPAN + sd + '|ofa_sesi'), sd);
+  window.OFA_TOKO_PEMILIK = pemilikDi;
 })();
