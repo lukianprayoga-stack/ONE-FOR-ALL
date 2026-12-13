@@ -4,6 +4,7 @@
 <meta name="author" content="Lukian Prayoga">
 <meta name="copyright" content="© 2026 Lukian Prayoga. Hak cipta dilindungi undang-undang.">
 <meta charset="utf-8">
+<script src="toko.js?v=1"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ONE FOR ALL Hub</title>
 <link rel="manifest" href="manifest.json">
@@ -2609,12 +2610,13 @@ div.dp-empty{border:2px dashed var(--line);background:var(--bg);border-radius:18
 <script src="shared/babc.js?v=6"></script><script src="shared/kas.js?v=1"></script><script src="shared/budget.js?v=1"></script><script src="shared/promo.js?v=4"></script><script src="shared/lembur.js?v=1"></script><script src="shared/na.js?v=1"></script><script src="shared/iklan.js?v=1"></script>
 <script>
 /* ====== HOST MODUL BERSAMA (shared/*.js): pengaturan khusus OFA Hub ====== */
-window.SHKHOST=(()=>{const KEY={kas:'ofa_kas',bc:'ofa_bc',bcNames:'ofa_bc_names',iklan:'ofa_iklan',iklanDb:'ofa_iklan'};
+window.SHKHOST=(()=>{const KEY={kas:'ofa_kas',bc:'ofa_bc',bcNames:'ofa_bc_names',iklan:'ofa_iklan',iklanDb:OFA_TOKO.utama?'ofa_iklan':'ofa_iklan_'+OFA_TOKO.site};
  const LSW={getItem:k=>{try{return localStorage.getItem(k)}catch(e){return null}},setItem:(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}},removeItem:k=>{try{localStorage.removeItem(k)}catch(e){}}};
  return {app:'OFA Hub',log:()=>{},gate:fn=>window.ofaHeadGate?window.ofaHeadGate(fn):fn(),
   api:(fn,a)=>window.hubShkApi(fn,a),dev:()=>'',invLive:true,key:k=>KEY[k],store:()=>LSW,
   conf:n=>meta['__'+n],setConf:(n,v)=>{if(v==null)delete meta['__'+n];else meta['__'+n]=v;ls.set('ofa_meta',meta)},
-  reg:()=>window.HUBST&&window.HUBST.reg||{},
+  reg:()=>{const r=window.HUBST&&window.HUBST.reg||{},a=window.ofaAkun;   // nama Store Head default = akun pemilik yang sedang masuk
+   return r.nama||!(a&&a.peran==='pemilik'&&a.nama)?r:Object.assign({},r,{nama:String(a.nama).toUpperCase()})},
   fetchNames:async()=>{
    if(typeof HUB_API_URL!=='string'||!/^https:\/\/script\.google\.com\//.test(HUB_API_URL)||!localStorage.getItem('salesTrackingPin'))throw new Error('Hub belum tersambung ke Apps Script (PIN/URL belum diisi).');
    const pin=localStorage.getItem('salesTrackingPin')||'';
@@ -2671,6 +2673,11 @@ window.SHKHOST=(()=>{const KEY={kas:'ofa_kas',bc:'ofa_bc',bcNames:'ofa_bc_names'
     <button class="me-btn" id="meBtn" type="button" hidden aria-label="Akun saya"><span id="meIni">?</span><i id="meBadge" hidden></i></button>
   </div>
 </header>
+<script>/* toko aktif (toko.js): tampilkan nama toko bila bukan toko utama */
+(function(){const T=window.OFA_TOKO;if(!T)return;
+ if(!T.utama){const sm=document.querySelector('header .logo small');if(sm){sm.textContent=T.pendek+' · '+T.site;sm.title=T.nama}document.title='OFA Hub · '+T.pendek}
+ if(window.OFA_TOKO_GAGAL)setTimeout(()=>window.ofaToast&&window.ofaToast(window.OFA_TOKO_GAGAL),1500);
+})();</script>
 <div class="hero">
   <div>
     <p class="hello" id="hello"><small id="helloDate"></small><b id="helloName">Halo!</b></p>
@@ -3225,7 +3232,7 @@ const TOOLS=[
 
 const $=s=>document.querySelector(s);
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const idb={open(){return new Promise(r=>{try{const q=indexedDB.open('ofa',1);q.onupgradeneeded=()=>q.result.createObjectStore('m');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})},
+const idb={open(){return new Promise(r=>{try{const q=indexedDB.open(OFA_TOKO.utama?'ofa':'ofa_'+OFA_TOKO.site,1);q.onupgradeneeded=()=>q.result.createObjectStore('m');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})},
  async op(m,...a){const d=await this.open();if(!d)return null;return new Promise(r=>{try{const q=d.transaction('m',m==='get'?'readonly':'readwrite').objectStore('m')[m](...a);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}};
 
 let meta=ls.get('ofa_meta',{}),custom=ls.get('ofa_custom',[]),opens=ls.get('ofa_open',{}),cat='Semua',cleanup=null;
@@ -3740,7 +3747,7 @@ renderTeam();
   const head=(Array.isArray(team)&&team.find(m=>m.head))||null;
   const acc=window.ofaAkun,first=v=>{const w=String(v||'').trim().split(/\s+/)[0]||'';return w?w[0].toUpperCase()+w.slice(1).toLowerCase():''};
   const name=acc&&acc.nama?first(acc.nama):head&&head.n&&!/^Nama /.test(head.n)?head.n.trim().split(/\s+/)[0]:'';
-  $('#helloDate').textContent=days[d.getDay()]+', '+d.getDate()+' '+mons[d.getMonth()]+' '+d.getFullYear();
+  $('#helloDate').textContent=days[d.getDay()]+', '+d.getDate()+' '+mons[d.getMonth()]+' '+d.getFullYear()+(OFA_TOKO.utama?'':' · '+OFA_TOKO.pendek);
   $('#helloName').textContent=salam+(name?', '+name:'');
  }
  const base=renderTeam;
@@ -3764,7 +3771,7 @@ renderTeam();
 /* ====== SINKRONISASI DATA KE GOOGLE SHEETS & DRIVE ======
    Ganti dengan Web app URL dari Apps Script (berakhiran /exec).
    Selama belum diisi, data hanya tersimpan di perangkat ini. */
-const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iWJ__7MoJRCP7y7jrtOfGMerTFef5hY2zZZfSCZ27dugMZ1C/exec';
+const HUB_API_URL=window.OFA_TOKO.api;   // alamat server toko aktif (lihat toko.js)
 
 (function(){
  const KEYS=['ofa_meta','ofa_custom','ofa_open','ofa_notes','ofa_todo','ofa_team','ofa_media'];
@@ -4112,7 +4119,7 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
  }
  function briefText(d){
   const now=new Date(),s=d.store,m=String(d.period.end).split('-').map(Number),L=[];
-  L.push('*BRIEFING PAGI · EIGER SOLO BARU 7014*');
+  L.push('*BRIEFING PAGI · '+OFA_TOKO.pendek.toUpperCase()+' '+OFA_TOKO.site+'*');
   L.push(HARI[now.getDay()]+', '+now.getDate()+' '+BULAN[now.getMonth()]+' '+now.getFullYear());
   L.push('');
   L.push('📊 *Pencapaian '+BULAN[m[1]-1]+' (s/d '+tgl(d.period.end)+')*');
@@ -4545,7 +4552,7 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
  }
  const diKh=(L,o)=>{const g=String(o.g).slice(0,9),c=String(o.c||'').trim().toUpperCase();return !!(L.g[g]||L.gc[g+'|'+c])};
  // Report Product Performance dari HO (kolom SKU, PERF, Site): mengisi daftar Statement & Discontinue, label lain jadi pembanding hasil Hub
- const HO_SITE='7014';
+ const HO_SITE=OFA_TOKO.site;
  const hoTierOf=v=>{const s=norm(v);if(!s)return '';if(s==='lakusekali')return 'ls';if(s==='laku')return 'l';if(s==='cukuplaku')return 'cl';if(/^slow/.test(s))return 'sw';if(/^dead/.test(s))return 'ds';if(/^disc/.test(s))return 'dc';if(/^statem/.test(s))return 'stt';if(/^national|^promonas/.test(s))return 'np';return '?'};
  let hoX=null;
  function hoIdx(){
@@ -4908,7 +4915,7 @@ const HUB_API_URL='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iW
   let no=0;
   const body=Object.keys(G).sort().map(k=>{const A=G[k].sort((a,b)=>fb(a).localeCompare(fb(b))||a.n.localeCompare(b.n));
    return `<tbody><tr class="cat"><td colspan="8">${E(k)} <span>· ${nf(A.length)} warna · ${nf(A.reduce((t,o)=>t+(o.w||0),0))} pcs di gudang</span></td></tr>`+A.map(o=>`<tr${gs[o.g]>0?'':' class="g"'}><td>${++no}</td><td class="bx"><i></i></td><td class="l"><b>${E(o.n)}</b>${gs[o.g]>0?'':' <em>generic belum ada di display</em>'}</td><td class="l">${E(o.c)}</td><td>${E(o.g)}</td><td class="l">${E(o.l4||'')}</td><td><b>${nf(o.w)}</b><br><span>laku 90h ${nf(o.q90||0)}</span></td><td class="l bin">${E(o.bw||'-')}</td></tr>`).join('')+'</tbody>'}).join('');
-  const html=`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Daftar Belum Dipajang 7014 ${E(tgl(m.date))}</title><style>
+  const html=`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Daftar Belum Dipajang ${E(OFA_TOKO.site)} ${E(tgl(m.date))}</title><style>
 @page{size:A4 portrait;margin:9mm 8mm 10mm}@page{@bottom-right{content:"OFA Hub by Lukian Prayoga";font:6.5pt Arial,Helvetica,sans-serif;color:#888;vertical-align:top;padding-top:1.5mm}}*{box-sizing:border-box}body{margin:0;font:8.5pt Arial,Helvetica,sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 h1{font-size:13pt;margin:0}.sub{margin:2px 0 6px;font-size:8.5pt;color:#333}
 .kpi{display:flex;gap:6px;margin:0 0 8px}.kpi div{flex:1;border:1px solid #999;border-radius:4px;padding:4px 6px}.kpi small{display:block;font-size:7pt;color:#555}.kpi b{font-size:11pt}.kpi .bad b{color:#b91c1c}.kpi .ok b{color:#15803d}
@@ -4920,7 +4927,7 @@ thead{display:table-header-group}tr{page-break-inside:avoid}
 .sig{display:flex;justify-content:space-between;margin-top:18px;page-break-inside:avoid}.sig div{width:30%;text-align:center;font-size:8pt}.sig p{margin:0 0 42px}
 .foot{margin-top:8px;font-size:7pt;color:#666}
 </style></head><body><h1>Daftar Produk Belum Terpajang</h1>
-<div class="sub">7014 · EIGER Store Soekarno Solo Baru · inventory ${E(tgl(m.date))} ${E(String(m.date||'').slice(0,4))} · dicetak ${E(new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}))}${list.cat?' · kategori '+E(list.cat):''}${q?' · cari "'+E(list.q)+'"':''}</div>
+<div class="sub">${E(OFA_TOKO.site)} · ${E(OFA_TOKO.nama)} · inventory ${E(tgl(m.date))} ${E(String(m.date||'').slice(0,4))} · dicetak ${E(new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}))}${list.cat?' · kategori '+E(list.cat):''}${q?' · cari "'+E(list.q)+'"':''}</div>
 <div class="kpi"><div class="${gp>=TARGET?'ok':'bad'}"><small>Kepatuhan by generic</small><b>${pc(gp)}</b> <small>${nf(s.genericDisplayed)} dari ${nf(s.genericTotal)} · target 95%</small></div><div class="${cp>=TARGET?'ok':'bad'}"><small>Kepatuhan by color</small><b>${pc(cp)}</b> <small>${nf(s.colorDisplayed)} dari ${nf(s.colorTotal)} · target 95%</small></div><div><small>Harus dipajang</small><b>${nf(W.length)} warna</b> <small>${nf(W.reduce((t,o)=>t+(o.w||0),0))} pcs di gudang</small></div></div>
 <table><thead><tr><th style="width:4%">No</th><th style="width:4%">✓</th><th style="width:31%">Nama Produk</th><th style="width:11%">Warna</th><th style="width:10%">Generic</th><th style="width:12%">Sub kategori</th><th style="width:9%">Stok gudang</th><th style="width:19%">Lokasi bin gudang</th></tr></thead>${body}</table>
 <div class="sig"><div><p>Dikerjakan oleh</p>(______________________)</div><div><p>Tanggal &amp; jam selesai</p>______________________</div><div><p>Diperiksa oleh</p>(______________________)<br>Store Head</div></div>
@@ -5405,7 +5412,7 @@ thead{display:table-header-group}tr{page-break-inside:avoid}
 (function(){
  const box=document.getElementById('rs');if(!box)return;
  const $id=i=>document.getElementById(i);
- const CK='ofa_restock',TTL=60*60e3,STORE='EIGER Store Soekarno SoloBaru (7014)';
+ const CK='ofa_restock',TTL=60*60e3,STORE=ofaTokoLabel();
  const configured=()=>typeof HUB_API_URL==='string'&&/^https:\/\/script\.google\.com\//.test(HUB_API_URL);
  const nf=v=>Math.round(Number(v)||0).toLocaleString('id-ID'),rp=v=>'Rp'+nf(v);
  const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
@@ -5573,7 +5580,7 @@ thead{display:table-header-group}tr{page-break-inside:avoid}
 (function(){
  const box=document.getElementById('ps');if(!box)return;
  const $id=i=>document.getElementById(i);
- const CK='ofa_pusat',TTL=60*60e3,STORE_NO='7014';
+ const CK='ofa_pusat',TTL=60*60e3,STORE_NO=OFA_TOKO.site;
  const configured=()=>typeof HUB_API_URL==='string'&&/^https:\/\/script\.google\.com\//.test(HUB_API_URL);
  const nf=v=>Math.round(Number(v)||0).toLocaleString('id-ID'),rp=v=>'Rp'+nf(v);
  const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
@@ -6304,7 +6311,7 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
 (function(){
  const box=document.getElementById('mb');if(!box)return;
  const $id=i=>document.getElementById(i);
- const CK='ofa_month',PK='ofa_pica',TTL=60*60e3,STORE='EIGER Store Soekarno SoloBaru (7014)';
+ const CK='ofa_month',PK='ofa_pica',TTL=60*60e3,STORE=ofaTokoLabel();
  const configured=()=>typeof HUB_API_URL==='string'&&/^https:\/\/script\.google\.com\//.test(HUB_API_URL);
  const nf=v=>Math.round(Number(v)||0).toLocaleString('id-ID'),rp=v=>'Rp'+nf(v);
  const jt=v=>{v=Number(v)||0;const a=Math.abs(v),s=v<0?'-':'';return a>=1e6?s+'Rp'+(a/1e6).toFixed(1).replace('.',',')+' jt':a>=1e3?s+'Rp'+Math.round(a/1e3)+' rb':s+rp(a)};
@@ -6717,7 +6724,7 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
 (function(){
  const box=document.getElementById('rp'),bar=document.getElementById('rpAlert');if(!box)return;
  const $id=i=>document.getElementById(i);
- const STORE='EIGER Store Soekarno SoloBaru (7014)',CK='ofa_rapor2',SK='ofa_rapor_saya',TTL=30*60e3;
+ const STORE=ofaTokoLabel(),CK='ofa_rapor2',SK='ofa_rapor_saya',TTL=30*60e3;
  const configured=()=>typeof HUB_API_URL==='string'&&/^https:\/\/script\.google\.com\//.test(HUB_API_URL);
  const staf=()=>window.ofaRole==='staf';
  const nf=v=>Math.round(Number(v)||0).toLocaleString('id-ID'),rp=v=>'Rp'+nf(v);
@@ -8639,7 +8646,7 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
   const dec=v=>(Number(v)||0).toLocaleString('id-ID',{maximumFractionDigits:2});
   const L=[];
   // judul
-  L.push('📊 *SALES DAILY REPORT*','🏬 EIGER Store Soekarno Solo Baru','📅 '+tglP(k),'━━━━━━━━━━━━━━━━━━');
+  L.push('📊 *SALES DAILY REPORT*','🏬 '+OFA_TOKO.nama,'📅 '+tglP(k),'━━━━━━━━━━━━━━━━━━');
   // status hari ini
   const okH=ok(d.omzet,d.target);
   L.push('',(d.target>0?(okH?'🟢 *ACHIEVE*':'🔴 *NOT ACHIEVE*'):'⚪ *TARGET BELUM DIATUR*')+' — Ach harian *'+ach(d.omzet,d.target)+'*');
@@ -8689,7 +8696,7 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
    if(prev)L.push('▸ vs kemarin ('+hari(prev.d)+'): '+rp(prev.omzet)+' '+chg(d.omzet,prev.omzet));
    if(wk)L.push('▸ vs '+hari(wk.d)+' lalu ('+tglS(wk.d)+'): '+rp(wk.omzet)+' '+chg(d.omzet,wk.omzet));
   }
-  L.push('','━━━━━━━━━━━━━━━━━━','🟢 achieve  🔴 belum achieve  ⬆️⬇️ vs rata-rata MTD','_OFA Hub · EIGER Soekarno Solo Baru_');
+  L.push('','━━━━━━━━━━━━━━━━━━','🟢 achieve  🔴 belum achieve  ⬆️⬇️ vs rata-rata MTD','_OFA Hub · '+OFA_TOKO.pendek+'_');
   return L.join('\n');
  }
  // tampilan pratinjau gaya WhatsApp (*tebal*, _miring_)
@@ -9650,7 +9657,7 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
 (function(){
  const box=document.getElementById('wk');if(!box)return;
  const $id=i=>document.getElementById(i);
- const CK='ofa_week',TTL=60*60e3,STORE='EIGER Store Soekarno SoloBaru (7014)';
+ const CK='ofa_week',TTL=60*60e3,STORE=ofaTokoLabel();
  const configured=()=>typeof HUB_API_URL==='string'&&/^https:\/\/script\.google\.com\//.test(HUB_API_URL);
  const nf=v=>Math.round(Number(v)||0).toLocaleString('id-ID'),rp=v=>'Rp'+nf(v);
  const jt=v=>{v=Number(v)||0;const a=Math.abs(v),s=v<0?'-':'';return a>=1e6?s+'Rp'+(a/1e6).toFixed(1).replace('.',',')+' jt':a>=1e3?s+'Rp'+Math.round(a/1e3)+' rb':s+rp(a)};
@@ -10694,14 +10701,14 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
   const items=[];
   s.items.forEach(a=>{const [g,c,n,l3,l4]=a;(a[8]||[]).forEach(z=>{const av=Number(z[2])||0,sa=Number(z[3])||0,w=Number(z[4])||0,o=Math.max(0,av-sa-w);
    if(sa+w+o<=0)return;items.push([String(z[1]),n,g,c,z[0]==='-'?'':z[0],l3,l4,sa,w,z[5]||'',z[6]||'',o,o?'stok sistem di luar bin sales area/gudang':'',0])})});
-  const v=JSON.stringify({date:s.binDate||s.stockDate||'',file:'Data stok OFA Hub',loc:'7014',items,at:s.at,hub:1});
+  const v=JSON.stringify({date:s.binDate||s.stockDate||'',file:'Data stok OFA Hub',loc:OFA_TOKO.site,items,at:s.at,hub:1});
   invHub.c={at:s.at,v};return v;
  }
  window.HUBKV={ready:Promise.resolve(),
   getItem:k=>{if(k==='bcapp_inv'){const up=LS.g(KEY(k)),h=invHub();if(!up)return h;if(!h)return up;try{return JSON.parse(up).at>JSON.parse(h).at?up:h}catch(e){return h}}return LS.g(KEY(k))},
   setItem:(k,v)=>LS.s(KEY(k),String(v)),removeItem:k=>LS.d(KEY(k))};
  let st={};try{st=JSON.parse(LS.g('ofa_shk_st')||'{}')||{}}catch(e){st={}}
- st.reg=Object.assign({site:'7014',toko:'EIGER Store Soekarno Solo Baru',nama:'LUKIAN PRAYOGA',jabatan:'Store Head'},st.reg||{});
+ st.reg=Object.assign({site:OFA_TOKO.site,toko:OFA_TOKO.nama,nama:'',jabatan:'Store Head'},st.reg||{});
  window.HUBST=st;window.hubStSave=()=>LS.s('ofa_shk_st',JSON.stringify(st));
  const api=async(fn,arg)=>{
   if(typeof HUB_API_URL!=='string'||!/^https:\/\/script\.google\.com\//.test(HUB_API_URL))throw Object.assign(new Error('Hub belum tersambung ke Apps Script.'),{net:1});
@@ -10880,7 +10887,7 @@ SHKMOD.na(HUBST,HUBKV,hubStSave,SHKHOST); /* → shared/na.js */
   const A=(data.art||[]).map(x=>[x.d,x.hari,x.disp.n,x.disp.pcs,x.disp.laku,x.wh.n,x.wh.pcs,x.wh.laku,x.disp.gw||0,x.disp.gp||0,x.wh.gw||0,x.wh.gp||0,x.disp.p0||0,x.lain||0]);
   const WL=(data.art||[]).flatMap(x=>(x.whLaku||[]).map(r=>[x.d,r[0],r[1],r[2],r[3]]));
   const blob=xlsxSimple([sh(data.weeks,'Per Minggu','Minggu (Senin)'),sh(data.months,'Per Bulan','Bulan'),{name:'Dipajang vs Tidak',head:1,widths:[14,8,14,14,14,14,14,14,14,16,14,14,14,16],rows:[['Tanggal inventory','Hari penjualan','Artikel dipajang','Terjual walk-in (dipajang)','Laku (dipajang)','Artikel tidak dipajang','Terjual walk-in (tidak dipajang)','Laku (tidak dipajang)','Stok gudang (dipajang)','Terjual dari stok gudang (dipajang)','Stok gudang (tidak dipajang)','Terjual (tidak dipajang)','Terjual dari display terakhir','Non walk-in (tidak dihitung)']].concat(A)},{name:'Laku tidak dipajang',head:1,widths:[14,16,36,12,12],rows:[['Tanggal inventory','Generic|Warna','Artikel','Terjual walk-in 7 hari','Stok gudang']].concat(WL)}],'Stok & Barang Keluar');
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Stok & Barang Keluar 7014 '+data.tahun+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Excel diunduh');
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Stok & Barang Keluar '+OFA_TOKO.site+' '+data.tahun+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Excel diunduh');
  }
  box.addEventListener('click',e=>{const m=e.target.closest('[data-skm]');if(m){mode=m.dataset.skm;try{localStorage.setItem('ofa_sk_mode',mode)}catch(x){}return render()}
   const x=e.target.closest('[data-skx]');if(!x)return;if(x.dataset.skx==='xlsx')return excel();if(x.dataset.skx==='reload')return load(true)});
@@ -10903,7 +10910,7 @@ SHKMOD.na(HUBST,HUBKV,hubStSave,SHKHOST); /* → shared/na.js */
  let data=null,busy=false,err='',tab='todo',form=null,share=false,q='',bln='',arahF='',lim=150,seen=0,stok=null;
  try{data=JSON.parse(localStorage.getItem(CK)||'null')}catch(e){data=null}
  try{tab=localStorage.getItem('ofa_mt_tab')||'todo';seen=Number(localStorage.getItem('ofa_mt_seen')||0)}catch(e){}
- const linkToko=()=>new URL('minta/',location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'')).href;
+ const linkToko=()=>new URL('minta/'+(OFA_TOKO.utama?'':'?toko='+OFA_TOKO.site),location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'')).href;
  async function load(force){
   if(busy||!configured()||!localStorage.getItem('salesTrackingPin'))return render();
   if(!force&&data&&Date.now()-(data.at||0)<TTL)return render();
@@ -11079,7 +11086,7 @@ SHKMOD.na(HUBST,HUBKV,hubStSave,SHKHOST); /* → shared/na.js */
  function excel(){
   if(!data||!window.xlsxSimple)return;
   const H=data.head||[],blob=xlsxSimple([{name:'Permintaan Barang',head:1,widths:[16,16,11,8,8,8,26,14,10,14,30,15,36,6,11,10,24,14,12,16,24,16,14,14],rows:[H].concat(rows().map(x=>x.map((v,i)=>i===C.qty||i===C.hg?(Number(v)||0):v)))}],'Permintaan & Mutasi Barang');
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Permintaan & Mutasi Barang 7014 '+hari()+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Excel diunduh');
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Permintaan & Mutasi Barang '+OFA_TOKO.site+' '+hari()+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Excel diunduh');
  }
  const fileIn=document.createElement('input');fileIn.type='file';fileIn.accept='.xlsx,.xls';fileIn.hidden=true;box.appendChild(fileIn);
  fileIn.onchange=()=>{const f=fileIn.files[0];fileIn.value='';if(f)impor(f)};
@@ -11297,7 +11304,7 @@ SHKMOD.na(HUBST,HUBKV,hubStSave,SHKHOST); /* → shared/na.js */
   const T=hariIni();if(!T.length||!window.xlsxSimple)return toast('Tidak ada jadwal di tanggal ini');
   const used={},nm=x=>{let s=(x[C.mc4]+' '+(x[C.mc4n]||'')+(x[C.mc2n]?' '+x[C.mc2n].slice(0,3):'')).replace(/[\\\/?*\[\]:]/g,' ').slice(0,28).trim();while(used[s])s=s.slice(0,26)+'_'+(used[s]++);used[s]=1;return s};
   const blob=xlsxSimple(T.map(x=>({name:nm(x),head:1,widths:blind?[40,15,8,15,16,12,16]:[40,15,8,15,16,12,16,6],rows:[['SKU Name','SKU Code','Fisik','Bin Code','MC LV2','MC LV3','MC LV4'].concat(blind?[]:['Qty'])].concat(barisV2(x).map(r=>[r[0],r[1],'',r[2],r[3],r[4],r[5]].concat(blind?[]:[r[6]])))})),'Blind Counting '+sel);
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='BC 7014 '+sel+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Excel BC diunduh');
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='BC '+OFA_TOKO.site+' '+sel+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Excel BC diunduh');
  }
  function cetakV1(){
   const T=hariIni();if(!T.length)return toast('Tidak ada jadwal di tanggal ini');
@@ -11319,7 +11326,7 @@ SHKMOD.na(HUBST,HUBKV,hubStSave,SHKHOST); /* → shared/na.js */
   R.forEach(x=>selisihOf(x).forEach(o=>S.push([x[C.tg],x[C.id],x[C.mc4],x[C.mc4n],x[C.mc2n],x[C.nama],o.sku,o.nama,o.sistem,o.fisik,o.fisik-o.sistem])));
   const blob=xlsxSimple([{name:'Jadwal',head:1,widths:[12,18,8,22,16,18,8,10,14,26,10,10,18,16],rows:[['Tanggal','BC ID','MC4','Nama MC4','MC2','Karyawan','Qty jadwal','Status','Selisih (net)','Catatan','Sistem saat cek','Fisik','Oleh','Waktu']].concat(R.map(x=>[x[C.tg],x[C.id],x[C.mc4],x[C.mc4n],x[C.mc2n],x[C.nama],+x[C.qty]||0,x[C.st],x[C.st]==='SELISIH'?netSel(x):'',x[C.cat],x[C.sis]===''?'':+x[C.sis],x[C.fis]===''?'':+x[C.fis],x[C.oleh],x[C.at]]))},
    {name:'Selisih per SKU',head:1,widths:[12,18,8,22,16,18,15,36,9,9,9],rows:[['Tanggal','BC ID','MC4','Nama MC4','MC2','Karyawan','SKU','Produk','Sistem','Fisik','Selisih']].concat(S)}],'Blind Counting');
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Blind Counting 7014 '+blnL(data.bulan)+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Excel diunduh');
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Blind Counting '+OFA_TOKO.site+' '+blnL(data.bulan)+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Excel diunduh');
  }
  const fileIn=document.createElement('input');fileIn.type='file';fileIn.accept='.xlsx,.xlsm,.xls';fileIn.hidden=true;box.appendChild(fileIn);
  fileIn.onchange=()=>{const f=fileIn.files[0];fileIn.value='';if(f)upload(f)};
@@ -11575,7 +11582,7 @@ SHKMOD.na(HUBST,HUBKV,hubStSave,SHKHOST); /* → shared/na.js */
   const G={};rows.forEach(x=>{const g=G[x.g]||(G[x.g]={g:x.g,nm:x.desc||x.nm.split(',')[0],tipe:x.tipe,j:0,w:0,o:0,b:{}});const k=grp(x.z);g[k==='jual'?'j':k==='gdg'?'w':'o']+=x.q;g.b[x.bin]=(g.b[x.bin]||0)+x.q});
   const B=[['Generic','Artikel','Tipe','Area Jual','Gudang','Lainnya','Total','Lokasi']].concat(Object.values(G).sort((a,b)=>(b.j+b.w+b.o)-(a.j+a.w+a.o)).map(g=>[g.g,g.nm,g.tipe,g.j,g.w,g.o,g.j+g.w+g.o,Object.keys(g.b).map(k=>k+' ('+g.b[k]+')').join(', ')]));
   const blob=xlsxSimple([{name:'Per Lokasi',head:1,widths:[5,16,13,15,15,38,12,14,6,14,13],rows:A},{name:'Per Artikel',head:1,widths:[12,34,14,10,9,9,8,50],rows:B}],'Take Out Artikel');
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Take Out Artikel 7014 '+String(D.r.date).slice(0,10)+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Excel take out diunduh');
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Take Out Artikel '+OFA_TOKO.site+' '+String(D.r.date).slice(0,10)+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Excel take out diunduh');
  }
 
  function pdf(){
@@ -11605,7 +11612,7 @@ SHKMOD.na(HUBST,HUBKV,hubStSave,SHKHOST); /* → shared/na.js */
   const tot=sum(rows),done=sum(rows.filter(x=>x.done)),bins=new Set(rows.map(x=>x.bin)).size,arts=new Set(rows.map(x=>x.g)).size;
   const lists=D.t.lists.map(l=>E(l.nama)+(l.alasan?' ('+E(l.alasan)+')':'')).join('; ');
   const sig=t=>`<div><p>${E(t)}</p><div class="sp"></div><b>(______________________)</b><small>Tanggal: ____ / ____ / ________</small></div>`;
-  const title=('Take Out Artikel 7014 '+String(D.r.date).slice(0,10)).replace(/[\\/:*?"<>|]+/g,' ');
+  const title=('Take Out Artikel '+OFA_TOKO.site+' '+String(D.r.date).slice(0,10)).replace(/[\\/:*?"<>|]+/g,' ');
   const html=`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>${E(title)}</title><style>
 @page{size:A4 portrait;margin:10mm 9mm 11mm}@page{@bottom-right{content:"OFA Hub by Lukian Prayoga · hal. " counter(page);font:6.5pt Arial,Helvetica,sans-serif;color:#888;vertical-align:top;padding-top:1.5mm}}*{box-sizing:border-box}
 body{margin:0;font:8.8pt Arial,Helvetica,sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -11620,7 +11627,7 @@ thead{display:table-header-group}tr{page-break-inside:avoid}tr.gh{page-break-aft
 .note{margin:8px 0 0;font-size:7.8pt;color:#333}.sig{display:flex;justify-content:space-around;margin-top:14px;page-break-inside:avoid;text-align:center}.sig>div{width:38%}.sig p{margin:0}.sig .sp{height:48px}.sig small{display:block;margin-top:4px;color:#555;font-size:7.5pt}
 </style></head><body>
 <h1>TAKE OUT ARTIKEL — TIDAK BOLEH DIJUAL</h1><div class="sub">Barang harus ditarik dari area jual maupun gudang lalu diretur sesuai instruksi</div>
-<div class="info"><span>Toko</span><b>${E(D.r.loc||'7014')}</b><span>Daftar artikel</span><b>${lists}</b><span>Inventory</span><b>${E(D.r.file)} · ${E(tgl(D.r.date))}</b><span>Tampilan</span><b>${E(zl[view.z]||'Semua zona')} · ${view.by==='bin'?'per lokasi bin':'per artikel'}${qs?' · cari "'+E(view.q.trim())+'"':''}</b><span>Dicetak</span><b>${E(tgl(now()))}</b></div>
+<div class="info"><span>Toko</span><b>${E(D.r.loc||OFA_TOKO.site)}</b><span>Daftar artikel</span><b>${lists}</b><span>Inventory</span><b>${E(D.r.file)} · ${E(tgl(D.r.date))}</b><span>Tampilan</span><b>${E(zl[view.z]||'Semua zona')} · ${view.by==='bin'?'per lokasi bin':'per artikel'}${qs?' · cari "'+E(view.q.trim())+'"':''}</b><span>Dicetak</span><b>${E(tgl(now()))}</b></div>
 <div class="kpi"><div class="r"><small>Harus di take out</small><b>${nf(tot)} pcs</b></div><div><small>Artikel</small><b>${nf(arts)}</b></div><div><small>Lokasi bin</small><b>${nf(bins)}</b></div><div><small>Sudah diambil</small><b>${nf(done)} pcs</b></div></div>
 <table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>
 <p class="note">Centang kolom "Diambil" saat barang sudah ditarik. Hitung ulang jumlah fisik sebelum barang diserahkan untuk retur.</p>
