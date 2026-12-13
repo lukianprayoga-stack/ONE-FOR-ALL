@@ -3058,7 +3058,9 @@ appStart();
 })();
 /* ---------- pendaftaran & catatan pemakaian ---------- */
 (function(){
- const API='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iWJ__7MoJRCP7y7jrtOfGMerTFef5hY2zZZfSCZ27dugMZ1C/exec',VER='1';
+ // Server Store Head Kit sendiri (spreadsheet "Store Head Kit · Server"). Cadangan: server Hub 7014, yang membaca data SH Kit yang sama.
+ const API='https://script.google.com/macros/s/AKfycbywTswDbiE2bwf6J9tNU6Bn11FIHr5MtO3IpRZ7vBVFyrFVLE1NTbkIrckd66i31x-jug/exec',
+  API_CADANGAN='https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iWJ__7MoJRCP7y7jrtOfGMerTFef5hY2zZZfSCZ27dugMZ1C/exec',VER='1';
  const $=i=>document.getElementById(i);
  const p2=n=>String(n).padStart(2,'0');
  function devId(){if(!/^[a-f0-9]{24}$/.test(ST.dev||'')){const a=new Uint8Array(12);crypto.getRandomValues(a);ST.dev=[...a].map(b=>b.toString(16).padStart(2,'0')).join('');stSave()}return ST.dev}
@@ -3067,7 +3069,10 @@ appStart();
   const br=/Edg\//.test(u)?'Edge':/SamsungBrowser/.test(u)?'Samsung Internet':/OPR\//.test(u)?'Opera':/Firefox\//.test(u)?'Firefox':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'Browser';
   let pwa='';try{if(matchMedia('(display-mode: standalone)').matches)pwa=' · terinstal'}catch(e){}return os+' · '+br+pwa}
  window.shkDev=()=>devId();
- async function api(fn,arg){let r,j;try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:[arg]})});j=await r.json()}catch(e){throw Object.assign(new Error('Tidak tersambung ke server.'),{net:true})}
+ async function api(fn,arg){let j=null;
+  // server utama dulu; bila tidak menjawab dengan JSON yang benar (offline, izin, gangguan), pakai server cadangan
+  for(const url of [API,API_CADANGAN]){try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:[arg]})});const x=await r.json();if(x&&typeof x.ok==='boolean'){j=x;break}}catch(e){/* coba server berikutnya */}}
+  if(!j)throw Object.assign(new Error('Tidak tersambung ke server.'),{net:true});
   if(!j.ok)throw new Error(j.error||'Gagal');return j.result}
  const turunan=v=>({store:v.toko+' ('+v.site+')',n1:v.nama.toUpperCase(),t1:v.jabatan==='Lainnya'?'Store Head':v.jabatan,suffix:v.site+' - '+v.toko.toUpperCase()});
  const turunanKas=v=>({store:v.toko.toUpperCase()+' - '+v.site,loc:v.site+' - '+v.toko.toUpperCase(),holder:v.nama.toUpperCase(),n1:v.nama.replace(/\S+/g,w=>w[0].toUpperCase()+w.slice(1).toLowerCase()),t1:v.jabatan==='Lainnya'?'Store Head':v.jabatan,file:'REKAP PENGELUARAN KAS '+v.site});
