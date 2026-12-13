@@ -7484,11 +7484,11 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
  const missing=e=>/tidak dikenal/i.test(e&&e.message||'');
  async function load(force){
   if(busy||!configured()||!localStorage.getItem('salesTrackingPin'))return;
-  if(!force&&data&&Date.now()-(data.at||0)<TTL)return render();
+  if(!force&&data&&Date.now()-(data.at||0)<TTL){render();return loadToko()}
   busy=true;render();
   try{data=Object.assign(await api('statusSistem',{}),{at:Date.now()});err='';try{localStorage.setItem(CK,JSON.stringify(data))}catch(e){}}
   catch(e){err=missing(e)?'missing':e.message}
-  finally{busy=false;render()}
+  finally{busy=false;render();loadToko()}
  }
  function cek(){
   const A=new Set((data&&data.apis)||[]),F=(data&&data.flags)||{};
@@ -7516,14 +7516,44 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
    <h5 class="mb-h5">Kesegaran data</h5>
    <div class="sys-data">${D.map(x=>`<div class="sys-d ${x.skip?'skip':x.stale?'bad':'ok'}"><i></i><div><b>${esc(x.label)}</b><small>${x.date?'data '+tgl(x.date)+' · ':''}${umur(x)}${x.skip?' · tidak dipantau':' · maks. '+x.max+' hari'}</small></div>${x.stale&&GO[x.k]?`<button type="button" class="btn ghost" data-sysgo="${GO[x.k]}">Upload</button>`:x.stale&&x.k==='dsr'?'<button type="button" class="btn ghost" data-sysgo="dsr">Buka</button>':''}</div>`).join('')}</div>
    <p class="hint">Pengingat otomatis ${data.jadwal>0?'aktif (08.30 & 18.00)':data.jadwal===0?'<b>belum dijadwalkan</b>: jalankan pengingatSetup sekali dari editor Apps Script':'belum diizinkan: jalankan pengingatSetup dari editor'}.</p>
+   ${tokoBlok()}
    <details class="sys-more"><summary>Rincian teknis</summary><p class="hint">${nf(data.apis.length)} fungsi API terdaftar · zona waktu ${esc(data.tz||'-')} · ${nf((data.sheets||[]).length)} sheet</p>
     <div class="sys-sh">${(data.sheets||[]).map(s=>`<span>${esc(s[0])} <b>${nf(s[1])}</b></span>`).join('')}</div></details>
    <div class="ps-act"><button type="button" class="btn ghost" data-sys="reload">↻ Periksa ulang</button></div>`;
   dot();
  }
+ /* ---------- pengaturan toko (mode multi-toko; toko selain toko utama) ---------- */
+ let toko=null,tokoErr='';
+ const T_FILE=[['jadwalId','Spreadsheet jadwal shift','Sheet jadwal dengan tab per bulan (kolom EMPNO, NAMA, tanggal)'],['rtId','Spreadsheet request toko lain','Sheet tempat toko lain mengisi request barang'],['katalogId','Spreadsheet katalog & stok','Dibuat otomatis saat toko disiapkan. Ganti hanya bila pindah file.']];
+ const tokoBisa=()=>!window.OFA_TOKO.utama&&window.ofaRole==='pemilik'&&data&&(data.apis||[]).indexOf('tokoInfo')>=0;
+ async function loadToko(){if(!tokoBisa()||toko)return;try{toko=await api('tokoInfo',{});tokoErr=''}catch(e){tokoErr=e.message}render()}
+ function tokoBlok(){
+  if(!tokoBisa())return '';
+  if(!toko)return `<h5 class="mb-h5">Pengaturan toko</h5><p class="hint">${tokoErr?'Gagal memuat: '+esc(tokoErr):'Memuat…'}</p>`;
+  const blm=T_FILE.filter(f=>!toko.file[f[0]]);
+  return `<h5 class="mb-h5">Pengaturan toko <small>${esc(toko.site)}</small></h5>
+   <div class="sys-data">${T_FILE.map(f=>`<div class="sys-d ${toko.file[f[0]]?'ok':'bad'}"><i></i><div><b>${esc(f[1])}</b><small>${toko.file[f[0]]?'sudah diatur':'belum diatur · fitur terkait belum bisa dipakai'}</small></div></div>`).join('')}</div>
+   <div class="ps-act"><button type="button" class="btn ghost" data-sys="toko">⚙ Atur toko${blm.length?' ('+blm.length+' belum)':''}</button></div>`;
+ }
+ function tokoForm(){
+  openModal('Pengaturan Toko '+toko.site,`<div class="vd-set">
+   <label class="vd-lab">Nama toko lengkap<input class="in" id="tkNama" value="${esc(toko.nama)}"></label>
+   <label class="vd-lab">Nama pendek (judul laporan WhatsApp)<input class="in" id="tkPendek" value="${esc(toko.pendek)}"></label>
+   ${T_FILE.map(f=>`<label class="vd-lab">${esc(f[1])}${toko.file[f[0]]?' · sudah diatur':''}<input class="in" data-tk="${f[0]}" placeholder="${toko.file[f[0]]?'Kosongkan bila tidak diganti':'https://docs.google.com/spreadsheets/d/…'}"><small style="font-weight:500">${esc(f[2])}</small></label>`).join('')}
+   <p class="hint">Bagikan akses edit file-file ini ke akun Google pemilik server toko ini. Kode site tidak bisa diubah dari sini.</p>
+   <div class="vd-act"><button type="button" class="btn" id="tkGo">Simpan</button></div></div>`);
+  document.getElementById('tkGo').onclick=async()=>{
+   const btn=document.getElementById('tkGo'),arg={nama:document.getElementById('tkNama').value.trim(),pendek:document.getElementById('tkPendek').value.trim()};
+   document.querySelectorAll('#pb [data-tk]').forEach(i=>{if(i.value.trim())arg[i.dataset.tk]=i.value.trim()});
+   btn.disabled=true;btn.textContent='Menyimpan…';
+   try{toko=await api('tokoAtur',arg);close();window.ofaToast&&window.ofaToast('Pengaturan toko tersimpan');render()}
+   catch(e){btn.disabled=false;btn.textContent='Simpan';window.ofaToast&&window.ofaToast(e.message)}
+  };
+ }
  function urutan(){return `<h5 class="mb-h5">Urutan file yang benar</h5><ol class="sys-ol">${FILES.map(x=>`<li><b>${esc(x.n)}</b> · ${esc(x.peran)}</li>`).join('')}</ol>`}
  box.addEventListener('click',e=>{
-  if(e.target.closest('[data-sys=reload]'))return load(true);
+  if(e.target.closest('[data-sys=reload]')){toko=null;return load(true)}
+  if(e.target.closest('[data-sys=toko]'))return window.ofaHeadGate?window.ofaHeadGate(tokoForm):tokoForm();
   const g=e.target.closest('[data-sysgo]');if(!g)return;
   if(g.dataset.sysgo==='dsr'){if(window.ofaDsrUpload)return window.ofaDsrUpload();const o=$id('slOpen');if(o)o.click();return}
   window.ofaDeckShow&&window.ofaDeckShow(g.dataset.sysgo);setTimeout(()=>{const el=$id(g.dataset.sysgo);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},350);
