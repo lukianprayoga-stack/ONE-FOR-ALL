@@ -1,4 +1,4 @@
-const CACHE='bazar-v1';
+const CACHE='bazar-v2';
 const SHELL=['./','./index.html','./manifest.json','./icons/icon-192.png','./icons/icon-512.png','./icons/favicon-32.png','./icons/apple-touch-icon.png'];
 const LIB=['https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js','https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js'];
 // halaman selalu diambil terbaru; salinan hanya dipakai saat offline. Server (script.google.com) tidak pernah disimpan.

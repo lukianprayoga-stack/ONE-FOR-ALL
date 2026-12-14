@@ -99,17 +99,45 @@ label.f>small{display:block;font-size:13px;color:var(--mut);margin-top:4px}
 hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 
 /* ---------- pembuka ---------- */
-.hero{padding:calc(34px + env(safe-area-inset-top)) 20px 26px;background:var(--pine);color:var(--onpine)}
+.hero{padding:calc(44px + env(safe-area-inset-top)) 20px 30px;min-height:200px;background:var(--pine);color:var(--onpine)}
 .hero .in-h{max-width:560px;margin:0 auto}
-.hero .mk{display:flex;align-items:center;gap:12px}
-.hero .mk img{width:52px;height:52px;border-radius:14px}
-.hero h1{font-size:40px;font-weight:800;font-stretch:80%;letter-spacing:-.01em;line-height:1}
+.hero h1{font-size:46px;font-weight:800;font-stretch:72%;letter-spacing:-.01em;line-height:1}
 .hero p{margin-top:14px;font-size:17px;max-width:32ch;opacity:.9}
 .pilih{display:grid;gap:10px;margin-top:4px}
 .pilih button{display:flex;gap:14px;align-items:center;text-align:left;border:0;background:var(--paper);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
 .pilih button b{display:block;font-size:17px}
 .pilih button small{display:block;color:var(--mut);font-size:14px;margin-top:2px}
 .pilih .ico{width:46px;height:46px;border-radius:12px;background:var(--kraftbg);color:var(--kraftink);display:grid;place-items:center;flex:none}
+
+/* ---------- pembuka beranimasi: label harga turun di talinya, berayun, tanda % tergambar, lalu layar naik ---------- */
+.tagsvg .tali{stroke:rgba(243,247,242,.75);stroke-width:2.2}
+.tagsvg .badan{fill:var(--tag)}
+.tagsvg .perfo{fill:none;stroke:rgba(31,77,58,.28);stroke-width:2;stroke-dasharray:5 5}
+.tagsvg .lubang{fill:#1F4D3A}
+.tagsvg .persen *{fill:none;stroke:#1F4D3A;stroke-width:9;stroke-linecap:round}
+.tagsvg .tg{transform-box:view-box;transform-origin:100px 0}
+#splash{position:fixed;inset:0;z-index:100;background:#1F4D3A;color:#F3F7F2;display:flex;flex-direction:column;align-items:center;cursor:pointer;
+ animation:sp-naik .42s cubic-bezier(.7,0,.3,1) 1.45s forwards}
+#splash .tagsvg{height:min(60vh,500px);width:auto;overflow:visible}
+#splash .tg{animation:sp-turun 1.15s cubic-bezier(.2,.75,.3,1) both}
+#splash .persen *{stroke-dasharray:1;stroke-dashoffset:1;opacity:0;animation:sp-gores .42s ease-out forwards}
+#splash .persen line{animation-delay:.5s}
+#splash .persen circle:nth-child(2){animation-delay:.62s}
+#splash .persen circle:nth-child(3){animation-delay:.72s}
+#splash .sp-t{margin-top:18px;font:800 clamp(46px,13vw,64px)/1 Archivo,system-ui,sans-serif;font-stretch:72%;letter-spacing:-.01em;clip-path:inset(0 100% 0 0);animation:sp-buka .5s cubic-bezier(.3,.7,.2,1) .62s forwards}
+#splash .sp-s{margin-top:10px;font-size:16px;opacity:0;animation:sp-muncul .4s ease-out .95s forwards;text-align:center;padding:0 24px}
+#splash.pergi{animation:sp-naik .3s cubic-bezier(.7,0,.3,1) forwards}
+@keyframes sp-turun{0%{transform:translateY(-105%) rotate(0)}42%{transform:translateY(0) rotate(15deg)}60%{transform:translateY(0) rotate(-9deg)}76%{transform:translateY(0) rotate(5deg)}90%{transform:translateY(0) rotate(-2deg)}100%{transform:translateY(0) rotate(0)}}
+@keyframes sp-gores{0%{opacity:1;stroke-dashoffset:1}100%{opacity:1;stroke-dashoffset:0}}
+@keyframes sp-buka{to{clip-path:inset(0 0 0 0)}}
+@keyframes sp-muncul{to{opacity:.85}}
+@keyframes sp-naik{to{transform:translateY(-100%);visibility:hidden}}
+@keyframes goyang{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.hero{position:relative;overflow:hidden}
+.hero .tagsvg{position:absolute;top:0;right:max(14px,calc(50% - 280px));height:100%;width:auto;max-height:230px;pointer-events:none}
+.hero .tg{animation:sp-turun 1.15s cubic-bezier(.2,.75,.3,1) both,goyang 4.8s ease-in-out 1.15s infinite}
+.hero .in-h{padding-right:96px}
+@media(prefers-reduced-motion:reduce){#splash{display:none}}
 
 /* ---------- event ---------- */
 .ev{display:block;width:100%;text-align:left;border:0;background:var(--paper);border-radius:14px;padding:15px 16px;box-shadow:var(--shadow);margin-top:10px}
@@ -269,6 +297,18 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><svg class="tagsvg" viewBox="0 0 200 400"><g class="tg"><line x1="100" y1="0" x2="100" y2="212" class="tali"/><g transform="translate(0 120)"><path class="badan" d="M100 70 L142 108 L142 260 Q142 270 132 270 L68 270 Q58 270 58 260 L58 108 Z"/><rect class="perfo" x="67" y="118" width="66" height="143" rx="6"/><circle class="lubang" cx="100" cy="92" r="7"/><g class="persen"><line pathLength="1" x1="80" y1="232" x2="120" y2="140"/><circle pathLength="1" cx="83" cy="152" r="11"/><circle pathLength="1" cx="117" cy="220" r="11"/></g></g></g></svg><div class="sp-t">Bazar Kit</div><div class="sp-s" id="spS">Cek harga & loading bazar</div></div>
+<script>
+// pembuka hanya sekali per buka aplikasi; ketuk untuk lewati
+(function(){var el=document.getElementById('splash');if(!el)return;
+ var reduce=false;try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+ var sudah=false;try{sudah=sessionStorage.getItem('bazar_pembuka')==='1';sessionStorage.setItem('bazar_pembuka','1')}catch(e){}
+ if(reduce||sudah){el.remove();return}
+ try{var r=JSON.parse(localStorage.getItem('bazar_reg')||'null');if(r&&r.toko)document.getElementById('spS').textContent=r.toko}catch(e){}
+ var t=setTimeout(function(){el.remove()},2000);
+ el.addEventListener('click',function(){clearTimeout(t);el.classList.add('pergi');setTimeout(function(){el.remove()},320)});
+})();
+</script>
 <div id="app"></div>
 <div class="lap" id="lap" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="sh-h"><h2 id="shT"></h2><button class="ib" type="button" data-act="tutupSh" aria-label="Tutup"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="shB"></div></div></div>
 <div class="sc" id="sc" hidden role="dialog" aria-modal="true" aria-labelledby="scT">
@@ -654,7 +694,7 @@ function syncBtn() {
 
 /* --- pembuka (belum terdaftar) --- */
 function vAwal() {
-  return '<section class="hero"><div class="in-h"><div class="mk"><img src="icons/icon-192.png" alt="" width="52" height="52"><h1>Bazar Kit</h1></div>' +
+  return '<section class="hero"><svg class="tagsvg" viewBox="0 0 200 280" aria-hidden="true">' + TAG_SVG + '</svg><div class="in-h"><h1>Bazar Kit</h1>' +
     '<p>Cek harga diskon bazar dan catat barang yang dimuat per koli, bersama tim toko.</p></div></section>' +
     '<main>' + (S.awalPesan ? '<div class="msg w" style="margin:0 0 12px">' + esc(S.awalPesan) + '</div>' : '') +
     '<div class="pilih">' +
@@ -662,6 +702,7 @@ function vAwal() {
     '<button type="button" data-act="fDaftar"><span class="ico">' + ic('box') + '</span><span><b>Daftarkan toko</b><small>Untuk Store Head, sekali saja per toko. Setelah itu undang tim.</small></span></button>' +
     '</div><p class="note">Setiap toko punya data sendiri: event, daftar diskon, dan catatan loading tidak terlihat oleh toko lain.</p></main>';
 }
+const TAG_SVG = '<g class="tg"><line x1="100" y1="0" x2="100" y2="92" class="tali"/><path class="badan" d="M100 70 L142 108 L142 260 Q142 270 132 270 L68 270 Q58 270 58 260 L58 108 Z"/><rect class="perfo" x="67" y="118" width="66" height="143" rx="6"/><circle class="lubang" cx="100" cy="92" r="7"/><g class="persen"><line pathLength="1" x1="80" y1="232" x2="120" y2="140"/><circle pathLength="1" cx="83" cy="152" r="11"/><circle pathLength="1" cx="117" cy="220" r="11"/></g></g>';
 const JAB = ['Store Head', 'Assistant Store Head', 'Retail Assistant', 'Kasir', 'Gudang / Stock', 'Lainnya'];
 function profilAwal() {
   const p = LS.get('bazar_profil', null) || {};
