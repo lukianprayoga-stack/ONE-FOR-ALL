@@ -987,6 +987,10 @@ body.kt-on{overflow:hidden}
 .ak-det{margin-top:14px}
 .ak-det summary{cursor:pointer;font-weight:700;font-size:14px}
 .ak-pw{display:grid;gap:8px;margin-top:12px}
+.ak-orgs{display:grid;gap:8px;margin:12px 0}
+.ak-org{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:14px;padding:10px 12px;font:inherit;cursor:pointer}
+.ak-org:hover{border-color:var(--mut)}
+.ak-org.on{border-color:var(--acc,#0e46e6);box-shadow:inset 0 0 0 1px var(--acc,#0e46e6)}
 @media(max-width:560px){.ak-wait{flex-wrap:wrap}.ak-btns{width:100%;padding-left:48px}.ak-btns .btn{flex:1}}
 @media(max-width:760px){.on-chip{padding:7px 10px;font-size:11px}.on-chip span{display:none}.me-btn{width:36px;height:36px;font-size:12px}}
 .role-staf #shPlan{display:none!important}
@@ -3008,9 +3012,14 @@ window.SHKHOST=(()=>{const KEY={kas:'ofa_kas',bc:'ofa_bc',bcNames:'ofa_bc_names'
  let ses=null;try{ses=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){ses=null}
  if(ses&&(!ses.token||!ses.akun||(ses.exp&&ses.exp<Date.now()))){ses=null;try{localStorage.removeItem(SK)}catch(e){}}
  const pemilik=()=>!!ses&&ses.akun.peran==='pemilik';
+ /* akun tim: satu username & sandi untuk seluruh tim; tiap orang memilih namanya (dikirim sebagai <token>~<username>) */
+ const tim=()=>!!ses&&ses.akun.peran==='tim';
+ const hariIni=()=>{const d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)};
+ const kunci=()=>ses?ses.token+(tim()&&ses.orang?'~'+ses.orang.username:''):'';
+ const siapa=()=>tim()&&ses.orang?ses.orang:ses?ses.akun:null;
  function setRole(){
   const r=ses?(ses.akun.peran==='pemilik'?'pemilik':'staf'):'';
-  window.ofaRole=r;window.ofaAkun=ses?ses.akun:null;
+  window.ofaRole=r;window.ofaAkun=ses?(tim()?Object.assign({},ses.orang||{username:ses.akun.username,nama:ses.akun.nama,jabatan:''},{peran:'staf',tim:ses.akun.nama}):ses.akun):null;
   root.classList.toggle('role-staf',r==='staf');root.classList.toggle('role-pemilik',r==='pemilik');
   setTimeout(()=>document.dispatchEvent(new Event('ofa:role')),0);
  }
@@ -3018,7 +3027,7 @@ window.SHKHOST=(()=>{const KEY={kas:'ofa_kas',bc:'ofa_bc',bcNames:'ofa_bc_names'
  if(!ses&&localStorage.getItem(ON)==='1')root.classList.add('gated');
  const configured=()=>typeof HUB_API_URL==='string'&&/^https:\/\/script\.google\.com\//.test(HUB_API_URL);
  async function api(fn,arg,opt){
-  const pin=ses?ses.token:(localStorage.getItem(PK)||'');
+  const pin=ses?kunci():(localStorage.getItem(PK)||'');
   const r=await fetch(HUB_API_URL,Object.assign({method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:[Object.assign({pin},arg||{})],pin})},opt||{}));
   const j=await r.json();if(!j.ok)throw new Error(j.error||'Gagal terhubung');return j.result;
  }
@@ -3066,7 +3075,7 @@ window.SHKHOST=(()=>{const KEY={kas:'ofa_kas',bc:'ofa_bc',bcNames:'ofa_bc_names'
      <label><span>Sandi</span><span class="gate-pw"><input class="in" name="sandi" type="password" autocomplete="current-password" required><button type="button" data-gt="lihat" aria-label="Lihat sandi">👁</button></span></label>
      <p class="gate-err" id="gErr">${H(err||'')}</p>
      <button class="btn" type="submit">Masuk</button>
-     <p class="gate-note">Belum punya akun? Ketuk <b>Daftar</b>, lalu tunggu konfirmasi pemilik toko. Lupa sandi? Minta pemilik mereset sandi.</p></form>`}
+     <p class="gate-note">Tim toko masuk dengan <b>akun tim</b> dari Store Head, lalu memilih nama masing-masing. Lupa sandi? Minta pemilik toko mereset sandi.</p></form>`}
   </div>`;
   const f=g('gF');
   f.onsubmit=e=>{e.preventDefault();daftar?doDaftar(f):doMasuk(f)};
@@ -3099,10 +3108,33 @@ window.SHKHOST=(()=>{const KEY={kas:'ofa_kas',bc:'ofa_bc',bcNames:'ofa_bc_names'
   try{localStorage.setItem(SK,JSON.stringify(ses));localStorage.setItem(PK,r.token);localStorage.setItem(ON,'1')}catch(e){}
   location.reload();
  }
+ // pilih nama setelah masuk dengan akun tim (ditanya lagi setiap hari pertama membuka)
+ function simpanSes(){try{localStorage.setItem(SK,JSON.stringify(ses));localStorage.setItem(PK,kunci())}catch(e){}}
+ async function pilihOrang(wajib){
+  if(!tim()||typeof openModal!=='function')return;
+  let L=[];try{L=JSON.parse(localStorage.getItem('ofa_tim_ang')||'[]')||[]}catch(e){L=[]}
+  const gambar=()=>{
+   const last=ses.orang&&ses.orang.username,urut=L.slice().sort((a,b)=>(b.username===last)-(a.username===last));
+   const el=g('akOrang');if(!el)return;
+   el.innerHTML=urut.length?urut.map(a=>`<button type="button" class="ak-org${a.username===last?' on':''}" data-org="${H(a.username)}"><span class="ak-av">${H(ini(a.nama))}</span><span class="ak-tx"><b>${H(a.nama)}</b><small>${H(a.jabatan||'Tim toko')}${a.username===last?' · terakhir dipakai':''}</small></span></button>`).join('')
+    :'<p class="hint">Belum ada nama anggota. Store Head menambahkannya di menu Akun (Tambah anggota).</p>';
+  };
+  openModal('Siapa yang memakai?',`<p class="hint">Masuk sebagai <b>${H(ses.akun.nama)}</b>. Ketuk nama Anda supaya kuis, rapor, dan catatan tercatat atas nama Anda.</p><div class="ak-orgs" id="akOrang"><p class="hint">Memuat nama…</p></div><p class="hint">Nama belum ada? Minta Store Head menambahkan di menu Akun.</p>${wajib?'':'<button type="button" class="btn ghost" id="akOrgKeluar">Keluar dari akun tim</button>'}`);
+  gambar();
+  const k=g('akOrgKeluar');if(k)k.onclick=()=>keluar();
+  try{const r=await api('akunTimAnggota',{});L=r.anggota||[];try{localStorage.setItem('ofa_tim_ang',JSON.stringify(L))}catch(e){}gambar()}catch(err){if(!L.length&&g('akOrang'))g('akOrang').innerHTML=`<p class="hint" style="color:#d33a40">${H(err.message)}</p>`}
+ }
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-org]');if(!b||!tim())return;
+  let L=[];try{L=JSON.parse(localStorage.getItem('ofa_tim_ang')||'[]')||[]}catch(x){}
+  const a=L.find(x=>x.username===b.dataset.org);if(!a)return;
+  ses.orang={username:a.username,nama:a.nama,jabatan:a.jabatan||'',tgl:hariIni()};simpanSes();
+  location.reload();
+ });
  async function keluar(pesan){
   const t=ses&&ses.token;
   if(t&&!pesan){try{await api('akunKeluar',{})}catch(e){}}
-  ses=null;try{localStorage.removeItem(SK);if(localStorage.getItem(PK)===t)localStorage.removeItem(PK)}catch(e){}
+  const k=kunci();ses=null;try{localStorage.removeItem(SK);const p=localStorage.getItem(PK);if(p===t||p===k)localStorage.removeItem(PK)}catch(e){}
   if(pesan){try{sessionStorage.setItem('ofa_gate_msg',pesan)}catch(e){}}
   location.reload();
  }
@@ -3116,13 +3148,13 @@ window.SHKHOST=(()=>{const KEY={kas:'ofa_kas',bc:'ofa_bc',bcNames:'ofa_bc_names'
  let online=[],menunggu=0;
  function chips(){
   const me=g('meBtn'),on=g('onBtn');
-  if(me){me.hidden=!ses;if(ses){g('meIni').textContent=ini(ses.akun.nama);me.title=ses.akun.nama+' · '+(pemilik()?'Pemilik':'Staf');const bd=g('meBadge');bd.hidden=!(pemilik()&&menunggu);bd.textContent=menunggu}}
+  if(me){me.hidden=!ses;if(ses){const sy=siapa();g('meIni').textContent=ini(sy.nama);me.title=sy.nama+' · '+(pemilik()?'Pemilik':tim()?'akun tim '+ses.akun.nama:'Staf');const bd=g('meBadge');bd.hidden=!(pemilik()&&menunggu);bd.textContent=menunggu}}
   if(on){on.hidden=!pemilik();g('onN').textContent=online.length}
  }
  const lalu=t=>{const s=Math.max(0,Math.round((Date.now()-t)/1000));return s<60?'baru saja':s<3600?Math.round(s/60)+' mnt lalu':s<86400?Math.round(s/3600)+' jam lalu':Math.round(s/86400)+' hari lalu'};
  const jam=t=>new Date(t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
  const tgl=t=>t?new Date(t).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'-';
- const onlineHtml=list=>list.length?list.map(o=>`<div class="ak-row"><span class="ak-av on">${H(ini(o.n))}</span><span class="ak-tx"><b>${H(o.n||'Pemilik (PIN)')}${o.r==='pemilik'?' <em class="ak-tag">Pemilik</em>':''}</b><small>${H(o.p||'Dashboard')} · ${H(o.d||'')}</small><small>buka sejak ${jam(o.s)} · aktif ${lalu(o.t)}</small></span></div>`).join(''):'<p class="hint">Tidak ada yang sedang membuka dashboard.</p>';
+ const onlineHtml=list=>list.length?list.map(o=>`<div class="ak-row"><span class="ak-av on">${H(ini(o.n))}</span><span class="ak-tx"><b>${H(o.n||'Pemilik (PIN)')}${o.r==='pemilik'?' <em class="ak-tag">Pemilik</em>':''}</b><small>${o.tim?'lewat akun tim · ':''}${H(o.p||'Dashboard')} · ${H(o.d||'')}</small><small>buka sejak ${jam(o.s)} · aktif ${lalu(o.t)}</small></span></div>`).join(''):'<p class="hint">Tidak ada yang sedang membuka dashboard.</p>';
  function sandiForm(){
   return `<form id="akPw" class="ak-pw"><p class="wk-p"><b>Ganti sandi</b></p>
    <input class="in" name="lama" type="password" autocomplete="current-password" placeholder="Sandi sekarang" required>
@@ -3140,14 +3172,45 @@ window.SHKHOST=(()=>{const KEY={kas:'ofa_kas',bc:'ofa_bc',bcNames:'ofa_bc_names'
  }
  function bukaAkun(){
   if(!ses)return;
+  if(tim()){
+   const o=ses.orang;
+   openModal('Akun saya',`<div class="ak-me"><span class="ak-av">${H(ini(o?o.nama:ses.akun.nama))}</span><span class="ak-tx"><b>${H(o?o.nama:'Belum memilih nama')}</b><small>lewat akun tim ${H(ses.akun.nama)} (@${H(ses.akun.username)})${o&&o.jabatan?' · '+H(o.jabatan):''}</small></span></div>
+    <div class="ak-btns" style="margin-top:12px"><button class="btn" type="button" id="akGanti">Ganti nama / orang</button><button class="btn ghost" type="button" id="akOut">Keluar dari akun tim</button></div>
+    <p class="hint">Sandi akun tim diatur oleh pemilik toko.</p>`);
+   g('akGanti').onclick=()=>pilihOrang(false);g('akOut').onclick=()=>keluar();return;
+  }
   const a=ses.akun;
   const head=`<div class="ak-me"><span class="ak-av">${H(ini(a.nama))}</span><span class="ak-tx"><b>${H(a.nama)}</b><small>@${H(a.username)} · ${pemilik()?'Pemilik toko':'Staf'}${a.jabatan?' · '+H(a.jabatan):''}</small></span><button class="btn ghost" type="button" id="akOut">Keluar</button></div>`;
   if(!pemilik()){
    openModal('Akun saya',head+`<p class="hint">Mengonfirmasi akun dan melihat siapa yang sedang online diatur oleh pemilik toko.</p>`+sandiForm());
    g('akOut').onclick=()=>keluar();pasangSandi();return;
   }
-  openModal('Akun & akses',head+`<div id="akBody"><p class="hint">Memuat akun…</p></div><details class="ak-det"><summary>Ganti sandi saya</summary>${sandiForm()}</details>`);
+  const tkp=window.OFA_TOKO||{};
+  openModal('Akun & akses',head+`<div id="akBody"><p class="hint">Memuat akun…</p></div>
+   <details class="ak-det" id="akTimD"><summary>Akun tim toko (satu login untuk semua)</summary>
+    <p class="hint" id="akTimAda" hidden></p>
+    <form id="akTimF" class="ak-pw"><p class="hint">Tim cukup memakai satu username &amp; sandi ini, lalu memilih namanya sendiri. Kuis, rapor, dan catatan tetap tercatat per orang.</p>
+     <input class="in" name="username" autocapitalize="none" spellcheck="false" pattern="[A-Za-z0-9._]{3,20}" required value="${H('tim'+(tkp.site||''))}" placeholder="Username akun tim">
+     <input class="in" name="nama" required maxlength="60" value="${H('Tim '+(tkp.pendek||'Toko'))}" placeholder="Nama akun tim">
+     <input class="in" name="sandi" type="password" autocomplete="new-password" minlength="6" required placeholder="Sandi akun tim (min. 6)">
+     <input class="in" name="sandi2" type="password" autocomplete="new-password" minlength="6" required placeholder="Ulangi sandi">
+     <p class="hint" id="akTimMsg"></p><button class="btn" type="submit">Buat akun tim</button></form></details>
+   <details class="ak-det"><summary>Tambah anggota tim tanpa sandi</summary>
+    <form id="akAngF" class="ak-pw"><p class="hint">Untuk RA baru: namanya langsung muncul di daftar pilih nama akun tim. Ia tidak perlu membuat akun sendiri.</p>
+     <input class="in" name="nama" required maxlength="60" placeholder="Nama lengkap">
+     <input class="in" name="jabatan" maxlength="40" value="RA" placeholder="Jabatan">
+     <p class="hint" id="akAngMsg"></p><button class="btn ghost" type="submit">Tambah anggota</button></form></details>
+   <details class="ak-det"><summary>Ganti sandi saya</summary>${sandiForm()}</details>`);
   g('akOut').onclick=()=>keluar();pasangSandi();
+  g('akTimF').onsubmit=async e=>{e.preventDefault();const f=e.target,m=g('akTimMsg');
+   if(f.sandi.value!==f.sandi2.value){m.textContent='Kedua sandi tidak sama.';return}
+   m.textContent='Menyimpan…';
+   try{kelola=await api('akunTimAtur',{aksi:'buatTim',username:f.username.value.trim().toLowerCase(),nama:f.nama.value,sandi:f.sandi.value});f.reset();
+    m.textContent='✓ Akun tim @'+kelola.baru+' siap. Bagikan username & sandinya ke tim. Akun pribadi RA boleh dinonaktifkan; namanya tetap bisa dipilih selama akunnya aktif.';online=kelola.online||[];gambarKelola()}
+   catch(err){m.textContent=err.message}};
+  g('akAngF').onsubmit=async e=>{e.preventDefault();const f=e.target,m=g('akAngMsg');m.textContent='Menyimpan…';
+   try{kelola=await api('akunTimAtur',{aksi:'tambahAnggota',nama:f.nama.value,jabatan:f.jabatan.value});m.textContent='✓ '+cap(f.nama.value)+' ditambahkan (@'+kelola.baru+').';f.nama.value='';online=kelola.online||[];gambarKelola()}
+   catch(err){m.textContent=err.message}};
   muatKelola();
   const iv=setInterval(()=>{if(g('akBody'))muatKelola(true);else clearInterval(iv)},20000);
   cleanup=()=>clearInterval(iv);
@@ -3161,11 +3224,13 @@ window.SHKHOST=(()=>{const KEY={kas:'ofa_kas',bc:'ofa_bc',bcNames:'ofa_bc_names'
   const b=g('akBody');if(!b||!kelola)return;
   const A=kelola.akun,wait=A.filter(x=>x.status==='menunggu'),rest=A.filter(x=>x.status!=='menunggu').sort((x,y)=>(x.status==='aktif'?0:1)-(y.status==='aktif'?0:1)||(y.terakhir||0)-(x.terakhir||0));
   const st={aktif:'Aktif',nonaktif:'Nonaktif',ditolak:'Ditolak'};
+  const T=A.find(x=>x.peran==='tim'&&x.status==='aktif'),tf=g('akTimF'),ta=g('akTimAda');
+  if(tf&&ta){tf.style.display=T&&!g('akTimMsg').textContent.startsWith('✓')?'none':'';ta.hidden=!T;if(T)ta.innerHTML=`Akun tim aktif: <b>@${H(T.username)}</b> (${H(T.nama)}). Bagikan username &amp; sandinya ke tim. Ganti sandi lewat <b>Atur… → Reset sandi</b> di daftar akun.`}
   b.innerHTML=`${wait.length?`<p class="wk-p ak-h"><b>Menunggu konfirmasi</b><span>${wait.length}</span></p>${wait.map(x=>`<div class="ak-row ak-wait"><span class="ak-av">${H(ini(x.nama))}</span><span class="ak-tx"><b>${H(x.nama)}</b><small>@${H(x.username)}${x.jabatan?' · '+H(x.jabatan):''} · daftar ${tgl(x.dibuat)} ${jam(x.dibuat)}</small></span><span class="ak-btns"><button class="btn" type="button" data-ak="setujui" data-u="${H(x.username)}">Setujui</button><button class="btn ghost" type="button" data-ak="tolak" data-u="${H(x.username)}">Tolak</button></span></div>`).join('')}`:''}
    <p class="wk-p ak-h"><b>Sedang membuka dashboard</b><span>${online.length}</span></p>${onlineHtml(online)}
    <p class="wk-p ak-h"><b>Semua akun</b><span>${rest.length}</span></p>
-   ${rest.map(x=>`<div class="ak-row${x.status==='aktif'?'':' off'}"><span class="ak-av${x.online?' on':''}">${H(ini(x.nama))}</span><span class="ak-tx"><b>${H(x.nama)}${x.peran==='pemilik'?' <em class="ak-tag">Pemilik</em>':''}${x.status!=='aktif'?` <em class="ak-tag off">${st[x.status]||H(x.status)}</em>`:''}</b><small>@${H(x.username)}${x.jabatan?' · '+H(x.jabatan):''}</small><small>${x.online?'● sedang membuka · '+H(x.online.p||''):x.terakhir?'terakhir aktif '+lalu(x.terakhir):'belum pernah masuk'}</small></span>
-    ${ses.akun.username===x.username?'<span class="ak-you">Anda</span>':`<select class="in ak-sel" data-u="${H(x.username)}" aria-label="Aksi untuk ${H(x.nama)}"><option value="">Atur…</option>${x.status==='aktif'?`<option value="resetSandi">Reset sandi</option><option value="${x.peran==='pemilik'?'jadikanStaf">Jadikan staf':'jadikanPemilik">Jadikan pemilik'}</option><option value="nonaktif">Nonaktifkan</option>`:'<option value="aktifkan">Aktifkan lagi</option>'}<option value="hapus">Hapus akun</option></select>`}</div>`).join('')||'<p class="hint">Belum ada akun lain.</p>'}
+   ${rest.map(x=>`<div class="ak-row${x.status==='aktif'?'':' off'}"><span class="ak-av${x.online?' on':''}">${H(ini(x.nama))}</span><span class="ak-tx"><b>${H(x.nama)}${x.peran==='pemilik'?' <em class="ak-tag">Pemilik</em>':x.peran==='tim'?' <em class="ak-tag">Akun tim</em>':''}${x.status!=='aktif'?` <em class="ak-tag off">${st[x.status]||H(x.status)}</em>`:''}</b><small>@${H(x.username)}${x.jabatan?' · '+H(x.jabatan):''}</small><small>${x.online?'● sedang membuka · '+H(x.online.p||''):x.terakhir?'terakhir aktif '+lalu(x.terakhir):'belum pernah masuk'}</small></span>
+    ${ses.akun.username===x.username?'<span class="ak-you">Anda</span>':`<select class="in ak-sel" data-u="${H(x.username)}" aria-label="Aksi untuk ${H(x.nama)}"><option value="">Atur…</option>${x.status==='aktif'?`<option value="resetSandi">Reset sandi</option>${x.peran==='tim'?'':`<option value="${x.peran==='pemilik'?'jadikanStaf">Jadikan staf':'jadikanPemilik">Jadikan pemilik'}</option>`}<option value="nonaktif">Nonaktifkan</option>`:'<option value="aktifkan">Aktifkan lagi</option>'}<option value="hapus">Hapus akun</option></select>`}</div>`).join('')||'<p class="hint">Belum ada akun lain.</p>'}
    <p class="hint">Staf yang dinonaktifkan, dihapus, atau direset sandinya langsung keluar dari semua perangkat.</p>`;
  }
  async function atur(aksi,u,extra){
@@ -3213,6 +3278,10 @@ window.SHKHOST=(()=>{const KEY={kas:'ofa_kas',bc:'ofa_bc',bcNames:'ofa_bc_names'
    try{
     const r=await api('akunSaya',{});
     const a=r.akun||{};
+    if(tim()){
+     if(ses.orang&&!r.orang){ses.orang=null;simpanSes();setRole();chips()}   // nama sudah tidak aktif
+     if(!ses.orang||ses.orang.tgl!==hariIni())setTimeout(()=>pilihOrang(true),400);
+    }
     if(a.peran!==ses.akun.peran||a.nama!==ses.akun.nama||a.jabatan!==ses.akun.jabatan){const ubahPeran=a.peran!==ses.akun.peran;ses.akun=Object.assign(ses.akun,a);localStorage.setItem(SK,JSON.stringify(ses));if(ubahPeran)return location.reload();setRole()}
     menunggu=r.menunggu||0;chips();
    }catch(err){
