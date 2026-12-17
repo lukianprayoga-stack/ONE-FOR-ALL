@@ -695,6 +695,20 @@ body.locked{overflow:hidden}
 .sd-mh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
 .sd-mh h4{font-size:16px;color:var(--title,var(--fg))}.sd-mh select{width:auto;min-width:160px;padding:8px 12px}
 .sdr-kpi .ra-tgset{display:block;margin-top:10px}
+.sdr-t td.tt{text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;font-weight:700}
+.sdr-t td.lib b,.sdr-t td.lib small{color:#dc2626}
+.th-tools{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.th-tools .btn{flex:1;min-width:140px}
+.th-l{display:grid;gap:6px;margin:10px 0}
+.th-r{display:grid;grid-template-columns:52px minmax(0,1fr) auto 28px;gap:8px;align-items:center}
+.th-r .th-d b{display:block;font-size:16px;line-height:1.1}.th-r .th-d small{font-size:11.5px;color:var(--mut)}
+.th-r.lib .th-d b,.th-r.lib .th-d small{color:#dc2626}
+.th-r .in{min-height:40px;padding:8px 10px;text-align:right;font-variant-numeric:tabular-nums}
+.th-r.man .in{font-weight:700;border-color:var(--fg)}
+.th-lib{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--mut)}
+.th-x{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:16px;line-height:1;cursor:pointer}
+.th-w{display:block;margin-top:6px;color:var(--warn-fg);font-weight:600}
+.th-w .lnk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;font-weight:700;cursor:pointer}
+.th-bw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.th-bw span{display:block;font-size:12px;font-weight:700;color:var(--mut);margin-bottom:4px}
 .sd-note{margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--warn-bg);color:var(--warn-fg);font-size:12.5px;line-height:1.45}
 .sd-links{display:flex;gap:8px;margin-top:12px}
 .sdr-kpi{grid-template-columns:repeat(3,minmax(0,1fr))}.sdr-kpi>div.sdr-big{grid-column:1/-1}
@@ -1741,6 +1755,7 @@ SHKMOD.na(SHKV,BIG,stSave,SHKHOST); /* NEW ARRIVAL (database new arrival dari ad
   return err;
  }
  window.shkDsrPick=pick;
+ window.shkRaTargetToko=(m,v)=>{v=Math.round(Number(v)||0);if(!(v>0))return false;const t=TG[m]||(TG[m]={toko:{},ra:{}});t.toko=tObj(t.toko);t.toko.s=v;tgSave();return true};
  window.shkRaTarget=m=>{const o=view.per;view.per='m:'+m;const H=D&&D.days?hitung():{L:[]};view.per=o;aturTarget(m,(H.L||[]).filter(x=>x.aktif))};
 
  /* ---------- hitung periode ---------- */
@@ -1906,8 +1921,10 @@ SHKMOD.na(SHKV,BIG,stSave,SHKHOST); /* NEW ARRIVAL (database new arrival dari ad
  * Sumber: riwayat DSR milik Performa RA (bcapp_ra), target toko dari Target RA (bcapp_ra_tgt),
  * traffic per jam disimpan di perangkat (bcapp_traffic). Tidak ada data yang dikirim ke server.
  * Aturan sama dengan Report Sales Harian di OFA Hub: omzet = gross, transaksi tanpa invoice revisi (RV),
- * retur (RT) & wholesale, target harian dibagi dengan bobot hari (Senin–Kamis 1, Jumat 1,1, Sabtu–Minggu 1,35,
- * tanggal 25 ke atas ×1,2). */
+ * retur (RT) & wholesale, target harian dibagi dengan bobot hari (bawaan: Senin–Kamis 1, Jumat 1,1, Sabtu–Minggu 1,35,
+ * tanggal merah 1,35, tanggal 25 ke atas ×1,2).
+ * Atur target harian (bcapp_tgt_harian, di perangkat): bobot hari bisa diubah, tanggal bisa ditandai libur, dan target
+ * tanggal tertentu bisa diisi manual. Total bulan tetap = target toko: sisa target dibagi ke hari yang tidak diisi manual. */
 (function(){
  const box=document.getElementById('sd');if(!box)return;
  const $id=i=>document.getElementById(i),p2=n=>('0'+n).slice(-2);
@@ -1927,8 +1944,22 @@ SHKMOD.na(SHKV,BIG,stSave,SHKHOST); /* NEW ARRIVAL (database new arrival dari ad
  const mL=m=>BLNL[+m.slice(5,7)-1]+' '+m.slice(0,4);
  const toast=t=>window.ofaToast&&ofaToast(t);
  const log=(k,p,x)=>{if(window.bcLog)try{bcLog(k,p,x)}catch(e){}};
- const W={weekday:1,friday:1.1,weekend:1.35,payday:1.2};
- const wDay=(y,m,d)=>{const w=new Date(y,m-1,d).getDay();let x=(w===0||w===6)?W.weekend:w===5?W.friday:W.weekday;if(d>=25)x*=W.payday;return x};
+ const HK='bcapp_tgt_harian',W0={weekday:1,friday:1.1,weekend:1.35,libur:1.35,payday:1.2,gajian:25};
+ const setH=()=>{try{return JSON.parse(localStorage.getItem(HK)||'{}')||{}}catch(e){return {}}};
+ const bobot=o=>{const b=Object.assign({},W0,(o||setH()).bobot||{});['weekday','friday','weekend','libur','payday'].forEach(k=>{b[k]=Math.max(0,Math.min(5,Number(b[k])||0))});b.gajian=Math.max(0,Math.min(31,Math.round(Number(b.gajian)||0)));return b};
+ const wDay=(y,m,d,B,lib)=>{const w=new Date(y,m-1,d).getDay(),k=y+'-'+p2(m)+'-'+p2(d);let x=lib&&lib.has(k)?B.libur:(w===0||w===6)?B.weekend:w===5?B.friday:B.weekday;if(B.gajian&&d>=B.gajian)x*=B.payday;return x};
+ // target per tanggal: tanggal manual dipakai apa adanya, sisa target bulan dibagi ke hari lain menurut bobot
+ function rencana(m,T,o){
+  o=o||setH();const S=(o.bulan||{})[m]||{},tetap=S.tetap||{},lib=new Set(S.libur||[]),B=bobot(o),y=+m.slice(0,4),mm=+m.slice(5,7),n=new Date(y,mm,0).getDate();
+  const L=[];let fix=0,sw=0,nFix=0;
+  for(let i=1;i<=n;i++){const k=m+'-'+p2(i),w=wDay(y,mm,i,B,lib),man=Object.prototype.hasOwnProperty.call(tetap,k);const v=man?Math.max(0,Math.round(Number(tetap[k])||0)):0;
+   if(man){fix+=v;nFix++}else sw+=w;L.push({d:k,w,tetap:man,libur:lib.has(k),tg:v})}
+  const sisa=Math.max(0,T-fix);
+  L.forEach(x=>{if(!x.tetap)x.tg=T&&sw?Math.round(sisa*x.w/sw):0});
+  // sisa pembulatan rupiah ditaruh di hari otomatis terakhir supaya jumlah sebulan tepat sama dengan target
+  const bebas=L.filter(x=>!x.tetap),beda=T&&sw?sisa-bebas.reduce((a,x)=>a+x.tg,0):0;if(beda&&bebas.length)bebas[bebas.length-1].tg+=beda;
+  return {L,fix,nFix,sisa,sw,lebih:Math.max(0,fix-T),jumlah:L.reduce((a,x)=>a+x.tg,0)};
+ }
  const J=(s,k)=>{try{return JSON.parse(s.getItem(k)||'null')}catch(e){return null}};
  const trafik=d=>d.traffic?d.traffic.reduce((a,x)=>a+(Number(x)||0),0):null;
  let view={m:'',d:'',all:false},edit=null;
@@ -1938,18 +1969,17 @@ SHKMOD.na(SHKV,BIG,stSave,SHKHOST); /* NEW ARRIVAL (database new arrival dari ad
  function bulanList(D){return [...new Set(Object.keys(D.days||{}).map(k=>k.slice(0,7)))].sort().reverse()}
  function target(m){const T=J(localStorage,TK)||{},t=T[m],o=t&&t.toko;return Number(typeof o==='number'?o:o&&o.s)||0}
  function bulan(D,m){
-  const TF=J(BIG,FK)||{},y=+m.slice(0,4),mm=+m.slice(5,7),n=new Date(y,mm,0).getDate(),T=target(m);
-  let sw=0;for(let i=1;i<=n;i++)sw+=wDay(y,mm,i);
+  const TF=J(BIG,FK)||{},y=+m.slice(0,4),mm=+m.slice(5,7),n=new Date(y,mm,0).getDate(),T=target(m),R=rencana(m,T);
   const days=[];let kum=0,kumT=0,lama=0;
   for(let i=1;i<=n;i++){
-   const k=m+'-'+p2(i),day=(D.days||{})[k],o=day&&day._,tg=T&&sw?Math.round(T*wDay(y,mm,i)/sw):0;
+   const k=m+'-'+p2(i),day=(D.days||{})[k],o=day&&day._,r=R.L[i-1],tg=r.tg;
    const om=o?Math.round(o.g||0):0;kum+=om;kumT+=tg;
    if(o&&o.x==null)lama++;
    const ras=day?Object.keys(day).filter(r=>r!=='_').map(r=>({ra:r,g:day[r].g||0,t:day[r].t||0})).filter(x=>x.g>0).sort((a,b)=>b.g-a.g):[];
    days.push({d:k,omzet:om,pcs:o?Math.round(o.q||0):0,trx:o?(o.x!=null?o.x:o.t||0):0,disc:o?Math.round((o.g||0)-(o.n||0)):0,net:o?Math.round(o.n||0):0,
-    slotTrx:o&&o.sl?o.sl:[0,0,0,0],adaSl:!!(o&&o.sl),traffic:Array.isArray(TF[k])?TF[k]:null,target:tg,kum,kumTarget:kumT,ada:!!o,ras});
+    slotTrx:o&&o.sl?o.sl:[0,0,0,0],adaSl:!!(o&&o.sl),traffic:Array.isArray(TF[k])?TF[k]:null,target:tg,tetap:r.tetap,libur:r.libur,kum,kumTarget:kumT,ada:!!o,ras});
   }
-  return {month:m,target:T,days,lama};
+  return {month:m,target:T,days,lama,nFix:R.nFix};
  }
  let DATA=null;
  /* ringkasan bulan terakhir untuk beranda (tampilan baru) */
@@ -2040,12 +2070,12 @@ SHKMOD.na(SHKV,BIG,stSave,SHKHOST); /* NEW ARRIVAL (database new arrival dari ad
     ${tf==null?`<button type="button" class="sdr-warn" data-sdt="${d.d}">⚠ Traffic ${esc(tglS(d.d))} belum diisi. Ketuk untuk mengisi</button>`:''}
     <div class="sd-acts"><button type="button" class="btn" data-sdw="${d.d}">📋 Salin report WA</button><button type="button" class="btn ghost" data-sdt="${d.d}">${tf==null?'Isi traffic':'Ubah traffic'}</button></div>`;
   }
-  const tgBtn=`<button type="button" class="ra-tgset" data-sd="tgt">${DATA.target?'Ubah target':'🎯 Atur target '+esc(mL(DATA.month))}</button>`;
+  const tgBtn=`<button type="button" class="ra-tgset" data-sd="tgt">${DATA.target?'Ubah target':'🎯 Atur target '+esc(mL(DATA.month))}</button>`+(DATA.target?`<button type="button" class="ra-tgset" data-sd="tgh">📅 Atur target harian${DATA.nFix?' ('+DATA.nFix+' hari manual)':''}</button>`:'');
   // hari setelah data terakhir & hari ini disembunyikan dulu agar tabel ringkas
   const batas=[t.last?t.last.d:'',hariIni()].sort().pop(),sisaR=view.all?0:DATA.days.filter(x=>x.d>batas).length;
   const rows=DATA.days.filter(x=>view.all||x.d<=batas).map(x=>{const tf=trafik(x),fut=x.d>hariIni(),now=x.d===view.d;
-   return `<tr class="${x.ada?'':'kos'}${fut?' fut':''}${now?' now':''}"><td class="l"><b>${+x.d.slice(8,10)}</b><small>${hari(x.d).slice(0,3)}</small></td>
-    <td>${x.ada?nf(x.omzet):''}</td><td>${x.ada?nf(x.pcs):''}</td><td class="m">${x.ada?nf(x.kum):''}</td><td class="m">${x.target?nf(x.target):''}</td>
+   return `<tr class="${x.ada?'':'kos'}${fut?' fut':''}${now?' now':''}"><td class="l${x.libur?' lib':''}"><b>${+x.d.slice(8,10)}</b><small>${hari(x.d).slice(0,3)}</small></td>
+    <td>${x.ada?nf(x.omzet):''}</td><td>${x.ada?nf(x.pcs):''}</td><td class="m">${x.ada?nf(x.kum):''}</td><td class="m${x.tetap?' tt':''}"${x.tetap?' title="Target harian diisi manual"':''}>${x.target||x.tetap?nf(x.target):''}</td>
     <td class="${x.ada&&x.target?(x.omzet>=x.target?'ok':'bad'):''}">${x.ada&&x.target?pct(x.omzet,x.target):''}</td>
     ${[0,1,2,3].map(j=>`<td class="tf m">${x.traffic&&x.traffic[j]!=null?nf(x.traffic[j]):''}</td>`).join('')}
     <td class="tfb">${fut?'':`<button type="button" data-sdt="${x.d}" class="${tf==null?(x.ada?'need':''):'isi'}">${tf==null?(x.ada?'Isi':'＋'):nf(tf)}</button>`}</td>
@@ -2068,7 +2098,7 @@ SHKMOD.na(SHKV,BIG,stSave,SHKHOST); /* NEW ARRIVAL (database new arrival dari ad
     <tbody>${rows}${sisaR?`<tr class="sd-more"><td class="l" colspan="17"><button type="button" data-sd="all">Tampilkan ${sisaR} hari berikutnya${DATA.target?' (target harian)':''}</button></td></tr>`:''}</tbody>
     <tfoot><tr><td class="l">Total</td><td>${nf(t.omzet)}</td><td>${nf(t.pcs)}</td><td class="m"></td><td class="m">${DATA.target?nf(DATA.target):''}</td><td>${DATA.target?pct(t.omzet,DATA.target):''}</td><td class="tf m" colspan="4"></td><td>${nf(t.tf)}</td><td>${nf(t.trx)}</td><td>${t.tf?pct(t.tfTrx,t.tf):''}</td><td class="m">${t.trx?nf(t.omzet/t.trx):''}</td><td class="m">${nf(t.disc)}</td><td>${nf(t.net)}</td><td></td></tr></tfoot></table></div>
    ${DATA.lama?`<p class="sd-note">⚠ ${DATA.lama} hari di bulan ini berasal dari upload DSR versi lama: transaksi masih termasuk invoice revisi/retur dan transaksi per jam belum terbaca. Upload ulang file DSR bulan ini agar angkanya tepat.</p>`:''}
-   <p class="hint">Omzet = gross amount; diskon = gross − net. Transaksi tidak menghitung invoice revisi (RV), retur (RT) dan wholesale; pcs tidak menghitung paper bag. Traffic diisi manual per jam: ketuk kolom <b>Traffic</b>. Target harian dibagi dari Target Sales toko (Performa RA) dengan bobot akhir pekan & tanggal gajian. Semua data tersimpan di perangkat ini.</p>
+   <p class="hint">Omzet = gross amount; diskon = gross − net. Transaksi tidak menghitung invoice revisi (RV), retur (RT) dan wholesale; pcs tidak menghitung paper bag. Traffic diisi manual per jam: ketuk kolom <b>Traffic</b>. Target harian dibagi dari Target Sales toko (Performa RA) dengan bobot akhir pekan, tanggal merah & tanggal gajian; ketuk <b>Atur target harian</b> untuk mengubah bobot atau mengisi target tanggal tertentu (angka bergaris bawah = diisi manual). Semua data tersimpan di perangkat ini.</p>
    <div class="sd-links"><button type="button" class="btn ghost" data-sd="xl">⬇ Unduh Excel</button></div>`;
   box.querySelectorAll('.sdr-ch').forEach(drawCh);
  }
@@ -2187,6 +2217,60 @@ SHKMOD.na(SHKV,BIG,stSave,SHKHOST); /* NEW ARRIVAL (database new arrival dari ad
   finally{btn.disabled=false;btn.textContent=old}
  }
 
+ /* ---------- atur target harian: bobot hari, tanggal merah, target manual per tanggal ---------- */
+ function aturHarian(m){
+  const o0=setH(),S0=(o0.bulan||{})[m]||{};
+  const st={tetap:Object.assign({},S0.tetap||{}),libur:new Set(S0.libur||[]),bobot:bobot(o0),T:target(m)};
+  const obj=()=>{const o=JSON.parse(JSON.stringify(setH()));o.bobot=Object.assign({},st.bobot);o.bulan=o.bulan||{};o.bulan[m]={tetap:Object.assign({},st.tetap),libur:[...st.libur].sort()};return o};
+  const num=v=>Math.round(Number(String(v==null?'':v).replace(/[^\d]/g,''))||0);
+  const dec2=v=>String(v).replace('.',',');
+  const BW=[['weekday','Senin–Kamis'],['friday','Jumat'],['weekend','Sabtu–Minggu'],['libur','Tanggal merah']];
+  const baris=()=>rencana(m,st.T,obj()).L.map((x,i)=>`<div class="th-r${x.libur?' lib':''}${x.tetap?' man':''}" data-thr="${x.d}"><span class="th-d"><b>${+x.d.slice(8,10)}</b><small>${hari(x.d).slice(0,3)}</small></span>
+    <input class="in" inputmode="numeric" data-thv="${x.d}" value="${x.tetap?nf(x.tg):''}" placeholder="${nf(x.tg)}" aria-label="Target ${esc(tglP(x.d))}">
+    <label class="th-lib" title="Tanggal merah / libur"><input type="checkbox" data-thl="${x.d}"${x.libur?' checked':''}><span>Libur</span></label>
+    <button type="button" class="th-x" data-thx="${x.d}" aria-label="Kembalikan ${esc(tglS(x.d))} ke otomatis"${x.tetap?'':' hidden'}>×</button></div>`).join('');
+  const ringkas=()=>{
+   const R=rencana(m,st.T,obj()),el=$id('thSum');if(!el)return;
+   // perbarui angka otomatis tanpa menggambar ulang kolom yang sedang diketik
+   R.L.forEach(x=>{const r=box.ownerDocument.querySelector('[data-thr="'+x.d+'"]');if(!r)return;r.classList.toggle('man',x.tetap);r.classList.toggle('lib',x.libur);const i=r.querySelector('[data-thv]');i.placeholder=nf(x.tg);if(!x.tetap&&document.activeElement!==i)i.value='';r.querySelector('[data-thx]').hidden=!x.tetap});
+   const free=R.L.length-R.nFix;
+   let t=`Target bulan <b>${rp(st.T)}</b>. `+(R.nFix?`${R.nFix} hari diisi manual (${jt(R.fix)})`+(free?`, sisa ${jt(R.sisa)} dibagi ke ${free} hari lain menurut bobot.`:'.'):'Semua hari dibagi otomatis menurut bobot.');
+   let w='';
+   if(R.lebih&&free)w=`Target manual melebihi target bulan ${jt(R.lebih)}: hari lain jadi 0.`;
+   else if(!free&&Math.abs(R.fix-st.T)>=1000)w=`Semua hari diisi manual: jumlahnya ${rp(R.fix)}, ${R.fix>st.T?'lebih':'kurang'} ${rp(Math.abs(R.fix-st.T))} dari target bulan.`;
+   el.innerHTML=t+(w?`<span class="th-w">⚠ ${w}${!free&&window.shkRaTargetToko?` <button type="button" class="lnk" id="thSama">Jadikan target bulan ${esc(jt(R.fix))}</button>`:''}</span>`:'');
+   const b=$id('thSama');if(b)b.onclick=()=>{if(window.shkRaTargetToko(m,R.fix)){st.T=R.fix;toast('Target bulan '+mL(m)+' diubah menjadi '+rp(R.fix));ringkas()}};
+  };
+  if(typeof openModal!=='function')return;
+  openModal('Target harian '+mL(m),`<p class="hint" id="thSum"></p>
+   <div class="th-tools"><button type="button" class="btn ghost" id="thIsi">Isi semua hari manual</button><button type="button" class="btn ghost" id="thAuto">Semua otomatis lagi</button></div>
+   <p class="hint">Kosongkan kolom untuk kembali otomatis. Angka abu-abu = hasil bagi otomatis. Centang <b>Libur</b> untuk tanggal merah.</p>
+   <div class="th-l" id="thL">${baris()}</div>
+   <details class="ak-det th-bobot"><summary>Bobot hari (berlaku untuk semua bulan)</summary>
+    <div class="th-bw">${BW.map(([k,l])=>`<label><span>${l}</span><input class="in" inputmode="decimal" data-thb="${k}" value="${dec2(st.bobot[k])}"></label>`).join('')}
+     <label><span>Gajian mulai tanggal</span><input class="in" inputmode="numeric" data-thb="gajian" value="${st.bobot.gajian||''}" placeholder="tidak ada"></label>
+     <label><span>Kali bobot gajian</span><input class="in" inputmode="decimal" data-thb="payday" value="${dec2(st.bobot.payday)}"></label></div>
+    <p class="hint">Contoh: Sabtu–Minggu 1,35 berarti target akhir pekan 35% lebih besar dari Senin–Kamis. Gajian ×1,2 dari tanggal 25 sampai akhir bulan.</p>
+    <button type="button" class="btn ghost" id="thBawaan">Kembalikan bobot bawaan</button></details>
+   <div class="ik-fbtn"><button type="button" class="btn" id="thOk">Simpan target harian</button></div>`);
+  ringkas();
+  const L=$id('thL');
+  L.addEventListener('input',e=>{const i=e.target.closest('[data-thv]');if(!i)return;const k=i.dataset.thv,raw=i.value.trim();
+   if(raw===''){delete st.tetap[k]}else{const n=num(raw);st.tetap[k]=n;i.value=nf(n)}ringkas()});
+  L.addEventListener('change',e=>{const c=e.target.closest('[data-thl]');if(!c)return;if(c.checked)st.libur.add(c.dataset.thl);else st.libur.delete(c.dataset.thl);ringkas()});
+  L.addEventListener('click',e=>{const x=e.target.closest('[data-thx]');if(!x)return;delete st.tetap[x.dataset.thx];const i=L.querySelector('[data-thv="'+x.dataset.thx+'"]');if(i)i.value='';ringkas()});
+  const pv=document.querySelector('.th-bw');
+  pv.addEventListener('input',e=>{const i=e.target.closest('[data-thb]');if(!i)return;const k=i.dataset.thb,v=k==='gajian'?Math.round(Number(i.value.replace(/[^\d]/g,''))||0):Number(i.value.replace(',','.'));
+   if(k==='gajian'||(Number.isFinite(v)&&v>=0&&v<=5)){st.bobot[k]=k==='gajian'?Math.min(31,v):v;ringkas()}});
+  $id('thBawaan').onclick=()=>{st.bobot=Object.assign({},W0);pv.querySelectorAll('[data-thb]').forEach(i=>{const k=i.dataset.thb;i.value=k==='gajian'?String(W0.gajian):dec2(W0[k])});ringkas()};
+  $id('thIsi').onclick=()=>{rencana(m,st.T,obj()).L.forEach(x=>{st.tetap[x.d]=x.tg});L.innerHTML=baris();ringkas();toast('Semua hari terisi dari pembagian otomatis. Ubah angka yang perlu, lalu simpan.')};
+  $id('thAuto').onclick=()=>{st.tetap={};L.innerHTML=baris();ringkas()};
+  $id('thOk').onclick=()=>{
+   const o=obj();if(!Object.keys(o.bulan[m].tetap).length&&!o.bulan[m].libur.length)delete o.bulan[m];
+   try{localStorage.setItem(HK,JSON.stringify(o))}catch(e){toast('Gagal menyimpan: memori perangkat penuh');return}
+   log('Atur target harian',mL(m),Object.keys(st.tetap).length+' hari manual');
+   close();document.dispatchEvent(new Event('shk:ratgt'));toast('Target harian '+mL(m)+' tersimpan')};
+ }
  /* ---------- kejadian ---------- */
  box.addEventListener('click',e=>{
   if(e.target.closest('.sdr-ch')){chTip(e);return}
@@ -2195,6 +2279,7 @@ SHKMOD.na(SHKV,BIG,stSave,SHKHOST); /* NEW ARRIVAL (database new arrival dari ad
   if(t.dataset.sd==='xl')return excel(t);
   if(t.dataset.sd==='all'){view.all=true;return render()}
   if(t.dataset.sd==='tgt'){if(window.shkRaTarget)shkRaTarget(view.m);return}
+  if(t.dataset.sd==='tgh')return aturHarian(view.m);
   if(t.dataset.sdd){const ada=DATA.days.filter(x=>x.ada),i=ada.findIndex(x=>x.d===view.d)+ +t.dataset.sdd;if(ada[i]){view.d=ada[i].d;render()}return}
   if(t.dataset.sdt)return openTraffic(t.dataset.sdt);
   if(t.dataset.sdw)return salin(t.dataset.sdw);
@@ -3196,7 +3281,7 @@ SHKMOD.iklan(SHKV,BIG,stSave,SHKHOST); /* BUKTI IKLAN & PAID PROMOTE: realisasi 
 (function(){
  const $id=i=>document.getElementById(i);
  const VER=1,AT='shk_cad_at';
- const LABEL={bcapp_rep:'BA Blind Counting',bcapp_names:'Daftar nama',bcapp_kd:'Kepatuhan display',bcapp_kd_done:'Checklist display',bcapp_kas:'Rekap kas & petty cash',bcapp_budget:'Rekap budget',bcapp_inv:'Inventory toko',bcapp_lembur:'Kalkulator lembur',bcapp_ra:'Performa RA & Sales Harian (riwayat DSR)',bcapp_traffic:'Traffic harian',bcapp_ra_tgt:'Target RA',bcapp_iklan:'Bukti iklan & paid promote',bcapp_theme:'Tema tampilan'};
+ const LABEL={bcapp_rep:'BA Blind Counting',bcapp_names:'Daftar nama',bcapp_kd:'Kepatuhan display',bcapp_kd_done:'Checklist display',bcapp_kas:'Rekap kas & petty cash',bcapp_budget:'Rekap budget',bcapp_inv:'Inventory toko',bcapp_lembur:'Kalkulator lembur',bcapp_ra:'Performa RA & Sales Harian (riwayat DSR)',bcapp_traffic:'Traffic harian',bcapp_ra_tgt:'Target RA',bcapp_tgt_harian:'Target harian & bobot hari',bcapp_iklan:'Bukti iklan & paid promote',bcapp_theme:'Tema tampilan'};
  const BIGK=['bcapp_rep','bcapp_names','bcapp_kd','bcapp_kas','bcapp_budget','bcapp_inv','bcapp_lembur','bcapp_ra','bcapp_traffic'];
  const SKIP=['bcapp_promo','bcapp_na','bcapp_kom','bcapp_tab','bcapp_state','bcapp_namadb','bcapp_namadb_v'];       // promo/new arrival diunduh ulang dari server
  const ST_SKIP=['reg','dev','regSync','q','blok','cekBlok'];                                     // akun & antrean tetap milik HP ini
@@ -3221,6 +3306,7 @@ SHKMOD.iklan(SHKV,BIG,stSave,SHKHOST); /* BUKTI IKLAN & PAID PROMOTE: realisasi 
  function rinci(k,v){try{const o=JSON.parse(v);
   if(k==='bcapp_ra'&&o&&o.days)return Object.keys(o.days).length+' hari';
   if(k==='bcapp_ra_tgt')return Object.keys(o||{}).length+' bulan';
+  if(k==='bcapp_tgt_harian')return Object.keys((o||{}).bulan||{}).length+' bulan diatur';
   if(k==='bcapp_iklan'&&o&&o.items)return o.items.length+' bukti';
   if(k==='bcapp_inv'&&o&&o.items)return o.items.length+' SKU';
  }catch(e){}return ''}
