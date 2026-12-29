@@ -1,11 +1,11 @@
 /* Service worker ONE FOR ALL.
    Naikkan angka versi setiap kali isi aplikasi diubah agar HP mengambil versi baru. */
-const CACHE = 'ofa-v143';
+const CACHE = 'ofa-v144';
 const SHELL = [
   './',
   './index.html',
   './manifest.json',
-  './toko.js?v=3',
+  './toko.js?v=4',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',

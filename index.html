@@ -4,7 +4,7 @@
 <meta name="author" content="Lukian Prayoga">
 <meta name="copyright" content="© 2026 Lukian Prayoga. Hak cipta dilindungi undang-undang.">
 <meta charset="utf-8">
-<script src="toko.js?v=3"></script>
+<script src="toko.js?v=4"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ONE FOR ALL Hub</title>
 <link rel="manifest" href="manifest.json">
@@ -2628,7 +2628,7 @@ div.dp-empty{border:2px dashed var(--line);background:var(--bg);border-radius:18
 <script src="shared/babc.js?v=6"></script><script src="shared/kas.js?v=1"></script><script src="shared/budget.js?v=1"></script><script src="shared/promo.js?v=4"></script><script src="shared/lembur.js?v=1"></script><script src="shared/na.js?v=1"></script><script src="shared/iklan.js?v=1"></script>
 <script>
 /* ====== HOST MODUL BERSAMA (shared/*.js): pengaturan khusus OFA Hub ====== */
-window.SHKHOST=(()=>{const KEY={kas:'ofa_kas',bc:'ofa_bc',bcNames:'ofa_bc_names',iklan:'ofa_iklan',iklanDb:OFA_TOKO.utama?'ofa_iklan':'ofa_iklan_'+OFA_TOKO.site};
+window.SHKHOST=(()=>{const KEY={kas:'ofa_kas',bc:'ofa_bc',bcNames:'ofa_bc_names',iklan:'ofa_iklan',iklanDb:OFA_TOKO.utama?'ofa_iklan':'ofa_iklan_'+(OFA_TOKO.kunci||OFA_TOKO.site)};
  const LSW={getItem:k=>{try{return localStorage.getItem(k)}catch(e){return null}},setItem:(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}},removeItem:k=>{try{localStorage.removeItem(k)}catch(e){}}};
  return {app:'OFA Hub',log:()=>{},gate:fn=>window.ofaHeadGate?window.ofaHeadGate(fn):fn(),
   api:(fn,a)=>window.hubShkApi(fn,a),dev:()=>'',invLive:true,key:k=>KEY[k],store:()=>LSW,
@@ -3326,7 +3326,7 @@ const TOOLS=[
 
 const $=s=>document.querySelector(s);
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const idb={open(){return new Promise(r=>{try{const q=indexedDB.open(OFA_TOKO.utama?'ofa':'ofa_'+OFA_TOKO.site,1);q.onupgradeneeded=()=>q.result.createObjectStore('m');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})},
+const idb={open(){return new Promise(r=>{try{const q=indexedDB.open(OFA_TOKO.utama?'ofa':'ofa_'+(OFA_TOKO.kunci||OFA_TOKO.site),1);q.onupgradeneeded=()=>q.result.createObjectStore('m');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})},
  async op(m,...a){const d=await this.open();if(!d)return null;return new Promise(r=>{try{const q=d.transaction('m',m==='get'?'readonly':'readwrite').objectStore('m')[m](...a);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}};
 
 let meta=ls.get('ofa_meta',{}),custom=ls.get('ofa_custom',[]),opens=ls.get('ofa_open',{}),cat='Semua',cleanup=null;
@@ -10859,6 +10859,7 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
   setItem:(k,v)=>LS.s(KEY(k),String(v)),removeItem:k=>LS.d(KEY(k))};
  let st={};try{st=JSON.parse(LS.g('ofa_shk_st')||'{}')||{}}catch(e){st={}}
  st.reg=Object.assign({site:OFA_TOKO.site,toko:OFA_TOKO.nama,nama:'',jabatan:'Store Head'},st.reg||{});
+ if(OFA_TOKO.kunci&&OFA_TOKO.kunci!==OFA_TOKO.site&&String(st.reg.site)===OFA_TOKO.kunci){st.reg.site=OFA_TOKO.site;st.reg.toko=OFA_TOKO.nama}   // kode site toko diganti (mis. 2423 → 7071)
  window.HUBST=st;window.hubStSave=()=>LS.s('ofa_shk_st',JSON.stringify(st));
  const api=async(fn,arg)=>{
   if(typeof HUB_API_URL!=='string'||!/^https:\/\/script\.google\.com\//.test(HUB_API_URL))throw Object.assign(new Error('Hub belum tersambung ke Apps Script.'),{net:1});

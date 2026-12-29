@@ -7,9 +7,14 @@
   var DAFTAR = {
     '7014': {nama: 'EIGER Store Soekarno Solo Baru', pendek: 'EIGER Solo Baru',
       api: 'https://script.google.com/macros/s/AKfycbz8RsEb4k8Gn-CCwhQ7iWJ__7MoJRCP7y7jrtOfGMerTFef5hY2zZZfSCZ27dugMZ1C/exec'},
-    '2423': {nama: 'EIGER Adventure Store Mojosongo Solo', pendek: 'EAS Mojosongo',
+    // dulu EAS Mojosongo (2423). kunci: nama penyimpanan lokal lama tetap dipakai agar data & login di perangkat tidak hilang
+    '7071': {nama: 'EIGER Store Mojosongo Surakarta', pendek: 'EIGER Mojosongo', kunci: '2423',
       api: 'https://script.google.com/macros/s/AKfycbxtcwOq0_kqmHYFnVcVVvwxQuIteV0BMmMd3PyRE2I8dvsyn-0f8nymqg41AZKM7beZOQ/exec'}
   };
+  // kode site lama → kode baru (tautan ?toko= lama dan perangkat lama tetap masuk ke toko yang benar)
+  var LAMA = {'2423': '7071'};
+  var al = function (s) { return s && LAMA[s] ? LAMA[s] : s; };
+  var ns = function (s) { return DAFTAR[s] && DAFTAR[s].kunci ? DAFTAR[s].kunci : s; };
   var UTAMA = '7014', SIMPAN = 'ofa_simpan_', ls = null;
   // Kunci milik satu toko: semua 'ofa_*' + PIN. Yang tetap ikut perangkat: tema, data peminta (halaman minta),
   // dan data aplikasi lain di alamat yang sama (Store Head Kit: bcapp_*, shk*).
@@ -17,15 +22,15 @@
   var milikToko = function (k) { return !!k && !TETAP[k] && k.indexOf(SIMPAN) !== 0 && (k.indexOf('ofa_') === 0 || k === 'salesTrackingPin'); };
   try { ls = window.localStorage; } catch (e) {}
   var minta = null;
-  try { minta = new URLSearchParams(location.search).get('toko'); } catch (e) {}
+  try { minta = al(new URLSearchParams(location.search).get('toko')); } catch (e) {}
   var get = function (k) { try { return ls ? ls.getItem(k) : null; } catch (e) { return null; } };
   if (window.OFA_TOKO_BACA) {                                // halaman lain (mis. form minta): hanya baca ?toko=, tanpa pindah data
     var t = minta && DAFTAR[minta] ? minta : UTAMA;
     window.OFA_TOKO_DAFTAR = DAFTAR;
-    window.OFA_TOKO = {site: t, nama: DAFTAR[t].nama, pendek: DAFTAR[t].pendek, api: DAFTAR[t].api, utama: t === UTAMA};
+    window.OFA_TOKO = {site: t, nama: DAFTAR[t].nama, pendek: DAFTAR[t].pendek, api: DAFTAR[t].api, utama: t === UTAMA, kunci: ns(t)};
     return;
   }
-  var dari = get('ofa_toko') || UTAMA;                      // perangkat lama belum punya ofa_toko: datanya milik toko utama
+  var dari = al(get('ofa_toko')) || UTAMA;                      // perangkat lama belum punya ofa_toko: datanya milik toko utama
   var ke = minta && DAFTAR[minta] ? minta : (DAFTAR[dari] ? dari : UTAMA);
   // Pindah toko di perangkat yang sama: data lokal toko lama disimpan sebagai ofa_simpan_<site>|<kunci>,
   // data toko tujuan dipulihkan. Tiap nilai DIPINDAH (hapus lalu tulis), bukan digandakan, jadi tidak butuh
@@ -40,12 +45,12 @@
   };
   var kunci = function (cek) { var out = [], i, k; for (i = 0; i < ls.length; i++) { k = ls.key(i); if (cek(k)) out.push(k); } return out; };
   if (ls && dari !== ke) {
-    var simpanDari = SIMPAN + dari + SEP, simpanKe = SIMPAN + ke + SEP, pergi = [], balik = [], j;
+    var simpanDari = SIMPAN + ns(dari) + SEP, simpanKe = SIMPAN + ns(ke) + SEP, pergi = [], balik = [], j;
     try {
       kunci(milikToko).forEach(function (k) { if (pindah(k, simpanDari + k)) pergi.push(k); });
       // format lama (satu blok JSON per toko), bila ada
-      var lama = null; try { lama = JSON.parse(ls.getItem(SIMPAN + ke) || 'null'); } catch (x) { lama = null; }
-      if (lama) { for (var lk in lama) if (milikToko(lk)) ls.setItem(simpanKe + lk, lama[lk]); ls.removeItem(SIMPAN + ke); }
+      var lama = null; try { lama = JSON.parse(ls.getItem(SIMPAN + ns(ke)) || 'null'); } catch (x) { lama = null; }
+      if (lama) { for (var lk in lama) if (milikToko(lk)) ls.setItem(simpanKe + lk, lama[lk]); ls.removeItem(SIMPAN + ns(ke)); }
       kunci(function (k) { return !!k && k.indexOf(simpanKe) === 0; }).forEach(function (k) {
         var asli = k.slice(simpanKe.length);
         if (milikToko(asli) && pindah(k, asli)) balik.push(asli); else ls.removeItem(k);
@@ -61,7 +66,7 @@
   }
   try { ls && ls.setItem('ofa_toko', ke); } catch (e) {}
   window.OFA_TOKO_DAFTAR = DAFTAR;
-  window.OFA_TOKO = {site: ke, nama: DAFTAR[ke].nama, pendek: DAFTAR[ke].pendek, api: DAFTAR[ke].api, utama: ke === UTAMA};
+  window.OFA_TOKO = {site: ke, nama: DAFTAR[ke].nama, pendek: DAFTAR[ke].pendek, api: DAFTAR[ke].api, utama: ke === UTAMA, kunci: ns(ke)};
   window.ofaTokoLabel = function () { return window.OFA_TOKO.nama + ' (' + window.OFA_TOKO.site + ')'; };
   // toko yang punya sesi PEMILIK di perangkat ini (aktif atau tersimpan): pindah toko hanya untuk pemilik
   var pemilikDi = [];
@@ -69,6 +74,6 @@
     try { var x = JSON.parse(raw || 'null'); if (x && x.token && x.akun && x.akun.peran === 'pemilik' && !(x.exp && x.exp < Date.now())) pemilikDi.push(site); } catch (e) {}
   };
   cekSesi(get('ofa_sesi'), ke);
-  for (var sd in DAFTAR) if (sd !== ke) cekSesi(get(SIMPAN + sd + '|ofa_sesi'), sd);
+  for (var sd in DAFTAR) if (sd !== ke) cekSesi(get(SIMPAN + ns(sd) + '|ofa_sesi'), sd);
   window.OFA_TOKO_PEMILIK = pemilikDi;
 })();
