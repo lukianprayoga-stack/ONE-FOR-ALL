@@ -436,6 +436,9 @@ html.spl-on,html.spl-on body{overflow:hidden}
 .nh-r{display:grid;grid-template-columns:minmax(0,1fr) auto 34px;gap:8px;align-items:center;padding:7px 12px;border-top:1px solid var(--line)}.nh-r b{display:block;font-size:13px}.nh-r small{display:block;font-size:11.5px;color:var(--mut)}
 .nh-p{text-align:right;white-space:nowrap}.nh-p s{display:block;font-size:11.5px;color:var(--mut)}.nh-p b{font-size:13px}.nh-r em{font-style:normal;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
 .nh-more{width:100%;margin-top:8px}
+.nh-dae{margin:10px 0 0;padding:8px 12px;border-radius:12px;background:var(--gt,#FBE7F0);font-size:13px}.nh-di{line-height:1.5}.nh-di b{color:var(--fg);font-size:12px}
+.nh-di i{font-style:normal;font-size:10.5px;font-weight:800;padding:0 6px;border-radius:99px;vertical-align:1px}.nh-di i.nh-u{background:var(--bad-bg,#fdecec);color:var(--bad-fg,#c62828)}.nh-di i.nh-t{background:var(--ok-bg,#e9f9ef);color:var(--ok-fg,#15803d)}.nh-di i.nh-s{background:var(--line)}
+#nh .kd-tools{flex-wrap:wrap}#nh #nhDae{flex:1 1 100%}
 .kd-chk{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:13.5px}.kd-chk input{margin-top:3px}
 @media(max-width:420px){.kd-tile b{font-size:26px}.kd-tiles{gap:6px}.kd-tile{padding:10px 12px}}
 .app-reg{margin:0 0 6px;font-size:12.5px;color:var(--mut)}.app-reg b{color:var(--fg)}
@@ -1006,7 +1009,7 @@ body[data-shkpg=home] .app-main{max-width:1080px}
 @keyframes uxRing{0%,100%{box-shadow:0 8px 20px rgba(238,106,31,.35),0 0 0 0 rgba(238,106,31,.45)}50%{box-shadow:0 8px 20px rgba(238,106,31,.35),0 0 0 10px rgba(238,106,31,0)}}
 @media(prefers-reduced-motion:reduce){.ux *,.ux-cari *,.ux-tour *,.bnav *,.ux-hero .hm-topo{animation:none!important;transition:none!important}.ux-conf{display:none}}
 </style>
-<script src="../shared/babc.js?v=6"></script><script src="../shared/kas.js?v=1"></script><script src="../shared/budget.js?v=1"></script><script src="../shared/promo.js?v=4"></script><script src="../shared/lembur.js?v=1"></script><script src="../shared/na.js?v=1"></script><script src="../shared/harga.js?v=1"></script><script src="../shared/iklan.js?v=1"></script>
+<script src="../shared/babc.js?v=6"></script><script src="../shared/kas.js?v=1"></script><script src="../shared/budget.js?v=1"></script><script src="../shared/promo.js?v=4"></script><script src="../shared/lembur.js?v=1"></script><script src="../shared/na.js?v=1"></script><script src="../shared/harga.js?v=2"></script><script src="../shared/iklan.js?v=1"></script>
 <script>
 /* ====== HOST MODUL BERSAMA (shared/*.js): pengaturan khusus Store Head Kit ====== */
 window.SHKV=new Proxy({},{get:(t,k)=>ST[k],set:(t,k,v)=>{ST[k]=v;return true},deleteProperty:(t,k)=>{delete ST[k];return true},has:(t,k)=>k in ST,ownKeys:()=>Reflect.ownKeys(ST),getOwnPropertyDescriptor:(t,k)=>{const d=Object.getOwnPropertyDescriptor(ST,k);if(d)d.configurable=true;return d}});
@@ -1191,7 +1194,8 @@ window.SHKHOST=(()=>{const KEY={kas:'bcapp_kas',bc:'bcapp_rep',bcNames:'bcapp_na
       <li>Ketuk <b>⇪ File harga</b> lalu pilih file perubahan harga dari email (mis. <b>KENAIKAN HARGA JAN 2027</b>). Aplikasi membaca sheet <b>list NAIK HARGA</b>, <b>List TURUN HARGA</b>, dan sheet lain yang berisi harga lama &amp; baru.</li>
       <li>Ketuk <b>⇪ Inventory</b> lalu pilih file <b>export inventory by bin</b>. File yang sama juga memperbarui Kepatuhan Display, Produk Promo, &amp; New Arrival.</li>
       <li>Lihat barang di toko yang <b>naik</b> atau <b>turun</b> harga: harga lama &amp; baru, stok per warna/ukuran, dan lokasi bin. Pilih <b>Per bin</b> untuk urutan ganti label sambil keliling toko &amp; gudang.</li>
-      <li>Cetak <b>daftar ganti label</b> (ada kotak centang per baris) atau unduh <b>Excel</b> untuk tim.</li>
+      <li><b>Harga daerah</b> (mis. Timika, Jayapura, Manokwari, Abepura, Entrop, Stasiun Halim · UP 20%) dibaca dari sheet <b>JAN 2027</b>. Toko di daerah itu otomatis memakai harga daerahnya; toko lain bisa melihatnya lewat pilihan <b>Harga untuk</b>, dan tiap artikel menampilkan harga daerahnya.</li>
+      <li>Cetak <b>daftar ganti label</b> (ada kotak centang per baris) atau unduh <b>Excel</b> untuk tim (ada sheet <b>Harga Daerah</b>).</li>
       <li>Tahun berikutnya cukup upload file baru dengan susunan yang sama; file lama otomatis diganti. File harga hanya tersimpan di perangkat ini.</li>
     </ol>
   </section>
