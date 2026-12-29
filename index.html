@@ -554,6 +554,12 @@ body.kt-on{overflow:hidden}
 .kt-desc{min-height:130px!important}
 .kt-urls{margin:-6px 0 10px}.kt-urls .in{margin-top:6px}
 .kt-sw{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;margin-right:14px}
+.dk-card{border-left:4px solid #22a559}.dk-card.off{border-left-color:#e5484d}.dk-row{display:flex;align-items:center;justify-content:space-between;gap:14px}.dk-row b{display:block;font-size:15px}.dk-row small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+.dk-sw{position:relative;display:inline-flex;align-items:center;gap:8px;flex:none;cursor:pointer}.dk-sw input{position:absolute;opacity:0;width:52px;height:30px;margin:0;cursor:pointer}
+.dk-sw i{width:52px;height:30px;border-radius:99px;background:#c9cdd6;position:relative;transition:background .2s}.dk-sw i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.dk-sw input:checked+i{background:#22a559}.dk-sw input:checked+i::after{transform:translateX(22px)}.dk-sw input:focus-visible+i{outline:2px solid var(--blue,#1d4ed8);outline-offset:2px}.dk-sw input:disabled+i{opacity:.55}
+.dk-sw em{font-style:normal;font-weight:800;font-size:13px;min-width:28px}.dk-card.off .dk-sw em{color:#e5484d}.dk-card.on .dk-sw em{color:#15803d}
+@media(prefers-reduced-motion:reduce){.dk-sw i,.dk-sw i::after{transition:none}}
 .kt-sw input{width:19px;height:19px;accent-color:#22a559}
 .kt-card{background:var(--card);border-radius:18px;padding:14px;margin-top:14px}
 .kt-card h4{font-size:15px;margin:0}.kt-card>.hint{margin:4px 0 6px}
@@ -10060,10 +10066,10 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
  /* ---------- PRODUK ---------- */
  function renderProduk(){
   const b=$id('ktBody');
-  if(!prod){b.innerHTML='<p class="dp-empty">Memuat produk katalog… (±10 detik)</p>';loadProd(false);return}
+  if(!prod){b.innerHTML=diskonCard()+'<p class="dp-empty">Memuat produk katalog… (±10 detik)</p>';loadProd(false);return}
   const L=IT,cats=[...new Set(L.map(o=>o.cat).filter(Boolean))].sort();
   const cnt={live:L.filter(live).length,off:L.filter(o=>!live(o)).length,fix:L.filter(needFix).length,promo:L.filter(o=>o.promo>0).length,best:L.filter(o=>o.best).length,neu:L.filter(o=>o.neu).length};
-  b.innerHTML=`${masterCard()}${promoCard()}<div class="kt-sum">
+  b.innerHTML=`${diskonCard()}${masterCard()}${promoCard()}<div class="kt-sum">
    <button type="button" data-kf="live"><b>${nf(cnt.live)}</b><small>produk tampil di web</small></button>
    <button type="button" data-kf="fix"><b class="${cnt.fix?'kt-bad':''}">${nf(cnt.fix)}</b><small>tanpa foto / harga</small></button>
    <button type="button" data-kf="promo"><b>${nf(cnt.promo)}</b><small>sedang promo</small></button></div>
@@ -10071,7 +10077,7 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
    <div class="dp-chips" id="ktF">${FILTERS.map(([k,t])=>`<button type="button" data-kf="${k}" class="${pv.f===k?'on':''}">${t}${k!=='all'?' '+nf(cnt[k]):''}</button>`).join('')}</div>
    <div id="ktList"></div>
    <p class="hint">Data ${esc(prod.at||'')} · ${nf(L.length)} produk (generic + warna) dari ${nf(prod.skus)} SKU · <button type="button" class="kt-link" data-kta="reload">↻ Muat ulang</button></p>
-   <p class="hint">Ukuran tampil di website otomatis jika stoknya ada di Stock Database. Harga promo dan badge PROMO otomatis dari tab Promo DCNP / SMDS.</p>`;
+   <p class="hint">Ukuran tampil di website otomatis jika stoknya ada di Stock Database. Harga promo dan badge PROMO otomatis dari tab Promo DCNP / SMDS${diskonOn()?'':' (saat ini disembunyikan lewat saklar diskon)'}.</p>`;
   $id('ktQ').addEventListener('input',e=>{pv.q=e.target.value;pv.n=40;drawList()});
   $id('ktCat').addEventListener('change',e=>{pv.cat=e.target.value;pv.n=40;drawList()});
   drawList();
@@ -10163,6 +10169,27 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
   if(prLoading||(prSt&&!force))return;prLoading=true;
   try{prSt=await api('promoKatalogStatus',{})}catch(e){prSt={err:/tidak dikenal/i.test(e.message||'')?'missing':e.message}}
   prLoading=false;if(tab==='produk'&&page.classList.contains('open'))render();
+ }
+ /* saklar "Tampilkan Diskon" (tab Settings katalog): OFF = website hanya menampilkan harga normal */
+ const DK_KEY='Tampilkan Diskon';
+ const diskonOn=()=>{const r=ov&&ov.settings?ov.settings.find(x=>String(x[0]).trim().toLowerCase()==='tampilkan diskon'):null;return !r||String(r[1]).trim().toUpperCase()!=='FALSE'};
+ let dkBusy=false;
+ function diskonCard(){
+  if(!ov){if(!loading.ov)loadOv(true).then(()=>{if(tab==='produk'&&page.classList.contains('open'))render()});return '<section class="kt-card dk-card"><p class="hint">Memuat pengaturan diskon…</p></section>'}
+  const on=diskonOn();
+  return `<section class="kt-card dk-card ${on?'on':'off'}"><div class="dk-row"><span><b>Tampilkan diskon di website</b><small id="ktDkTx">${dkBusy?'Menyimpan &amp; memperbarui website…':on?'Harga promo &amp; badge PROMO tampil di website.':'Disembunyikan: website hanya menampilkan harga normal. Daftar promo tetap tersimpan.'}</small></span>
+   <label class="dk-sw" title="${on?'Matikan':'Nyalakan'} diskon di website"><input type="checkbox" role="switch" id="ktDiskon" ${on?'checked':''} ${dkBusy?'disabled':''} aria-label="Tampilkan diskon di website"><i aria-hidden="true"></i><em>${on?'ON':'OFF'}</em></label></div></section>`;
+ }
+ async function diskonSet(on,el){
+  dkBusy=true;el.disabled=true;const tx=$id('ktDkTx');if(tx)tx.textContent='Menyimpan & memperbarui website… (±10–30 detik)';
+  try{
+   const r=await api('katalogSaveKeyValues',{sheet:'Settings',values:{[DK_KEY]:on?'TRUE':'FALSE'}});
+   if(r&&r.build&&r.build.err)throw new Error(r.build.err);
+   const v=on?'TRUE':'FALSE',put=L=>{if(!L)return;const x=L.find(q=>String(q[0]).trim().toLowerCase()==='tampilkan diskon');if(x)x[1]=v;else L.push([DK_KEY,v])};
+   put(ov.settings);if(draft)put(draft.settings);try{localStorage.setItem(OK,JSON.stringify(ov))}catch(e){}
+   toast(r&&r.build&&r.build.mode==='formula'?'Tersimpan, tetapi tab Products masih memakai rumus: diskon belum bisa disembunyikan otomatis.':on?'Diskon ditampilkan lagi di website':'Diskon disembunyikan dari website');
+   dkBusy=false;prod=null;IT=[];prSt=null;render();
+  }catch(e){dkBusy=false;el.checked=!on;el.disabled=false;if(tx)tx.textContent='Gagal menyimpan. Coba lagi.';toast(errTxt(e).replace(/<[^>]+>/g,''))}
  }
  function promoCard(){
   if(!prSt){prLoad(false);return '<section class="kt-card kt-master pr-card"><div class="kt-ch"><h4>Promo katalog</h4></div><p class="hint">Memuat…</p></section>'}
@@ -10432,7 +10459,7 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
    ${D.store.map((r,i)=>`<div class="kt-kv kt-kvi"><span>${esc(r[0])}</span>${r[0]==='Alamat'||r[0]==='Deskripsi'?`<textarea class="in" rows="3" data-kv="store:${i}">${esc(r[1])}</textarea>`:`<input class="in" data-kv="store:${i}" value="${esc(r[1])}">`}</div>`).join('')}
    <div class="row"><button class="btn" type="button" data-kts="Store" ${D.dirty.Store?'':'disabled'}>Simpan info toko</button></div></section>
   <section class="kt-card"><h4>Pengaturan website</h4><p class="hint">Judul dan subjudul tampil di banner beranda bila belum ada banner aktif.</p>
-   ${D.settings.map((r,i)=>`<div class="kt-kv kt-kvi"><span>${esc(r[0])}</span>${bool(r[1])?`<label class="kt-sw"><input type="checkbox" data-kv="settings:${i}" ${String(r[1]).toUpperCase()==='TRUE'?'checked':''}> ${String(r[1]).toUpperCase()==='TRUE'?'Ya':'Tidak'}</label>`:/^#[0-9a-f]{6}$/i.test(r[1])?`<input type="color" class="kt-color" data-kv="settings:${i}" value="${esc(r[1])}">`:`<input class="in" data-kv="settings:${i}" value="${esc(r[1])}">`}</div>`).join('')}
+   ${D.settings.map((r,i)=>String(r[0]).trim().toLowerCase()==='tampilkan diskon'?'':`<div class="kt-kv kt-kvi"><span>${esc(r[0])}</span>${bool(r[1])?`<label class="kt-sw"><input type="checkbox" data-kv="settings:${i}" ${String(r[1]).toUpperCase()==='TRUE'?'checked':''}> ${String(r[1]).toUpperCase()==='TRUE'?'Ya':'Tidak'}</label>`:/^#[0-9a-f]{6}$/i.test(r[1])?`<input type="color" class="kt-color" data-kv="settings:${i}" value="${esc(r[1])}">`:`<input class="in" data-kv="settings:${i}" value="${esc(r[1])}">`}</div>`).join('')}
    <div class="row"><button class="btn" type="button" data-kts="Settings" ${D.dirty.Settings?'':'disabled'}>Simpan pengaturan</button></div></section>
   <section class="kt-card"><h4>Link website katalog</h4><p class="hint">Untuk tombol "Website ↗" di atas. Isi dengan URL web app katalog (berakhiran /exec).</p>
    <div class="kt-li"><input class="in" id="ktUrl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(meta.__katalogUrl||'')}"><button class="btn ghost" type="button" data-kta="saveUrl">Simpan</button></div></section>`;
@@ -10514,6 +10541,7 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
  });
  page.addEventListener('change',e=>{
   if(e.target.id==='ktMFile'&&e.target.files[0])return pickMaster(e.target.files[0]);
+  if(e.target.id==='ktDiskon'){const el=e.target,on=el.checked;el.checked=!on;return gate(()=>{el.checked=on;diskonSet(on,el)})}
   if(!draft)return;const t=e.target;
   if(t.dataset.bon!=null){draft.banners[+t.dataset.bon][6]=t.checked;dirty('Banners')}
   if(t.dataset.con!=null){draft.categories[+t.dataset.con][3]=t.checked;dirty('Categories')}
