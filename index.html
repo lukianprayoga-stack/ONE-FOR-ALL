@@ -1515,6 +1515,11 @@ i.ab-in,i.ab-out{display:inline-block;width:10px;height:10px;border-radius:3px;f
 .sl-actions{flex-wrap:wrap}.sl-actions .btn{min-width:0}
 @media(max-width:520px){.sl-actions .btn.light{flex-basis:100%}}
 .dsr-sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.dsr-tab{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--bg2,rgba(127,127,127,.12));margin:0 0 12px}
+.dsr-tab button{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;font-size:13.5px;padding:9px 8px;border-radius:9px;cursor:pointer}
+.dsr-tab button.on{background:var(--card,#fff);box-shadow:0 1px 3px rgba(0,0,0,.15)}.dsr-tab button:focus-visible{outline:2px solid var(--accent,#F58220);outline-offset:1px}
+.dsr-tx{width:100%;min-height:150px;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;overflow:auto;resize:vertical;box-sizing:border-box}
+.dsr-txb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .dsr-sum div{background:var(--bg);border:1px solid var(--card-bd,var(--line));border-radius:12px;padding:8px 10px;min-width:0}
 .dsr-sum span{display:block;font-size:11.5px;color:var(--mut)}.dsr-sum b{display:block;font-size:14.5px;color:var(--num,var(--fg));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* ====== PROMO KATALOG ====== */
@@ -8524,6 +8529,58 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
   let gross=0;T.forEach(r=>{gross+=Number(String(r[H.gross]||'').replace(/[^\d.-]/g,''))||0});
   return{rows,info:{sheet:cand[0].n,baris:rows.length,kolom:cols,trx:T.length,inv:inv.size,dari:D[0]||'',sampai:D[D.length-1]||'',gross}};
  }
+ /* ---------- tempel teks: tabel DSR yang disalin langsung dari web sistem ---------- */
+ // nama kolom di tabel web → nama kolom Database DSR (sama dengan file ItemDSRReport)
+ const PETA_TX={ordernumber:'Order No',orderno:'Order No',invoicenumber:'Invoice No',invoiceno:'Invoice No',skudesc:'Sku Name',skudescription:'Sku Name',skuname:'Sku Name',
+  productname:'Sku Name',categorylv3:'Category Lv.3',categorylevel3:'Category Lv.3',categorylv4:'Category Lv.4',categorylevel4:'Category Lv.4'};
+ // urutan kolom tabel DSR di web sistem; dipakai bila baris judul kolom tidak ikut tersalin
+ const KOL_WEB=['Order Number','Invoice Number','Order Date','Order Amount','Bill Status','SKU Code','SKU Desc','Category Lv 3','Category Lv 4','Brand','Location','Quantity','Sale Price','Sales Person','Gross Amount','Shipping Cost','Discount Amount','Promotion Value','Promotion Name','Coupon Value','Coupon Code','Coupon Description','Coupon Remarks','Employee Discount','Loyalty Point','Customer Phone','Customer Email','Net Amount','Customer Name'];
+ const ANGKA=new Set(['orderamount','quantity','qty','saleprice','grossamount','grosssales','shippingcost','shippingdiscount','discountamount','promotionvalue','couponvalue','employeediscount','loyaltypoint','netamount','netsales']);
+ const p2=n=>String(n).padStart(2,'0');
+ // angka format Indonesia: "127.200" = 127200, ".00" = 0, "-" = kosong
+ function angka(v){
+  let t=String(v==null?'':v).trim().replace(/^rp\.?\s*/i,'').replace(/\s/g,'');if(!t||t==='-')return '';
+  const neg=/^-\d|^\(.*\)$/.test(t);t=t.replace(/^-|^\(|\)$/g,'');
+  if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))t=t.replace(/\./g,'').replace(',','.');
+  else if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t))t=t.replace(/,/g,'');
+  else if(/^\d*,\d+$/.test(t))t=t.replace(',','.');
+  if(!/^(\d+\.?\d*|\.\d+)$/.test(t))return String(v).trim();
+  const n=Number(t);return neg?-n:n;
+ }
+ // "01-01-2027 09:10:53" (hari-bulan-tahun) → "2027-01-01 09:10:53"
+ function waktu(v){const t=String(v||'').trim(),m=t.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})(?:[ T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  return m?m[3]+'-'+p2(m[2])+'-'+p2(m[1])+(m[4]?' '+p2(m[4])+':'+m[5]+':'+(m[6]||'00'):''):t}
+ function bacaTeks(teks){
+  const L=String(teks||'').replace(/\r/g,'').split('\n').map(x=>x.replace(/\s+$/,'')).filter(x=>x.trim());
+  if(!L.length)throw new Error('Tempel dulu tabel DSR dari sistem.');
+  if(!L.some(x=>x.indexOf('\t')>=0))throw new Error('Teks tidak berbentuk tabel. Blok tabel DSR di sistem (termasuk baris judul kolom), salin, lalu tempel di sini tanpa diubah.');
+  const sel=x=>x.split('\t').map(v=>v.trim()),isHead=c=>{const n=c.map(norm);return (n.includes('invoicenumber')||n.includes('invoiceno'))&&n.includes('skucode')};
+  let hi=L.findIndex(x=>isHead(sel(x))),H;
+  if(hi>=0)H=sel(L[hi]);
+  else{const c=sel(L[0]);if(c.length>=KOL_WEB.length&&/^\d{10,}$/.test(c[0])&&/^\d{3,6}-/.test(c[1])){H=KOL_WEB.slice();hi=-1}
+   else throw new Error('Baris judul kolom (Order Number, Invoice Number, …) tidak ikut tersalin. Salin ulang tabel mulai dari baris judulnya.')}
+  H=H.map(h=>PETA_TX[norm(h)]||h);
+  const tanpaTipe=!H.some(h=>norm(h)==='transactiontype');if(tanpaTipe)H.push('Transaction Type');
+  let Hm;try{Hm=peta(H)}catch(e){throw new Error(e.message.replace('di baris 7','di baris judul').replace('Pastikan file adalah ItemDSRReport asli dari sistem.','Salin seluruh kolom tabel DSR dari sistem.'))}
+  const W=H.length,n0=H.map(norm),rows=[];let lewat=0;
+  L.slice(hi+1).forEach(x=>{const c=sel(x);if(isHead(c))return;   // judul kolom halaman berikutnya
+   if(c.length<Math.min(12,W-1)){lewat++;return}
+   const o=new Array(W).fill('');
+   c.slice(0,W).forEach((v,j)=>{const k=n0[j];o[j]=ANGKA.has(k)?angka(v):(k==='orderdate'||k==='transactiondate')?waktu(v):(v==='-'?'':v)});
+   rows.push(o)});
+  const T=rows.filter(r=>String(r[Hm.invoice]||'').trim()&&String(r[Hm.date]||'').trim());
+  if(!T.length)throw new Error('Tidak ada baris transaksi (kolom Invoice & Order Date kosong).');
+  const rusak=T.filter(r=>ilmiah(r[Hm.sku])).length;
+  if(rusak)throw new Error(nf(rusak)+' kode SKU berbentuk angka ilmiah (mis. 9.10011E+11). Salin langsung dari tabel di sistem, jangan lewat Excel.');
+  const D=T.map(r=>tgl(r[Hm.date])).filter(Boolean).sort(),inv=new Set(T.map(r=>String(r[Hm.invoice]).trim()));
+  const li=H.findIndex(h=>norm(h)==='location'),site=window.OFA_TOKO?String(OFA_TOKO.site):'',lama=window.OFA_TOKO&&OFA_TOKO.kunci?String(OFA_TOKO.kunci):'';
+  const lain=li<0||!site?0:T.filter(r=>{const m=String(r[li]||'').match(/^(\d{3,6})\b/);return m&&m[1]!==site&&m[1]!==lama}).length;
+  let gross=0;T.forEach(r=>{gross+=Number(r[Hm.gross])||0});
+  const loc=li>=0?String((T.find(r=>r[li])||[])[li]||''):'';
+  const all=[['PT EigerIndo MPI · tempel teks dari OFA Hub'],[],['Location: '+loc],['From Date: '+(D[0]||'')],['To Date: '+(D[D.length-1]||'')],[],H].concat(T).map(r=>{const o=new Array(W).fill('');r.slice(0,W).forEach((v,i)=>o[i]=v);return o});
+  const nama='Tempel DSR '+(D[0]||'')+(D[D.length-1]&&D[D.length-1]!==D[0]?' sd '+D[D.length-1]:'')+'.csv';
+  return{rows:all,file:{name:nama,size:teks.length},info:{sheet:'Teks tempel',baris:T.length,kolom:W,trx:T.length,inv:inv.size,dari:D[0]||'',sampai:D[D.length-1]||'',gross,lain,lewat,tanpaTipe,teks:1}};
+ }
  function buka(){
   if(!configured())return alert('Alamat Apps Script belum diatur.');
   st={};
@@ -8535,20 +8592,36 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
  function draw(){
   const el=$id('dsrUp');if(!el||!st)return;
   if(st.done){el.innerHTML=st.done+'<div class="vd-act"><button type="button" class="btn" data-dsr="tutup">Selesai</button></div>';return}
-  const i=st.info,dis=st.run?'disabled':'';
-  el.innerHTML=`<p class="hint" style="margin-top:0">Upload file <b>ItemDSRReport</b> (.xlsx) hasil export sistem. Transaksi baru ditambahkan ke Database DSR; invoice yang sudah ada diperbarui (data lama dicadangkan otomatis).</p>
-   <label class="vd-pick${st.file?' has':''}" id="dsrDrop"><input type="file" id="dsrFile" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" ${dis}><b>${st.file?'📄 '+esc(st.file.name):'📄 Pilih file DSR'}</b><small>${st.file?nf(st.file.size/1024)+' KB':'atau seret file ke sini'}</small></label>
-   ${st.baca?'<p class="hint">Membaca & memeriksa file…</p>':''}
+  const i=st.info,dis=st.run?'disabled':'',tx=st.mode==='teks';
+  const tab=`<div class="dsr-tab" role="tablist"><button type="button" data-dsrm="file" class="${tx?'':'on'}" ${dis} aria-selected="${!tx}">📄 File DSR</button><button type="button" data-dsrm="teks" class="${tx?'on':''}" ${dis} aria-selected="${tx}">📋 Tempel teks</button></div>`;
+  if(tx&&$id('dsrTx')&&!st.full){const b=$id('dsrInfo');if(b)b.innerHTML=info();$id('dsrTx').disabled=!!st.run;return}
+  st.full=false;
+  el.innerHTML=tab+(tx?`<p class="hint" style="margin-top:0">Untuk saat export DSR tidak bisa: di sistem, blok tabel DSR <b>mulai dari baris judul kolom</b> (Order Number, Invoice Number, …), salin, lalu tempel di sini. Tabel yang terbagi beberapa halaman boleh ditempel satu per satu di kotak yang sama, atau diupload per halaman: baris yang sudah ada tidak dobel dan invoice yang terpotong tidak hilang.</p>
+   <textarea class="in dsr-tx" id="dsrTx" rows="8" spellcheck="false" autocomplete="off" placeholder="Tempel tabel DSR di sini (Ctrl+V / tekan lama → Tempel)" ${dis}>${esc(st.teks||'')}</textarea>
+   <div class="dsr-txb"><button type="button" class="btn ghost" data-dsr="tempel" ${dis}>📋 Tempel dari clipboard</button><button type="button" class="btn ghost" data-dsr="hapus" ${dis}>Kosongkan</button></div>`
+  :`<p class="hint" style="margin-top:0">Upload file <b>ItemDSRReport</b> (.xlsx) hasil export sistem. Transaksi baru ditambahkan ke Database DSR; invoice yang sudah ada diperbarui (data lama dicadangkan otomatis).</p>
+   <label class="vd-pick${st.file?' has':''}" id="dsrDrop"><input type="file" id="dsrFile" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" ${dis}><b>${st.file?'📄 '+esc(st.file.name):'📄 Pilih file DSR'}</b><small>${st.file?nf(st.file.size/1024)+' KB':'atau seret file ke sini'}</small></label>`)+`<div id="dsrInfo">${info()}</div>`;
+ }
+ function info(){
+  const i=st.info;
+  return `${st.baca?'<p class="hint">Membaca & memeriksa file…</p>':''}
    ${i?`<div class="dsr-sum"><div><span>Periode transaksi</span><b>${esc(tglS(i.dari))}${i.sampai&&i.sampai!==i.dari?' – '+esc(tglS(i.sampai)):''}</b></div>
      <div><span>Baris transaksi</span><b>${nf(i.trx)}</b></div><div><span>Invoice</span><b>${nf(i.inv)}</b></div><div><span>Gross</span><b>Rp ${nf(i.gross)}</b></div></div>
-     <p class="hint">Sheet "${esc(i.sheet)}" · ${nf(i.baris)} baris × ${nf(i.kolom)} kolom · file valid ✓</p>`:''}
+     ${i.teks?`<p class="hint">Teks tempel · ${nf(i.baris)} baris × ${nf(i.kolom)} kolom · valid ✓${i.lewat?' · '+nf(i.lewat)+' baris tidak lengkap dilewati':''}</p>${i.lain?`<p class="hint" style="color:#c2410c">${nf(i.lain)} baris milik toko lain akan diabaikan.</p>`:''}${i.tanpaTipe?'<p class="hint">Tabel web tidak memuat Transaction Type, jadi transaksi Endless Aisle &amp; WAB terhitung sebagai transaksi biasa sampai file DSR asli diupload.</p>':''}`
+      :`<p class="hint">Sheet "${esc(i.sheet)}" · ${nf(i.baris)} baris × ${nf(i.kolom)} kolom · file valid ✓</p>`}`:''}
    ${st.run||st.pct!=null?`<div class="vd-prog"><div><i style="width:${Math.round((st.pct||0)*100)}%"></i></div><small>${esc(st.msg||'')}</small></div>`:''}
-   ${st.err?`<div class="vd-done bad"><b>${st.run===false&&st.pct!=null?'Upload gagal':'File tidak bisa dipakai'}</b><span>${esc(st.err)}</span></div>`:''}
+   ${st.err?`<div class="vd-done bad"><b>${st.run===false&&st.pct!=null?'Upload gagal':st.mode==='teks'?'Teks belum bisa dipakai':'File tidak bisa dipakai'}</b><span>${esc(st.err)}</span></div>`:''}
    <div class="vd-act"><button type="button" class="btn" id="dsrGo" ${!i||st.run?'disabled':''}>${st.run?'Mengupload… jangan tutup aplikasi':'Upload ke Database DSR'}</button></div>`;
+ }
+ let tTx=0;
+ function periksaTeks(){
+  if(!st||st.run)return;const t=st.teks||'';st.err='';st.info=null;st.rows=null;st.pct=null;
+  if(t.trim()){try{const r=bacaTeks(t);st.rows=r.rows;st.info=r.info;st.file=r.file}catch(e){st.err=e.message||String(e)}}
+  draw();
  }
  async function pilih(f){
   if(!st||st.run)return;
-  st={file:f,baca:true};draw();
+  st={file:f,baca:true,mode:'file',full:true};draw();
   try{const r=await baca(f);st.rows=r.rows;st.info=r.info}
   catch(e){st.err=e.message||String(e)}
   st.baca=false;draw();
@@ -8561,7 +8634,7 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
   const warn=e=>{e.preventDefault();e.returnValue=''};window.addEventListener('beforeunload',warn);
   try{
    prog(.04,'Mempersiapkan ruang upload…');
-   id=(await api('beginDatabaseUpload',{fileName:s.file.name,totalRows:rows.length,totalColumns:rows[0].length})).uploadId;
+   id=(await api('beginDatabaseUpload',{fileName:s.file.name,totalRows:rows.length,totalColumns:rows[0].length,gabung:s.mode==='teks'})).uploadId;
    for(let a=0;a<rows.length;a+=CHUNK){
     const r=await api('appendDatabaseUploadChunk',{uploadId:id,startRow:a,rows:rows.slice(a,a+CHUNK)});
     prog(.05+.8*(r.receivedRows/r.totalRows),'Mengupload '+nf(r.receivedRows)+' dari '+nf(r.totalRows)+' baris…');
@@ -8570,7 +8643,7 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
    const r=await api('finalizeDatabaseUpload',{uploadId:id});id='';
    s.run=false;prog(1,'Selesai');
    s.done=`<div class="vd-done ok"><b>✓ DSR berhasil diupload</b><span>${esc(r&&r.message||'Database DSR diperbarui.')}</span>${r&&r.duplicatesSkipped?`<span>${nf(r.duplicatesSkipped)} baris duplikat dilewati.</span>`:''}<span>${esc(s.file.name)} · ${esc(tglS(s.info.dari))} – ${esc(tglS(s.info.sampai))}</span></div>`;
-   s.rows=null;
+   s.rows=null;if(s.mode==='teks')s.teks='';
    ['ofaPgRefresh','ofaSysReload','ofaMonthReload','ofaRaporReload'].forEach(k=>{try{window[k]&&window[k]()}catch(e){}});
    const rf=$id('slRefresh');if(rf)rf.click();
    if($id('dsrUp')&&st===s)draw();else toast('DSR berhasil diupload ✓');
@@ -8580,12 +8653,16 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
    if($id('dsrUp')&&st===s)draw();else toast('Upload DSR gagal: '+s.err);
   }finally{window.removeEventListener('beforeunload',warn)}
  }
- document.addEventListener('click',e=>{
-  const t=e.target.closest('#slUp,#dsrGo,[data-dsr]');if(!t)return;
+ document.addEventListener('click',async e=>{
+  const t=e.target.closest('#slUp,#dsrGo,[data-dsr],[data-dsrm]');if(!t)return;
   if(t.id==='slUp')return buka();
   if(t.id==='dsrGo')return kirim();
+  if(t.dataset.dsrm){if(!st||st.run)return;const m=t.dataset.dsrm;if(m===(st.mode||'file'))return;st={mode:m,full:true};if(m==='teks')st.teks='';draw();if(m==='teks'){const a=$id('dsrTx');if(a)a.focus()}return}
   if(t.dataset.dsr==='tutup')return close();
+  if(t.dataset.dsr==='hapus'){st.teks='';st.full=true;periksaTeks();return}
+  if(t.dataset.dsr==='tempel'){try{const v=await navigator.clipboard.readText();if(!v)return toast('Clipboard kosong');st.teks=(st.teks&&st.teks.trim()?st.teks.replace(/\s*$/,'\n'):'')+v;st.full=true;periksaTeks()}catch(x){toast('Izin clipboard ditolak. Tekan lama kotak teks lalu pilih Tempel.')}}
  });
+ document.addEventListener('input',e=>{if(e.target.id!=='dsrTx'||!st||st.run)return;st.teks=e.target.value;clearTimeout(tTx);tTx=setTimeout(periksaTeks,350)});
  document.addEventListener('change',e=>{if(e.target.id==='dsrFile'&&e.target.files&&e.target.files[0])pilih(e.target.files[0])});
  ['dragover','drop'].forEach(n=>document.addEventListener(n,e=>{const d=e.target.closest&&e.target.closest('#dsrDrop');if(!d)return;e.preventDefault();if(n==='drop'&&e.dataTransfer.files[0])pilih(e.dataTransfer.files[0])}));
 })();
