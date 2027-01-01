@@ -44,25 +44,59 @@
     return true;
   };
   var kunci = function (cek) { var out = [], i, k; for (i = 0; i < ls.length; i++) { k = ls.key(i); if (cek(k)) out.push(k); } return out; };
-  if (ls && dari !== ke) {
-    var simpanDari = SIMPAN + ns(dari) + SEP, simpanKe = SIMPAN + ns(ke) + SEP, pergi = [], balik = [], j;
-    try {
-      kunci(milikToko).forEach(function (k) { if (pindah(k, simpanDari + k)) pergi.push(k); });
-      // format lama (satu blok JSON per toko), bila ada
-      var lama = null; try { lama = JSON.parse(ls.getItem(SIMPAN + ns(ke)) || 'null'); } catch (x) { lama = null; }
-      if (lama) { for (var lk in lama) if (milikToko(lk)) ls.setItem(simpanKe + lk, lama[lk]); ls.removeItem(SIMPAN + ns(ke)); }
-      kunci(function (k) { return !!k && k.indexOf(simpanKe) === 0; }).forEach(function (k) {
-        var asli = k.slice(simpanKe.length);
-        if (milikToko(asli) && pindah(k, asli)) balik.push(asli); else ls.removeItem(k);
-      });
-      try { var ss = window.sessionStorage; for (j = ss.length - 1; j >= 0; j--) { var sk = ss.key(j); if (sk && (sk.indexOf('ofa_') === 0 || sk.indexOf('hx_') === 0)) ss.removeItem(sk); } } catch (x) {}
-    } catch (e) {
-      // batalkan: kembalikan semuanya seperti semula
-      try { balik.forEach(function (k) { pindah(k, simpanKe + k); }); } catch (x) {}
-      try { pergi.forEach(function (k) { pindah(simpanDari + k, k); }); } catch (x) {}
-      ke = DAFTAR[dari] ? dari : UTAMA;
-      window.OFA_TOKO_GAGAL = 'Ruang penyimpanan browser penuh, jadi belum bisa pindah toko. Data toko ini tetap aman.';
+  // Salinan data server (diunduh ulang otomatis saat halaman dibuka), bukan data yang hanya ada di perangkat.
+  // SEMENTARA: punya batas umur (menit), tidak perlu ikut disimpan saat pindah toko.
+  // BESAR: tanpa batas umur; tetap dipindah, tetapi dihapus bila ruang browser penuh.
+  var SEMENTARA = ['ofa_week', 'ofa_video', 'ofa_sys', 'ofa_sk', 'ofa_sdr', 'ofa_rqt', 'ofa_restock', 'ofa_rapor2', 'ofa_pusat', 'ofa_pa', 'ofa_mt',
+    'ofa_month', 'ofa_masuk', 'ofa_lost', 'ofa_co', 'ofa_bdv', 'ofa_bcu', 'ofa_bcj', 'ofa_arus', 'ofa_kt_ov', 'ofa_kt_prod'];
+  var BESAR = ['ofa_stok', 'ofa_sales_cache', 'ofa_inv', 'ofa_shk_namadb', 'ofa_shk_namadb_v', 'ofa_shk_promo', 'ofa_shk_na'];
+  var asal = function (k) { return k.indexOf(SIMPAN) === 0 && k.indexOf(SEP) > 0 ? k.slice(k.indexOf(SEP) + 1) : k; };
+  var buang = function (L) {   // hapus salinan data server di toko aktif & semua toko tersimpan
+    kunci(function (k) { return !!k && L.indexOf(asal(k)) >= 0 && (k.indexOf(SIMPAN) === 0 || milikToko(k)); }).forEach(function (k) { try { ls.removeItem(k); } catch (x) {} });
+  };
+  // ringkasan isi penyimpanan per aplikasi (tanpa isi data), untuk pesan bila tetap penuh
+  var isi = function () {
+    var G = {}, tot = 0, i, k, v, n, g;
+    for (i = 0; i < ls.length; i++) {
+      k = ls.key(i); v = ls.getItem(k) || ''; n = (k.length + v.length) * 2; tot += n;
+      g = k.indexOf(SIMPAN) === 0 ? 'OFA Hub toko ' + (k.slice(SIMPAN.length).split(SEP)[0] || '?') + ' (tersimpan)' :
+        (k.indexOf('bcapp_') === 0 || k.indexOf('shk') === 0) ? 'Store Head Kit' : (k.indexOf('bazar') === 0 || k.indexOf('bz') === 0) ? 'Bazar Kit' :
+        (k.indexOf('ofa_') === 0 || k === 'salesTrackingPin') ? 'OFA Hub toko yang sedang dibuka' : 'Lainnya';
+      G[g] = (G[g] || 0) + n;
     }
+    return {total: tot, per: Object.keys(G).map(function (x) { return [x, G[x]]; }).sort(function (a, b) { return b[1] - a[1]; })};
+  };
+  if (ls && dari !== ke) {
+    var simpanDari = SIMPAN + ns(dari) + SEP, simpanKe = SIMPAN + ns(ke) + SEP, j;
+    var jalan = function () {
+      var pergi = [], balik = [];
+      try {
+        kunci(milikToko).forEach(function (k) { if (pindah(k, simpanDari + k)) pergi.push(k); });
+        // format lama (satu blok JSON per toko), bila ada
+        var lama = null; try { lama = JSON.parse(ls.getItem(SIMPAN + ns(ke)) || 'null'); } catch (x) { lama = null; }
+        if (lama) { for (var lk in lama) if (milikToko(lk)) ls.setItem(simpanKe + lk, lama[lk]); ls.removeItem(SIMPAN + ns(ke)); }
+        kunci(function (k) { return !!k && k.indexOf(simpanKe) === 0; }).forEach(function (k) {
+          var asli = k.slice(simpanKe.length);
+          if (milikToko(asli) && pindah(k, asli)) balik.push(asli); else ls.removeItem(k);
+        });
+      } catch (e) {
+        // batalkan: kembalikan semuanya seperti semula
+        try { balik.forEach(function (k) { pindah(k, simpanKe + k); }); } catch (x) {}
+        try { pergi.forEach(function (k) { pindah(simpanDari + k, k); }); } catch (x) {}
+        throw e;
+      }
+    };
+    try { buang(SEMENTARA); } catch (x) {}
+    try { jalan(); }
+    catch (e1) {
+      try { buang(BESAR); jalan(); window.OFA_TOKO_BERSIH = 1; }   // ruang penuh: salinan data server besar dihapus, lalu coba lagi
+      catch (e2) {
+        ke = DAFTAR[dari] ? dari : UTAMA;
+        window.OFA_TOKO_GAGAL = 'Ruang penyimpanan browser penuh, jadi belum bisa pindah toko. Data toko ini tetap aman.';
+        try { window.OFA_TOKO_PENUH = isi(); } catch (x) {}
+      }
+    }
+    if (ke !== dari) { try { var ss = window.sessionStorage; for (j = ss.length - 1; j >= 0; j--) { var sk = ss.key(j); if (sk && (sk.indexOf('ofa_') === 0 || sk.indexOf('hx_') === 0)) ss.removeItem(sk); } } catch (x) {} }
   }
   try { ls && ls.setItem('ofa_toko', ke); } catch (e) {}
   window.OFA_TOKO_DAFTAR = DAFTAR;

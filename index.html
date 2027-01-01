@@ -4,7 +4,7 @@
 <meta name="author" content="Lukian Prayoga">
 <meta name="copyright" content="© 2026 Lukian Prayoga. Hak cipta dilindungi undang-undang.">
 <meta charset="utf-8">
-<script src="toko.js?v=4"></script>
+<script src="toko.js?v=5"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ONE FOR ALL Hub</title>
 <link rel="manifest" href="manifest.json">
@@ -2708,7 +2708,12 @@ window.SHKHOST=(()=>{const KEY={kas:'ofa_kas',bc:'ofa_bc',bcNames:'ofa_bc_names'
   const sp=document.querySelector('.sp-sub');if(sp)sp.textContent=T.pendek.toUpperCase()+' · '+T.site;
   document.querySelectorAll('header .logo small, .side-logo small').forEach(sm=>{sm.textContent=T.pendek+' · '+T.site;sm.title=T.nama});
   if(!T.utama)document.title='OFA Hub · '+T.pendek}
- if(window.OFA_TOKO_GAGAL)setTimeout(()=>window.ofaToast&&window.ofaToast(window.OFA_TOKO_GAGAL),1500);
+ if(window.OFA_TOKO_GAGAL)setTimeout(()=>{const P=window.OFA_TOKO_PENUH,mb=b=>b>=1048576?(b/1048576).toLocaleString('id-ID',{maximumFractionDigits:1})+' MB':Math.max(1,Math.round(b/1024)).toLocaleString('id-ID')+' KB';
+  if(!P||typeof openModal!=='function')return window.ofaToast&&window.ofaToast(window.OFA_TOKO_GAGAL);
+  openModal('Belum bisa pindah toko',`<p class="wk-p">${eh(window.OFA_TOKO_GAGAL)}</p><p class="hint">Salinan data dari server sudah dibersihkan otomatis, tetapi ruangnya masih belum cukup. Penyimpanan browser untuk alamat ini (${mb(P.total)}) dipakai oleh:</p>
+   <div class="ak-list">${P.per.slice(0,6).map(x=>`<div class="kt-kv"><span>${eh(x[0])}</span><b>${mb(x[1])}</b></div>`).join('')}</div>
+   <p class="hint">Store Head Kit, Bazar Kit, dan OFA Hub berbagi ruang yang sama di browser ini. Cara paling aman: buka toko lain lewat browser berbeda (mis. Chrome untuk Solo Baru, Edge atau Firefox untuk Mojosongo), atau kirim tangkapan layar ini ke pembuat aplikasi.</p>`)},1500);
+ else if(window.OFA_TOKO_BERSIH)setTimeout(()=>window.ofaToast&&window.ofaToast('Ruang browser hampir penuh: salinan data server dibersihkan agar bisa pindah toko. Data dimuat ulang otomatis.'),1500);
 })();</script>
 <div class="hero">
   <div>
