@@ -9505,13 +9505,27 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
   if(window.XLSX)return Promise.resolve();
   return new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error('Pembaca Excel gagal dimuat. Periksa koneksi.'));document.head.appendChild(s)});
  }
+
+ // kolom diskon: nama kolom berganti-ganti antar file (Disc, Diskon, Des, DC, Promo, …); dipastikan lewat isinya (angka 0–1 atau 0–100)
+ const DISC_NM=['disc','diskon','des','discount','dc','discpersen','diskonpersen','persen','persendiskon','promo','promodisc'];
+ const angkaP=v=>{if(typeof v==='number')return v;const t=String(v==null?'':v).trim().replace('%','').replace(',','.');return t!==''&&!isNaN(+t)?+t:NaN};
+ function kolomDisc(rows,hi,h){
+  for(const a of DISC_NM){const i=h.indexOf(a);if(i<0)continue;let n=0,ok=0;
+   for(let r=hi+1;r<rows.length&&n<60;r++){const v=(rows[r]||[])[i];if(v===''||v==null)continue;n++;const x=angkaP(v);if(!isNaN(x)&&x>=0&&x<=100)ok++}
+   if(!n||ok/n>=0.6)return i}
+  return -1;
+ }
+ // diskon kosong/0 tetapi ada harga normal & Netto: hitung dari keduanya (dibulatkan ke persen utuh)
+ function lengkapiDisc(L,iD,iN,iH){let n=0;L.forEach(r=>{const d=angkaP(r[iD]),net=angkaP(r[iN]),hg=iH>=0?angkaP(r[iH]):NaN;
+  if(typeof r[iN]==='number')r[iN]=Math.round(r[iN]);
+  if((isNaN(d)||d===0)&&net>0&&hg>net){r[iD]=Math.round((1-net/hg)*100)/100;n++}});return n}
  async function promoParse(file){
   await loadX();
   const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false});
   const norm=v=>String(v==null?'':v).toLowerCase().replace(/[^a-z0-9]/g,''),sku=v=>typeof v==='number'?String(Math.round(v)):String(v==null?'':v).trim().replace(/\.0+$/,'');
   // file list promo pusat: bila ada lembar SELECTED_EG, lembar diskon lain diabaikan (lembar bertingkat tetap dibaca)
   const eg=wb.SheetNames.some(n=>/^selected[\s_-]*eg$/i.test(String(n).trim()));
-  const KODE=['kode','sku','skucode','article','articlecode'],DISC=['disc','diskon','des','discount'];
+  const KODE=['kode','sku','skucode','article','articlecode'],DISC=DISC_NM;
   const tierOf=t=>{const T=[],re=/buy\s*(\d+)\s*(?:disc\s*)?(\d{1,2})\s*%/gi;let x;while((x=re.exec(String(t||''))))T.push([+x[1],+x[2]/100]);return T.sort((a,b)=>a[0]-b[0]).filter((v,i,a)=>!i||v[0]!==a[i-1][0])};
   const out=[];
   for(const name of wb.SheetNames){
@@ -9521,14 +9535,15 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
    if(hi<0)continue;
    const title=hi>0?String((rows[0]||[]).find(v=>String(v).trim())||'').replace(/[\s-]+$/,'').trim():'';
    const ix=(...a)=>{for(const x of a){const i=h.indexOf(x);if(i>=0)return i}return -1};
-   const hasDisc=h.includes('netto')||DISC.some(k=>h.includes(k)),tier=hasDisc?[]:tierOf(name+' '+title);
+   const iD=kolomDisc(rows,hi,h),hasDisc=h.includes('netto')||iD>=0,tier=hasDisc?[]:tierOf(name+' '+title);
    if(!hasDisc&&!tier.length)continue;
    if(hasDisc&&eg&&!/^selected[\s_-]*eg$/i.test(String(name).trim()))continue;
-   const c=[ix(...KODE),ix('nama','skuname','articledescription','description'),ix('crosssite'),ix('fashgrade'),ix('oldmc','lv4description'),ix('disc','diskon','des','discount'),ix('netto','hargapromo','nettoprice'),ix('remark','keterangan'),ix('locamount','harga','hargajual','price','harganormal')];
+   const c=[ix(...KODE),ix('nama','skuname','articledescription','description'),ix('crosssite'),ix('fashgrade'),ix('oldmc','lv4description'),iD,ix('netto','hargapromo','nettoprice'),ix('remark','keterangan'),ix('locamount','harga','hargajual','price','harganormal')];
    const M=new Map();
    for(let r=hi+1;r<rows.length;r++){const row=rows[r]||[],k=sku(row[c[0]]);if(!/^\d{6,}$/.test(k)||M.has(k))continue;M.set(k,c.map((ci,j)=>j===0?k:ci<0?'':row[ci]))}
    if(!M.size)continue;
    const L=[...M.values()],D={};
+   if(hasDisc)lengkapiDisc(L,5,6,8);
    if(hasDisc)L.forEach(r=>{let v=Number(String(r[5]).replace(',','.').replace('%',''))||0;if(v>1)v=v/100;const k=Math.round(v*100);D[k]=(D[k]||0)+1});
    // berlaku untuk: semua toko & bazaar / toko reguler / bazaar & factory store (Cek Diskon di Store Head Kit punya mode toko & bazaar)
    const tx=(name+' '+title).toLowerCase(),lok=/all\s*store|semua\s*toko/.test(tx)?'semua':/baz|bazaar|bazar|factory|\bfs\b/.test(tx)?'bazaar':/toko|reguler|regular/.test(tx)?'toko':'semua';
@@ -10325,17 +10340,23 @@ SHKMOD.babc(window.HUBST,window.HUBKV,window.hubStSave,SHKHOST); /* → shared/b
   const norm=v=>String(v==null?'':v).toLowerCase().replace(/[^a-z0-9]/g,'');
   const sku=v=>typeof v==='number'?String(Math.round(v)):String(v==null?'':v).trim().replace(/\.0+$/,'');
   const pilih=wb.SheetNames.filter(n=>/^selected[\s_-]*eg$/i.test(String(n).trim()));   // file list promo pusat: hanya lembar SELECTED_EG
-  const KODE=['kode','sku','skucode','article','articlecode'],DISC=['disc','diskon','des','discount'];
+  const KODE=['kode','sku','skucode','article','articlecode'],DISC=['disc','diskon','des','discount','dc','discpersen','diskonpersen','persen','persendiskon','promo','promodisc'];
+  const angkaP=v=>{if(typeof v==='number')return v;const t=String(v==null?'':v).trim().replace('%','').replace(',','.');return t!==''&&!isNaN(+t)?+t:NaN};
+  const kolomDisc=(rows,hi,h)=>{for(const a of DISC){const i=h.indexOf(a);if(i<0)continue;let n=0,ok=0;for(let r=hi+1;r<rows.length&&n<60;r++){const v=(rows[r]||[])[i];if(v===''||v==null)continue;n++;const x=angkaP(v);if(!isNaN(x)&&x>=0&&x<=100)ok++}if(!n||ok/n>=0.6)return i}return -1};
   for(const name of (pilih.length?pilih:wb.SheetNames)){
    const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:''});
    let hi=-1,h=null;
-   for(let i=0;i<Math.min(10,rows.length);i++){const n=(rows[i]||[]).map(norm);if(KODE.some(k=>n.includes(k))&&(n.includes('netto')||DISC.some(k=>n.includes(k)))){hi=i;h=n;break}}
+   for(let i=0;i<Math.min(10,rows.length);i++){const n=(rows[i]||[]).map(norm);if(KODE.some(k=>n.includes(k))&&(n.includes('netto')||kolomDisc(rows,i,n)>=0)){hi=i;h=n;break}}
    if(hi<0)continue;
    const ix=(...a)=>{for(const x of a){const i=h.indexOf(x);if(i>=0)return i}return -1};
-   const c=[ix(...KODE),ix('nama','skuname','articledescription','description'),ix('crosssite'),ix('fashgrade'),ix('oldmc','lv4description'),ix(...DISC),ix('netto','hargapromo','nettoprice'),ix('remark','keterangan')];
+   const c=[ix(...KODE),ix('nama','skuname','articledescription','description'),ix('crosssite'),ix('fashgrade'),ix('oldmc','lv4description'),kolomDisc(rows,hi,h),ix('netto','hargapromo','nettoprice'),ix('remark','keterangan')],cH=ix('locamount','harga','hargajual','price','harganormal');
    const out=new Map();
    for(let r=hi+1;r<rows.length;r++){const row=rows[r]||[],k=sku(row[c[0]]);if(!/^\d{6,}$/.test(k)||out.has(k))continue;
-    out.set(k,c.map((ci,j)=>j===0?k:ci<0?'':row[ci]))}
+    const o=c.map((ci,j)=>j===0?k:ci<0?'':row[ci]);
+    // diskon kosong tetapi ada harga normal & Netto: hitung dari keduanya; Netto dibulatkan ke rupiah
+    const d=angkaP(o[5]),net=angkaP(o[6]),hg=cH>=0?angkaP(row[cH]):NaN;if(typeof o[6]==='number')o[6]=Math.round(o[6]);
+    if((isNaN(d)||d===0)&&net>0&&hg>net)o[5]=Math.round((1-net/hg)*100)/100;
+    out.set(k,o)}
    return {sheet:name,rows:[...out.values()]};
   }
   throw new Error('Kolom Kode/Article dan Netto/Disc/Des tidak ditemukan. Pakai template daftar artikel promo atau file list promo dengan lembar SELECTED_EG.');
